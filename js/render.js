@@ -1,0 +1,278 @@
+/* رسم أوراق الاختبار بحجم A4 */
+function fillVars(s) {
+  const c = S.cfg, a = ASSESS[c.assess];
+  return String(s ?? '').replace(/\{title\}/g, a.title).replace(/\{date\}/g, hijriToday()).replace(/\{time\}/g, c.time || '')
+    .replace(/\{marks\}/g, c.totalMarks || '').replace(/\{year\}/g, hijriYear());
+}
+function metaVal(re) { const r = (S.header.meta || []).find(m => re.test(m[0])); return r ? fillVars(r[1]) : ''; }
+const courseName = () => metaVal(/^(اسم )?المقرر$|^المادة$/);
+const courseCode = () => metaVal(/رمز/);
+const nl2br = s => esc(s).replace(/\n/g, '<br>');
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b><u>$1</u></b>').replace(/\n/g, '<br>');
+
+function logoHTML(cls = '') { return S.header.logo ? `<img class="${cls}" src="${S.header.logo}" alt="الشعار">` : ''; }
+
+function headerHTML(vLabel = '') {
+  const h = S.header, c = S.cfg;
+  if (h.mode === 'none') return '';
+  const studentCells = (h.student || []).map(l => `<div>${esc(l)}: ..........................................................</div>`).join('');
+  const verRow = vLabel ? `<tr><td class="k">النموذج</td><td><b>${esc(vLabel)}</b></td></tr>` : '';
+  const gradeBox = (c.assess !== 'review' && h.gradeLabel) ? `<table class="meta" style="width:24mm;margin-inline-start:auto"><tr><td class="k" style="text-align:center">${esc(h.gradeLabel)}</td></tr><tr><td style="height:12mm;text-align:center;vertical-align:bottom;font-size:9pt">${c.totalMarks ? '/ ' + c.totalMarks : ''}</td></tr></table>` : '';
+  if (h.mode === 'image') {
+    return `${h.image ? `<img class="hdr-img" src="${h.image}" alt="الترويسة">` : ''}
+    <table class="hdr"><tr><td class="student">${studentCells}${vLabel ? `<div>النموذج: <b>${esc(vLabel)}</b></div>` : ''}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
+  }
+  const meta = (h.meta || []).filter(m => m[0]).map(m => `<tr><td class="k">${esc(m[0])}</td><td>${esc(fillVars(m[1]))}</td></tr>`).join('') + verRow;
+  if (h.layout === 'minimal') {
+    return `<div class="minimal-hdr">${logoHTML()}<h1>${esc(ASSESS[c.assess].title)}${courseName() ? ' — ' + esc(courseName()) : ''}</h1>
+      <div>${(h.meta || []).filter(m => m[0] && !/المقرر|المادة/.test(m[0])).map(m => `${esc(m[0])}: ${esc(fillVars(m[1]))}`).join(' &nbsp;|&nbsp; ')}${vLabel ? ' &nbsp;|&nbsp; النموذج: ' + esc(vLabel) : ''}</div></div>
+      <table class="hdr"><tr><td class="student">${studentCells}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
+  }
+  const sections = (h.sections || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const leftCell = sections.length
+    ? `<div class="sections">${sections.map(s => `<div><span class="box"></span>${esc(s)}</div>`).join('')}</div>`
+    : (h.trainerLabel ? `<div style="font-size:10.5pt"><b>${esc(h.trainerLabel)}</b><br>${esc(h.trainer || '........................')}</div>` : '');
+  let html = `<table class="hdr">
+    <tr><td class="h-right">${nl2br(h.right)}</td><td class="h-logo">${logoHTML()}</td><td class="h-meta"><table class="meta">${meta}</table></td></tr>`;
+  if (h.layout === 'school') {
+    html += `<tr class="row2"><td colspan="3" style="text-align:center;font-weight:700">${esc(fillVars(h.titleLine || ''))}</td></tr>
+      <tr class="row2"><td colspan="3" style="padding:0"><table style="width:100%"><tr><td class="student">${studentCells}</td><td style="width:27mm;vertical-align:top">${gradeBox}</td></tr></table></td></tr></table>`;
+  } else {
+    html += `<tr class="row2"><td>${leftCell}</td><td colspan="2" style="padding:0"><table style="width:100%"><tr><td class="student">${studentCells}</td><td style="width:27mm;vertical-align:top">${gradeBox}</td></tr></table></td></tr></table>`;
+  }
+  return html;
+}
+
+function gradesTableHTML(groups) {
+  const h = S.header;
+  if (S.cfg.assess === 'review') return '';
+  if (!(S.cfg.out.grades || h.gradeTable)) return '';
+  const rows = groups.map((g, i) => `<tr><td>${esc(g.label)}</td><td>${g.marks}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
+  return `<table class="grades-tbl"><tr><th>السؤال</th><th>الدرجة المستحقة</th><th>الدرجة رقمًا</th><th>الدرجة كتابة</th><th>المصحح</th><th>المراجع</th><th>المدقق</th></tr>${rows}
+    <tr><th>المجموع</th><th>${S.cfg.totalMarks}</th><td></td><td></td><td></td><td></td><td></td></tr></table>`;
+}
+
+function optsTable(texts) {
+  const maxLen = Math.max(...texts.map(t => t.length));
+  const per = (texts.length <= 4 && maxLen <= 20) ? texts.length : (maxLen <= 48 ? 2 : 1);
+  let rows = '';
+  for (let i = 0; i < texts.length; i += per) {
+    rows += '<tr>' + texts.slice(i, i + per).map(t => `<td style="width:${Math.floor(100 / per)}%">${t}</td>`).join('') + '</tr>';
+  }
+  return `<table class="popts">${rows}</table>`;
+}
+function lines(n) { return Array.from({ length: n }, () => '<div class="pline"></div>').join(''); }
+
+function questionHTML(item, n, showAns = false) {
+  const q = item.q, c = S.cfg;
+  const num = `<span class="n">${n}.</span>`;
+  let body = '', ans = '';
+  switch (q.type) {
+    case 'mcq': {
+      body = optsTable(item.order.map((oi, k) => `${letter(k)}) ${md(q.options[oi])}`));
+      ans = `${letter(item.correct)}) ${esc(q.options[q.answer])}`;
+      break;
+    }
+    case 'tf':
+      if (c.tfStyle === 'ab') body = optsTable([`${letter(0)}) صح.`, `${letter(1)}) خطأ.`]);
+      ans = q.answer ? 'صح' : 'خطأ';
+      break;
+    case 'fill': ans = (q.answers || []).join('، '); break;
+    case 'match': {
+      const rows = q.pairs.map((p, i) => {
+        const pi = item.bOrder[i];
+        const ansCell = showAns ? `<span class="ans">${q.pairs.findIndex((_, k) => k === pi) + 1}</span>` : '';
+        return `<tr><td style="width:6mm">${i + 1}</td><td>${md(p.a)}</td><td class="blank">${ansCell}</td><td>${md(q.pairs[pi].b)}</td></tr>`;
+      });
+      body = `<table class="match-tbl"><tr><th>#</th><th>العمود (أ)</th><th>الرقم</th><th>العمود (ب)</th></tr>${rows.join('')}</table>`;
+      break;
+    }
+    case 'order':
+      body = item.iOrder.map(ii => `<div>(${showAns ? `<span class="ans">${ii + 1}</span>` : '&nbsp;&nbsp;&nbsp;&nbsp;'}) ${md(q.items[ii])}</div>`).join('');
+      ans = q.items.map((t, i) => `${i + 1}- ${t}`).join(' ← ');
+      break;
+    case 'short': body = showAns ? '' : lines(2); ans = q.answerText; break;
+    case 'calc': body = showAns ? '' : lines(6); ans = q.answerText; break;
+    case 'essay': body = showAns ? '' : lines(Math.max(3, Math.min(8, Math.round((q.marks || 2) * 1.5)))); ans = q.answerText; break;
+  }
+  let stem = md(q.stem);
+  if (q.type === 'fill') {
+    let k = 0; const A = q.answers || [];
+    stem = stem.replace(/_{3,}|\.{5,}/g, () => showAns ? `<span class="ans"> ${esc(A[k++] || '')} </span>` : '..............................');
+  }
+  if (q.type === 'tf' && c.tfStyle === 'marks') stem += ` <span class="tfm">( ${showAns ? `<span class="ans">${q.answer ? '✓' : '✗'}</span>` : '&nbsp;&nbsp;&nbsp;'} )</span>`;
+  const ansLine = (showAns && !['match', 'order', 'fill'].includes(q.type) && !(q.type === 'tf' && c.tfStyle === 'marks'))
+    ? `<div><span class="ans">الإجابة: ${md(ans)}</span></div>` : '';
+  const expl = showAns && q.explanation ? `<div class="expl">${md(q.explanation)}</div>` : '';
+  return `<div class="pq"><div class="ps">${num}${stem}</div>${body}${ansLine}${expl}</div>`;
+}
+
+function groupItems(items) {
+  if (S.cfg.grouping !== 'sections') return [{ type: null, items, label: 'الأسئلة', marks: sumMarks(items) }];
+  const order = Object.keys(QTYPES), g = [];
+  order.forEach(t => { const it = items.filter(x => x.q.type === t); if (it.length) g.push({ type: t, items: it, marks: sumMarks(it) }); });
+  g.forEach((x, i) => x.label = 'السؤال ' + ORDINALS[i]);
+  return g;
+}
+function sumMarks(items) { return Math.round(items.reduce((a, x) => a + (+x.q.marks || 0), 0) * 2) / 2; }
+function marksWord(m) { if (!m) return ''; return m === 1 ? 'درجة واحدة' : m === 2 ? 'درجتان' : (m <= 10 && Number.isInteger(m) ? `${m} درجات` : `${m} درجة`); }
+
+function examPage(v, showAns = false) {
+  const items = buildVersion(v);
+  const vLabel = S.cfg.versions > 1 ? VERSION_NAMES[v] : '';
+  const groups = groupItems(items);
+  let n = 0, body = '';
+  if (S.cfg.grouping === 'sections') {
+    groups.forEach(g => {
+      body += `<div class="sec-title"><span>${g.label}: ${esc(QTYPES[g.type].title)}</span><small>${marksWord(g.marks)}</small></div>`;
+      g.items.forEach(it => body += questionHTML(it, ++n, showAns));
+    });
+  } else {
+    body += `<div class="instr">${esc(S.header.instruction || '')}</div>`;
+    items.forEach(it => body += questionHTML(it, ++n, showAns));
+  }
+  const reviewTitle = S.cfg.assess === 'review' ? `<div class="endnote" style="margin:0 0 3mm">أسئلة مراجعة مع الإجابات${courseName() ? ' — ' + esc(courseName()) : ''}</div>` : '';
+  return `<div class="page flow">${headerHTML(vLabel)}${reviewTitle}${gradesTableHTML(groups)}${body}
+    <div class="endnote">${esc(S.header.endnote || '')}</div>
+    ${S.header.trainerLabel && S.cfg.assess !== 'review' ? `<table class="sign-line"><tr><td></td><td style="text-align:left">${esc(S.header.trainerLabel)}: ${esc(S.header.trainer || '........................')}</td></tr></table>` : ''}
+  </div>`;
+}
+
+function objectiveList(v) {
+  const items = buildVersion(v); let n = 0;
+  const list = [];
+  const ordered = S.cfg.grouping === 'sections' ? groupItems(items).flatMap(g => g.items) : items;
+  ordered.forEach(it => { n++; if (it.q.type === 'mcq') list.push({ n, k: it.q.options.length, c: it.correct }); else if (it.q.type === 'tf' && S.cfg.tfStyle === 'ab') list.push({ n, k: 2, c: it.q.answer ? 0 : 1 }); });
+  return list;
+}
+
+function bubblePage(v, filled = false) {
+  const list = objectiveList(v);
+  if (!list.length) return '';
+  const vLabel = S.cfg.versions > 1 ? ` — النموذج (${VERSION_NAMES[v]})` : '';
+  const maxK = Math.max(...list.map(x => x.k));
+  const perCol = 25, cols = [];
+  for (let i = 0; i < list.length; i += perCol) cols.push(list.slice(i, i + perCol));
+  const tables = cols.map(col => `<table class="bubble"><tr><th>م</th>${Array.from({ length: maxK }, (_, i) => `<th>${letter(i)}</th>`).join('')}</tr>
+    ${col.map(x => `<tr><td><b>${x.n}</b></td>${Array.from({ length: maxK }, (_, i) => `<td>${i < x.k ? `<span class="c${filled && i === x.c ? ' fill' : ''}">${letter(i)}</span>` : ''}</td>`).join('')}</tr>`).join('')}</table>`).join('');
+  return `<div class="page">
+    <div class="minimal-hdr"><h1>${filled ? 'مفتاح التصحيح (نموذج التظليل)' : 'نموذج تظليل الإجابة'}${vLabel}</h1><div>${esc(courseName())}${courseCode() ? ' — ' + esc(courseCode()) : ''} | ${esc(ASSESS[S.cfg.assess].title)}</div></div>
+    <table class="student-strip"><tr>${(S.header.student || []).map(l => `<td><b>${esc(l)}:</b></td><td style="width:35%"></td>`).join('')}</tr></table>
+    ${filled ? '' : '<p style="margin:0 0 3mm">ظلّل دائرة الإجابة الصحيحة تظليلًا كاملًا، ولا تظلّل أكثر من دائرة للسؤال الواحد.</p>'}
+    <div class="bubble-wrap">${tables}</div></div>`;
+}
+
+function keyPage(v) {
+  const items = buildVersion(v);
+  const vLabel = S.cfg.versions > 1 ? ` — النموذج (${VERSION_NAMES[v]})` : '';
+  const obj = objectiveList(v);
+  let grid = '';
+  if (obj.length) {
+    const per = 10; let rows = '';
+    for (let i = 0; i < obj.length; i += per) {
+      const sl = obj.slice(i, i + per);
+      rows += `<tr><th>السؤال</th>${sl.map(x => `<th>${x.n}</th>`).join('')}</tr><tr><th>الإجابة</th>${sl.map(x => `<td class="ans">${letter(x.c)}</td>`).join('')}</tr>`;
+    }
+    grid = `<table class="key-tbl">${rows}</table>`;
+  }
+  const groups = groupItems(items); let n = 0, full = '';
+  groups.forEach(g => {
+    if (g.type) full += `<div class="sec-title"><span>${g.label}: ${esc(QTYPES[g.type].name)}</span><small>${marksWord(g.marks)}</small></div>`;
+    g.items.forEach(it => full += questionHTML(it, ++n, true));
+  });
+  return `<div class="page flow"><div class="minimal-hdr"><h1>نموذج الإجابة${vLabel}</h1><div>${esc(courseName())}${courseCode() ? ' — ' + esc(courseCode()) : ''} | ${esc(ASSESS[S.cfg.assess].title)} | الدرجة الكلية: ${S.cfg.totalMarks}</div></div>
+    ${grid}<div class="key-full">${full}</div>
+    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المدرب')}: ${esc(S.header.trainer || '....................')}</td><td style="text-align:left">التوقيع: ....................</td></tr></table></div>`;
+}
+
+function coverPage(v) {
+  const h = S.header, c = S.cfg;
+  const year = hijriYear();
+  const sem = metaVal(/الفصل/) || '............';
+  const rightTop = (h.right || '').split('\n').filter(Boolean);
+  const vLabel = c.versions > 1 ? ` — النموذج (${VERSION_NAMES[v]})` : '';
+  const pw = h.personWord || 'المتدرب';
+  return `<div class="page"><div class="cover">
+    <table class="ctop-t"><tr><td style="text-align:right;width:38%">${rightTop.slice(0, 2).map(esc).join('<br>')}</td><td style="text-align:center">${logoHTML()}</td><td style="text-align:left;width:38%">${rightTop.slice(2, 4).map(esc).join('<br>')}</td></tr></table>
+    <h1>${esc(ASSESS[c.assess].title)} للفصل ${/التدريبي|الدراسي/.test(sem) ? '' : (h.personWord === 'الطالب' ? 'الدراسي ' : 'التدريبي ')}${esc(sem)} لعام ${toArDigits(year)}هـ${vLabel}</h1>
+    <table><tr><td class="k">اسم المقرر</td><td>${esc(courseName())}</td><td class="k" style="width:16%">رمز المقرر</td><td style="width:16%">${esc(courseCode())}</td></tr></table>
+    <div style="height:5mm"></div>
+    <table>
+      <tr><td class="k">اسم ${esc(pw)}</td><td></td></tr>
+      <tr><td class="k">${esc((h.student || [])[1] || 'الرقم')}</td><td class="boxes">${'<span></span>'.repeat(10)}</td></tr>
+      <tr><td class="k">اليوم</td><td>${esc(metaVal(/اليوم|يوم/))}</td></tr>
+      <tr><td class="k">التاريخ</td><td style="text-align:center">${esc(metaVal(/التاريخ/)) || ' /  / ' + year + 'هـ'}</td></tr>
+      <tr><td class="k">زمن الاختبار</td><td>${esc(c.time || '')}</td></tr>
+      <tr><td class="k">الرقم المرجعي</td><td>${esc(h.ref || '')}</td></tr>
+      <tr><td class="k">${esc(h.trainerLabel || 'المدرب')}</td><td>${esc(h.trainer || '')}</td></tr>
+    </table>
+    <div class="gcircle"><span>${esc(h.gradeLabel || 'الدرجة')}</span><hr><span>${toArDigits(c.totalMarks || '')}</span></div>
+    <div class="wish">مع أصدق الدعاء للجميع بالتوفيق والنجاح</div>
+  </div></div>`;
+}
+
+function envelopePage() {
+  const h = S.header;
+  const r = (h.right || '').split('\n').filter(Boolean);
+  const dept = r.find(x => /قسم/.test(x)) || '';
+  const spec = r.find(x => /تخصص/.test(x)) || '';
+  const P = h.period;
+  return `<div class="page env">
+    <table class="ctop-t etop-t"><tr><td style="text-align:right;width:40%">${r.slice(0, 4).map(esc).join('<br>')}</td><td style="text-align:center">${logoHTML()}</td><td style="width:40%"></td></tr></table>
+    <h1>بيانات لجنة ${esc(ASSESS[S.cfg.assess].title)}</h1>
+    <table><tr><th>القسم</th><th>التخصص</th><th>اليوم</th><th>التاريخ</th></tr>
+      <tr><td>${esc(dept.replace(/^قسم\s*/, ''))}</td><td>${esc(spec.replace(/^تخصص\s*/, ''))}</td><td>${esc(metaVal(/اليوم|يوم/))}</td><td>${esc(metaVal(/التاريخ/))}</td></tr>
+      <tr><th>الفصل</th><th colspan="2">اسم المقرر</th><th>رمز المقرر</th></tr>
+      <tr><td>${esc(metaVal(/الفصل/))}</td><td colspan="2">${esc(courseName())}</td><td>${esc(courseCode())}</td></tr></table>
+    <table>
+      <tr><th style="width:38%">رقم المبنى</th><td colspan="3">${esc(h.building || '')}</td></tr>
+      <tr><th>رقم القاعة</th><td colspan="3">${esc(h.room || '')}</td></tr>
+      <tr><th>الرقم المرجعي</th><td colspan="3">${esc(h.ref || '')}</td></tr>
+      <tr><th rowspan="2">الفترة</th><th>الأولى</th><th>الثانية</th><th>الثالثة</th></tr>
+      <tr><td>${P === 'الأولى' ? '✓' : ''}</td><td>${P === 'الثانية' ? '✓' : ''}</td><td>${P === 'الثالثة' ? '✓' : ''}</td></tr>
+      <tr><th>عدد أوراق الاختبار</th><td colspan="3"></td></tr>
+      <tr><th>عدد الأوراق الإضافية</th><td colspan="3"></td></tr>
+      <tr><th>المجموع</th><td colspan="3"></td></tr></table>
+    <table><tr><th style="width:38%">${esc(h.trainerLabel || 'المدرب')}</th><td>${esc(h.trainer || '')}</td></tr></table>
+  </div>`;
+}
+
+function specPage() {
+  const qs = S.questions.length ? S.questions : S.spec;
+  const us = S.units.filter(u => qs.some(q => q.unit === u.id));
+  const cnt = (f) => qs.filter(f).length;
+  const mk = (f) => Math.round(qs.filter(f).reduce((a, q) => a + (+q.marks || 0), 0) * 2) / 2;
+  const head = `<tr><th>الوحدة</th>${BLOOM.map(b => `<th>${b.n}</th>`).join('')}<th>المجموع</th><th>الدرجة</th><th>النسبة</th></tr>`;
+  const rows = us.map(u => `<tr><td style="text-align:right">${esc(u.name)}</td>${BLOOM.map(b => `<td>${cnt(q => q.unit === u.id && q.bloom === b.k) || ''}</td>`).join('')}<td><b>${cnt(q => q.unit === u.id)}</b></td><td>${mk(q => q.unit === u.id)}</td><td>${Math.round(cnt(q => q.unit === u.id) / qs.length * 100)}%</td></tr>`).join('');
+  const tot = `<tr><th>المجموع</th>${BLOOM.map(b => `<th>${cnt(q => q.bloom === b.k) || ''}</th>`).join('')}<th>${qs.length}</th><th>${mk(() => true)}</th><th>100%</th></tr>`;
+  const types = Object.keys(QTYPES).filter(t => cnt(q => q.type === t)).map(t => `<tr><td style="text-align:right">${QTYPES[t].name}</td><td>${cnt(q => q.type === t)}</td><td>${mk(q => q.type === t)}</td></tr>`).join('');
+  const diffs = DIFF.map(d => `<tr><td style="text-align:right">${d.n}</td><td>${cnt(q => q.diff === d.k)}</td><td>${Math.round(cnt(q => q.diff === d.k) / qs.length * 100)}%</td></tr>`).join('');
+  return `<div class="page flow"><div class="minimal-hdr"><h1>جدول مواصفات ${esc(ASSESS[S.cfg.assess].title)}</h1><div>${esc(courseName())}${courseCode() ? ' — ' + esc(courseCode()) : ''}</div></div>
+    <table class="key-tbl">${head}${rows}${tot}</table>
+    <div style="display:flex;gap:6mm"><table class="key-tbl"><tr><th>نوع السؤال</th><th>العدد</th><th>الدرجة</th></tr>${types}</table>
+    <table class="key-tbl"><tr><th>الصعوبة</th><th>العدد</th><th>النسبة</th></tr>${diffs}</table></div>
+    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المدرب')}: ${esc(S.header.trainer || '....................')}</td><td style="text-align:left">رئيس القسم: ....................</td></tr></table></div>`;
+}
+
+function renderDocs(which, v) {
+  const o = S.cfg.out;
+  if (!S.questions.length && which !== 'envelope' && which !== 'cover') return '<div class="page"><p style="text-align:center;margin-top:40mm">لا توجد أسئلة بعد. ولّد الأسئلة من خطوة «المواصفات».</p></div>';
+  const isReview = S.cfg.assess === 'review';
+  const vs = v === 'all' ? Array.from({ length: S.cfg.versions }, (_, i) => i) : [v];
+  const parts = [];
+  if (which === 'all') {
+    if (o.envelope && !isReview) parts.push(envelopePage());
+    vs.forEach(x => {
+      if (o.cover && !isReview) parts.push(coverPage(x));
+      parts.push(examPage(x, isReview));
+      if (o.bubble && !isReview) parts.push(bubblePage(x));
+    });
+    if (o.key && !isReview) vs.forEach(x => { parts.push(keyPage(x)); });
+  } else if (which === 'exam') vs.forEach(x => parts.push(examPage(x, isReview)));
+  else if (which === 'key') vs.forEach(x => { parts.push(keyPage(x)); parts.push(bubblePage(x, true)); });
+  else if (which === 'bubble') vs.forEach(x => parts.push(bubblePage(x)));
+  else if (which === 'cover') vs.forEach(x => parts.push(coverPage(x)));
+  else if (which === 'envelope') parts.push(envelopePage());
+  else if (which === 'spec') parts.push(specPage());
+  return parts.filter(Boolean).join('');
+}

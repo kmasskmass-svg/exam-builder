@@ -1,0 +1,548 @@
+/* واجهة التطبيق */
+let saveT = null;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(saveState, 400); };
+
+/* ================= التنقل ================= */
+function goStep(s) {
+  s = String(s);
+  S.step = s;
+  $$('.panel').forEach(p => p.hidden = p.id !== 'step-' + s);
+  $$('[data-step]').forEach(b => b.classList.toggle('active', b.dataset.step === s));
+  const n = parseInt(s) || 0;
+  $$('#steps button').forEach(b => b.classList.toggle('done', parseInt(b.dataset.step) < n));
+  if (s === '2') renderCfg();
+  if (s === '3') { if (!S.spec.length || specStale()) { S.spec = buildSpec(); save(); } renderSpec(); }
+  if (s === '4') renderHeaderForm();
+  if (s === '5') renderReview();
+  if (s === '6') renderOutput();
+  if (s === 'bank') renderBank();
+  if (s === 'settings') renderSettings();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function specStale() {
+  const sel = selectedUnits().map(u => u.id);
+  return S.spec.some(x => !sel.includes(x.unit)) || S.spec.length !== effectiveTotal();
+}
+
+/* ================= ١ الحقيبة ================= */
+async function handleFile(file) {
+  if (!file) return;
+  $('#fileInfo').textContent = 'جارٍ قراءة الملف...';
+  try {
+    const { doc, bytes } = await readDocument(file, p => $('#fileInfo').textContent = `جارٍ قراءة الملف... ${Math.round(p * 100)}%`);
+    S.doc = doc; S.docBytes = bytes;
+    if (bytes) await idb.put('doc', { name: doc.name, bytes }); else await idb.del('doc');
+    S.units = detectUnitsFromText(doc.pages);
+    if (!S.units.length) S.units = [{ id: uid(), name: 'كامل المنهج', from: 1, to: doc.pageCount, on: true, count: 0 }];
+    S.spec = []; save(); renderDoc();
+    const weak = doc.kind === 'pdf' && doc.pages.join('').replace(/\s/g, '').length < doc.pageCount * 80;
+    toast(weak ? 'الملف مصوّر أو نصه قليل: استخدم Claude أو Gemini ليقرأ الصفحات بصورها، واضبط الوحدات يدويًا أو بالذكاء الاصطناعي.' : `قُرئ الملف: ${doc.pageCount} ${doc.slides ? 'شريحة' : 'صفحة'}، واكتُشفت ${S.units.length} وحدة.`, 5000);
+  } catch (e) { console.error(e); $('#fileInfo').textContent = 'تعذّرت القراءة: ' + e.message; }
+}
+
+function renderDoc() {
+  const d = S.doc;
+  $('#unitsCard').hidden = !d;
+  if (!d) { $('#fileInfo').textContent = 'لم يُرفع ملف بعد'; return; }
+  const lost = d.kind === 'pdf' && !S.docBytes;
+  $('#fileInfo').innerHTML = `<b>${esc(d.name)}</b> — ${d.pageCount} ${d.slides ? 'شريحة' : 'صفحة'}${lost ? ' <span class="danger">(أعد رفع الملف لإرسال صفحاته للتوليد)</span>' : ''}`;
+  renderUnits();
+}
+function renderUnits() {
+  const tb = $('#unitsTable tbody'), manual = S.cfg.distMode === 'manual', max = S.doc ? S.doc.pageCount : 1;
+  tb.innerHTML = S.units.map(u => `<tr data-id="${u.id}">
+    <td><input type="checkbox" data-f="on" ${u.on ? 'checked' : ''}></td>
+    <td><input data-f="name" value="${esc(u.name)}"></td>
+    <td><input type="number" data-f="from" min="1" max="${max}" value="${u.from}"></td>
+    <td><input type="number" data-f="to" min="1" max="${max}" value="${u.to}"></td>
+    <td><input type="number" data-f="count" min="0" value="${u.count || 0}" ${manual ? '' : 'disabled title="فعّل «أحدد عدد الأسئلة لكل وحدة» في خطوة الإعداد"'}></td>
+    <td><button class="link danger" data-del>حذف</button></td></tr>`).join('');
+  const sel = selectedUnits(), pages = sel.reduce((a, u) => a + u.to - u.from + 1, 0);
+  $('#pagesSummary').textContent = `المختار: ${sel.length} وحدة، ${pages} صفحة`;
+}
+function bindStep1() {
+  const drop = $('#drop');
+  $('#fileInput').onchange = e => handleFile(e.target.files[0]);
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+  $('#unitsTable').addEventListener('input', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    const u = S.units.find(x => x.id === tr.dataset.id), f = e.target.dataset.f;
+    if (f === 'on') u.on = e.target.checked; else if (f === 'name') u.name = e.target.value; else u[f] = parseInt(e.target.value) || 0;
+    if (f !== 'name') { const sel = selectedUnits(), pages = sel.reduce((a, x) => a + x.to - x.from + 1, 0); $('#pagesSummary').textContent = `المختار: ${sel.length} وحدة، ${pages} صفحة`; }
+    save();
+  });
+  $('#unitsTable').addEventListener('click', e => {
+    if (!e.target.hasAttribute('data-del')) return;
+    const id = e.target.closest('tr').dataset.id; S.units = S.units.filter(u => u.id !== id); save(); renderUnits();
+  });
+  $('#addUnit').onclick = () => { const last = S.units[S.units.length - 1]; S.units.push({ id: uid(), name: 'وحدة ' + (S.units.length + 1), from: last ? Math.min(last.to + 1, S.doc.pageCount) : 1, to: S.doc.pageCount, on: true, count: 0 }); save(); renderUnits(); };
+  $('#selAll').onclick = () => { S.units.forEach(u => u.on = true); save(); renderUnits(); };
+  $('#selNone').onclick = () => { S.units.forEach(u => u.on = false); save(); renderUnits(); };
+  $('#detectRegex').onclick = () => { const u = detectUnitsFromText(S.doc.pages); if (!u.length) return toast('لم أجد عناوين وحدات في النص. جرّب الاكتشاف بالذكاء الاصطناعي أو أضفها يدويًا.'); S.units = u; save(); renderUnits(); toast(`اكتُشفت ${u.length} وحدة`); };
+  $('#detectAI').onclick = async (e) => {
+    if (S.ai.provider === 'mock') return toast('الاكتشاف بالذكاء الاصطناعي غير متاح في الوضع التجريبي. اختر «نسخ ولصق» أو أضف مفتاحًا من الإعدادات.');
+    const b = e.target; b.disabled = true; b.textContent = 'جارٍ التحليل...';
+    try { const u = await aiDetectUnits(); if (u.length) { S.units = u; save(); renderUnits(); toast(`اكتُشفت ${u.length} وحدة، راجع أرقام الصفحات.`); } else toast('لم يُرجع النموذج وحدات.'); }
+    catch (err) { toast(err.message, 6000); }
+    b.disabled = false; b.textContent = 'اكتشاف بالذكاء الاصطناعي';
+  };
+}
+
+/* ================= ٢ الإعداد ================= */
+function renderCfg() {
+  const c = S.cfg;
+  $('#assessType').innerHTML = Object.entries(ASSESS).map(([k, a]) => `<button data-k="${k}" class="${c.assess === k ? 'on' : ''}">${a.n}</button>`).join('');
+  $('#totalMarks').value = c.totalMarks; $('#examTime').value = c.time; $('#versions').value = c.versions; $('#lang').value = c.lang;
+  $$('input[name=distMode]').forEach(r => r.checked = r.value === c.distMode);
+  $('#totalQ').value = c.totalQ; $('#totalQ').disabled = c.distMode === 'manual';
+  ['letters', 'tfStyle', 'grouping'].forEach(k => $('#' + k).value = c[k]);
+  $('#extraPrompt').value = c.extraPrompt; $('#avoidBank').checked = c.avoidBank; $('#withExplain').checked = c.withExplain;
+  renderTypes(); renderSliders(); updateDistHint();
+}
+function updateDistHint() {
+  const N = effectiveTotal(), sel = selectedUnits();
+  $('#distHint').textContent = sel.length ? (S.cfg.distMode === 'manual' ? `مجموع أسئلة الوحدات: ${N}` : `التوزيع: ` + sel.map((u, i) => `${u.name.slice(0, 28)} (${unitCounts()[i]})`).join('، ')) : 'لم تُختر وحدات بعد (الخطوة ١).';
+  const sum = Object.values(S.cfg.types).filter(t => t.on).reduce((a, t) => a + (t.count | 0), 0);
+  const el = $('#typesSum'); el.textContent = `مجموع الأنواع ${sum} من ${N}`; el.className = sum === N ? 'muted' : 'danger';
+}
+function renderTypes() {
+  const T = S.cfg.types;
+  $('#typesBox').innerHTML = Object.entries(QTYPES).map(([k, q]) => {
+    const t = T[k];
+    let sub = '';
+    if (k === 'mcq') sub = `<div class="sub">عدد الخيارات <select data-sub="options">${[2, 3, 4, 5, 6].map(n => `<option ${t.options == n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+    if (k === 'match') sub = `<div class="sub">عدد الأزواج <select data-sub="pairs">${[3, 4, 5, 6, 7, 8].map(n => `<option ${t.pairs == n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+    if (k === 'order') sub = `<div class="sub">عدد العناصر <select data-sub="items">${[3, 4, 5, 6, 7].map(n => `<option ${t.items == n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+    return `<div class="type ${t.on ? 'on' : ''}" data-k="${k}"><div class="type-top"><label><input type="checkbox" data-on ${t.on ? 'checked' : ''}> ${q.name}</label><input type="number" min="0" data-count value="${t.count | 0}" ${t.on ? '' : 'disabled'}></div>${sub}</div>`;
+  }).join('');
+}
+function autoTypes() {
+  const N = effectiveTotal(), on = Object.keys(S.cfg.types).filter(k => S.cfg.types[k].on);
+  if (!on.length) { S.cfg.types.mcq.on = true; on.push('mcq'); }
+  const w = on.map(k => ({ mcq: 6, tf: 3, fill: 2, match: 1, order: 1, short: 2, calc: 2, essay: 1 }[k]));
+  apportion(N, w).forEach((c, i) => S.cfg.types[on[i]].count = c);
+  // نوع الربط والترتيب سؤال واحد يضم عدة عناصر: لا يقل عن ١
+  on.forEach(k => { if (S.cfg.types[k].count === 0 && N >= on.length) S.cfg.types[k].count = 1; });
+  let diff = N - on.reduce((a, k) => a + S.cfg.types[k].count, 0);
+  const big = on.slice().sort((a, b) => S.cfg.types[b].count - S.cfg.types[a].count)[0];
+  S.cfg.types[big].count += diff;
+  save(); renderTypes(); updateDistHint();
+}
+function renderSliders() {
+  const mk = (box, labels, arr, key, presets, presetBox) => {
+    $(presetBox).innerHTML = Object.keys(presets).map(p => `<button data-p="${p}">${p}</button>`).join('');
+    $(box).innerHTML = labels.map((l, i) => `<div class="sl"><span>${l}</span><input type="range" min="0" max="100" step="5" value="${arr[i]}" data-i="${i}"><span class="val">${arr[i]}%</span></div>`).join('') + `<div class="tot"></div>`;
+    const tot = () => { const s = S.cfg[key].reduce((a, b) => a + b, 0); const t = $(box + ' .tot'); t.textContent = `المجموع ${s}%` + (s !== 100 ? ' — يُعاد التناسب تلقائيًا' : ''); t.classList.toggle('bad', s !== 100); };
+    tot();
+    $(box).oninput = e => { const i = +e.target.dataset.i; if (isNaN(i)) return; S.cfg[key][i] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value + '%'; tot(); save(); };
+    $(presetBox).onclick = e => { const p = e.target.dataset.p; if (!p) return; S.cfg[key] = (presets[p] || ASSESS[S.cfg.assess][key]).slice(); save(); renderSliders(); };
+  };
+  mk('#diffSliders', DIFF.map(d => d.n), S.cfg.diff, 'diff', DIFF_PRESETS, '#diffPreset');
+  mk('#bloomSliders', BLOOM.map(b => b.n + ` <small class="muted">(${b.verbs.split('،')[0]})</small>`), S.cfg.bloom, 'bloom', BLOOM_PRESETS, '#bloomPreset');
+}
+function bindStep2() {
+  $('#assessType').onclick = e => {
+    const k = e.target.dataset.k; if (!k) return;
+    const a = ASSESS[k]; Object.assign(S.cfg, { assess: k, totalMarks: a.marks, time: a.time, bloom: a.bloom.slice(), diff: a.diff.slice() });
+    if (k === 'review') { S.cfg.versions = 1; S.cfg.withExplain = true; }
+    save(); renderCfg();
+  };
+  const bind = (id, key, fn = v => v) => $('#' + id).addEventListener('input', e => { S.cfg[key] = fn(e.target.type === 'checkbox' ? e.target.checked : e.target.value); save(); if (key === 'totalQ') { updateDistHint(); } });
+  bind('totalMarks', 'totalMarks', v => +v || 0); bind('examTime', 'time'); bind('versions', 'versions', v => +v); bind('lang', 'lang');
+  bind('totalQ', 'totalQ', v => clamp(parseInt(v) || 1, 1, 200));
+  ['letters', 'tfStyle', 'grouping', 'extraPrompt', 'avoidBank', 'withExplain'].forEach(k => bind(k, k));
+  $$('input[name=distMode]').forEach(r => r.onchange = () => { S.cfg.distMode = r.value; save(); $('#totalQ').disabled = r.value === 'manual'; renderUnits(); updateDistHint(); if (r.value === 'manual') toast('حدّد عدد أسئلة كل وحدة في جدول الوحدات (الخطوة ١).'); });
+  $('#typesBox').addEventListener('input', e => {
+    const k = e.target.closest('.type').dataset.k, t = S.cfg.types[k];
+    if (e.target.hasAttribute('data-on')) { t.on = e.target.checked; if (!t.on) t.count = 0; save(); renderTypes(); }
+    else if (e.target.hasAttribute('data-count')) t.count = Math.max(0, parseInt(e.target.value) || 0);
+    else if (e.target.dataset.sub) t[e.target.dataset.sub] = +e.target.value;
+    save(); updateDistHint();
+  });
+  $('#autoTypes').onclick = autoTypes;
+}
+
+/* ================= ٣ المواصفات والتوليد ================= */
+function renderSpec() {
+  const us = S.units;
+  const sel = (opts, v, f) => `<select data-f="${f}">${opts.map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  const uOpts = selectedUnits().map(u => [u.id, u.name.slice(0, 40)]), tOpts = Object.entries(QTYPES).map(([k, q]) => [k, q.name]);
+  const dOpts = DIFF.map(d => [d.k, d.n]), bOpts = BLOOM.map(b => [b.k, b.n]);
+  $('#specTable tbody').innerHTML = S.spec.map((s, i) => `<tr data-i="${i}"><td>${i + 1}</td><td>${sel(uOpts, s.unit, 'unit')}</td><td>${sel(tOpts, s.type, 'type')}</td><td>${sel(dOpts, s.diff, 'diff')}</td><td>${sel(bOpts, s.bloom, 'bloom')}</td><td><input type="number" step="0.5" min="0" data-f="marks" value="${s.marks}" style="width:4.5rem"></td></tr>`).join('') || '<tr><td colspan="6" class="muted">اختر وحدات وحدد عدد الأسئلة أولًا.</td></tr>';
+  renderSpecSummary();
+  const pdfMode = S.doc && S.doc.kind === 'pdf' && S.docBytes && MAX_PDF_PAGES[S.ai.provider] > 0;
+  $('#genHint').innerHTML = S.ai.provider === 'mock' ? 'الوضع التجريبي مفعّل: ستُنشأ أسئلة شكلية لتجربة الواجهة. أضف مفتاح API من الإعدادات للتوليد الحقيقي.'
+    : S.ai.provider === 'paste' ? `${S.spec.length} سؤالًا بالنسخ واللصق: ستظهر نافذة فيها ملف ${pdfMode ? 'صفحات الوحدات المختارة' : 'المحتوى'} وطلب جاهز تنسخه إلى أي مساعد ذكاء اصطناعي، ثم تلصق رده. لا يحتاج مفتاحًا.`
+    : `${S.spec.length} سؤالًا عبر ${PROVIDER_NAMES[S.ai.provider]}، ${pdfMode ? 'بإرسال صفحات الوحدات المختارة من الملف' : 'بإرسال النص المستخرج'}. تُرسل كل وحدة في طلب مستقل.`;
+}
+function bars(title, entries, total) {
+  return `<h4>${title}</h4>` + entries.map(([n, v]) => `<div class="b"><span>${esc(n)}</span><span class="track"><i style="width:${total ? v / total * 100 : 0}%"></i></span><b>${v}</b></div>`).join('');
+}
+function renderSpecSummary() {
+  const sp = S.spec, N = sp.length, cnt = f => sp.filter(f).length;
+  $('#specSummary').innerHTML = `<div class="bars">
+    <p class="muted">${N} سؤالًا، مجموع الدرجات ${Math.round(sp.reduce((a, s) => a + (+s.marks || 0), 0) * 2) / 2} من ${S.cfg.totalMarks}</p>
+    ${bars('الوحدات', selectedUnits().map(u => [u.name.slice(0, 30), cnt(s => s.unit === u.id)]), N)}
+    ${bars('الأنواع', Object.keys(QTYPES).filter(t => cnt(s => s.type === t)).map(t => [QTYPES[t].name, cnt(s => s.type === t)]), N)}
+    ${bars('بلوم', BLOOM.map(b => [b.n, cnt(s => s.bloom === b.k)]), N)}
+    ${bars('الصعوبة', DIFF.map(d => [d.n, cnt(s => s.diff === d.k)]), N)}</div>`;
+}
+function bindStep3() {
+  $('#specTable').addEventListener('input', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    const s = S.spec[+tr.dataset.i], f = e.target.dataset.f;
+    s[f] = f === 'marks' ? (+e.target.value || 0) : e.target.value;
+    save(); renderSpecSummary();
+  });
+  $('#rebuildSpec').onclick = () => { S.spec = buildSpec(); save(); renderSpec(); toast('أُعيد بناء جدول المواصفات'); };
+  $('#generateBtn').onclick = () => generateAll();
+}
+
+async function generateAll(onlyMissing = false) {
+  if (!S.doc) return toast('ارفع الحقيبة أولًا.');
+  if (!S.spec.length) return toast('جدول المواصفات فارغ.');
+  if (S.doc.kind === 'pdf' && !S.docBytes && !S.doc.pages.some(p => p.trim())) return toast('أعد رفع ملف الحقيبة.');
+  const keepLocked = $('#keepLocked').checked;
+  const kept = S.questions.filter(q => onlyMissing ? S.spec.some(s => s.id === q.slot) : (keepLocked && q.locked));
+  const covered = new Set(kept.map(q => q.slot));
+  const todo = S.spec.filter(s => !covered.has(s.id));
+  if (!todo.length) return toast('كل الخانات لها أسئلة. ألغِ تثبيت ما تريد إعادة توليده.');
+  const btn = $('#generateBtn'); btn.disabled = true;
+  const prog = $('#genProgress'); prog.hidden = false;
+  const setP = (r, t) => { $('span', prog).style.width = Math.round(r * 100) + '%'; $('p', prog).textContent = t; };
+  const bank = S.cfg.avoidBank ? (store.get('qgen.bank', {})[courseKey()] || []).map(q => q.stem) : [];
+  const avoid = bank.concat(kept.map(q => q.stem));
+  const batches = [];
+  if (S.ai.provider === 'paste') {
+    // طلب واحد لكل الوحدات حتى لا يتكرر النسخ واللصق
+    const us = selectedUnits().filter(u => todo.some(s => s.unit === u.id));
+    batches.push({ u: { name: us.length > 1 ? 'الوحدات المختارة' : us[0].name }, units: us, slots: todo });
+  } else selectedUnits().forEach(u => { const sl = todo.filter(s => s.unit === u.id); for (let i = 0; i < sl.length; i += 12) batches.push({ u, units: [u], slots: sl.slice(i, i + 12) }); });
+  const result = kept.slice(), errors = [], notes = new Set();
+  for (let bi = 0; bi < batches.length; bi++) {
+    const { u, units, slots } = batches[bi];
+    setP(bi / batches.length, S.ai.provider === 'paste' ? `في انتظار لصق رد المساعد (${slots.length} سؤالًا)...` : `جارٍ توليد ${slots.length} سؤالًا من «${u.name}» (${bi + 1} من ${batches.length})...`);
+    try {
+      let raws;
+      if (S.ai.provider === 'mock') { await sleep(350); raws = mockQuestions(units, slots); }
+      else { const r = await aiGenerateBatch(u.name, units, slots, avoid); raws = r.questions; if (r.note) notes.add(r.note); }
+      slots.forEach((sl, k) => {
+        const raw = raws.find(r => r.slot === sl.id) || raws[k];
+        if (!raw) return;
+        const q = normalizeQuestion(raw, sl); result.push(q); avoid.push(q.stem);
+      });
+    } catch (e) { console.error(e); errors.push(`${u.name}: ${e.message}`); if (/المفتاح|API|أُلغيت/.test(e.message)) break; }
+  }
+  const order = new Map(S.spec.map((s, i) => [s.id, i]));
+  result.sort((a, b) => (order.get(a.slot) ?? 1e9) - (order.get(b.slot) ?? 1e9));
+  S.questions = result; save();
+  setP(1, `تم: ${result.length} سؤالًا من ${S.spec.length}.` + (errors.length ? ' تعذّر بعضها.' : ''));
+  btn.disabled = false;
+  if (errors.length) {
+    $('p', prog).innerHTML = esc(`تم توليد ${result.length} من ${S.spec.length}. أخطاء: `) + errors.map(esc).join('<br>') + ' <button class="link" id="retryMissing">أكمل الناقص</button>';
+    $('#retryMissing').onclick = () => generateAll(true);
+  } else { if (notes.size) toast([...notes].join(' '), 6000); setTimeout(() => goStep(4), 700); }
+}
+
+/* ================= ٤ الترويسة ================= */
+function renderHeaderForm() {
+  const h = S.header;
+  const modes = Object.entries(HEADER_PRESETS).map(([k, p]) => [k, p.n]).concat([['image', 'صورة ترويسة مرفوعة'], ['none', 'بلا ترويسة']]);
+  const cur = h.mode === 'preset' ? h.preset : h.mode;
+  $('#headerMode').innerHTML = modes.map(([k, n]) => `<button data-k="${k}" class="${cur === k ? 'on' : ''}">${n}</button>`).join('');
+  $('#headerFields').style.display = h.mode === 'none' ? 'none' : '';
+  $('#headerImgLine').hidden = h.mode !== 'image';
+  $('#logoPreview').src = h.logo || ''; $('#headerImgPreview').src = h.image || '';
+  const metaRows = (h.meta || []).map((m, i) => `<div class="kv" data-i="${i}"><input data-m="0" value="${esc(m[0])}" placeholder="الحقل"><input data-m="1" value="${esc(m[1])}" placeholder="القيمة"><button class="link danger" data-mdel>×</button></div>`).join('');
+  $('#hdrForm').innerHTML = `
+    ${h.mode !== 'image' && h.layout !== 'minimal' ? `<label class="span2">أسطر الجهة (يمين الترويسة)<textarea data-h="right" rows="5">${esc(h.right)}</textarea></label>` : ''}
+    ${h.mode !== 'image' ? `<div class="span2"><label>حقول الجدول (يسار الترويسة) — يمكن استعمال {title} {date} {time} {marks} {year}</label>${metaRows}<button class="link" id="metaAdd">+ حقل</button></div>` : ''}
+    ${h.layout === 'school' && h.mode !== 'image' ? `<label class="span2">سطر عنوان الاختبار<input data-h="titleLine" value="${esc(h.titleLine || '')}"></label>` : ''}
+    <label>حقول بيانات ${esc(h.personWord || 'المتدرب')} (افصل بفاصلة)<input data-h="student" value="${esc((h.student || []).join('، '))}"></label>
+    <label>عنوان خانة الدرجة<input data-h="gradeLabel" value="${esc(h.gradeLabel || '')}"></label>
+    <label>صفة المدرب<input data-h="trainerLabel" value="${esc(h.trainerLabel || '')}"></label>
+    <label>اسم المدرب<input data-h="trainer" value="${esc(h.trainer || '')}"></label>
+    <label class="span2">عبارة الختام<input data-h="endnote" value="${esc(h.endnote || '')}"></label>`;
+  $('#h_sections').value = h.sections || ''; $('#h_instruction').value = h.instruction || '';
+  ['building', 'room', 'ref', 'period'].forEach(k => $('#h_' + k).value = h[k] || '');
+  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).checked = !!S.cfg.out[k]);
+  const tpls = store.get('qgen.hdrTpls', {});
+  $('#hdrTplList').innerHTML = '<option value="">— القوالب المحفوظة —</option>' + Object.keys(tpls).map(n => `<option>${esc(n)}</option>`).join('');
+  renderHdrPreview();
+}
+function renderHdrPreview() { $('#hdrPreview').innerHTML = `<div class="page">${headerHTML(S.cfg.versions > 1 ? 'أ' : '') || '<p class="muted">بلا ترويسة</p>'}<div class="instr">${esc(S.header.instruction || '')}</div></div>`; }
+function bindStep4() {
+  $('#headerMode').onclick = e => {
+    const k = e.target.dataset.k; if (!k) return;
+    const keep = { logo: S.header.logo, image: S.header.image, trainer: S.header.trainer, sections: S.header.sections, building: S.header.building, room: S.header.room, ref: S.header.ref, period: S.header.period };
+    const oldMeta = S.header.meta || [];
+    if (k === 'image' || k === 'none') { S.header.mode = k; }
+    else {
+      S.header = Object.assign(defaultHeader(k), keep);
+      // احتفظ بقيم الحقول المشتركة كاسم المقرر
+      S.header.meta.forEach(m => { const o = oldMeta.find(x => x[0] === m[0] && x[1]); if (o && !m[1]) m[1] = o[1]; });
+    }
+    save(); renderHeaderForm();
+  };
+  $('#hdrForm').addEventListener('input', e => {
+    const h = S.header, t = e.target;
+    if (t.dataset.h) { h[t.dataset.h] = t.dataset.h === 'student' ? t.value.split(/[،,]/).map(s => s.trim()).filter(Boolean) : t.value; }
+    if (t.dataset.m) { const i = +t.closest('.kv').dataset.i; h.meta[i][+t.dataset.m] = t.value; }
+    save(); renderHdrPreview();
+  });
+  $('#hdrForm').addEventListener('click', e => {
+    if (e.target.id === 'metaAdd') { S.header.meta.push(['', '']); save(); renderHeaderForm(); }
+    if (e.target.hasAttribute('data-mdel')) { S.header.meta.splice(+e.target.closest('.kv').dataset.i, 1); save(); renderHeaderForm(); }
+  });
+  $('#h_sections').oninput = e => { S.header.sections = e.target.value; save(); renderHdrPreview(); };
+  $('#h_instruction').oninput = e => { S.header.instruction = e.target.value; save(); renderHdrPreview(); };
+  ['building', 'room', 'ref', 'period'].forEach(k => $('#h_' + k).addEventListener('input', e => { S.header[k] = e.target.value; save(); }));
+  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).onchange = e => { S.cfg.out[k] = e.target.checked; save(); renderHdrPreview(); });
+  const img = async (file, key, maxW) => {
+    if (!file) return;
+    let url = await fileToDataURL(file);
+    url = await downscale(url, maxW);
+    S.header[key] = url; save(); renderHeaderForm();
+  };
+  $('#logoInput').onchange = e => img(e.target.files[0], 'logo', 360);
+  $('#headerImgInput').onchange = e => img(e.target.files[0], 'image', 1600);
+  $('#logoClear').onclick = () => { S.header.logo = ''; save(); renderHeaderForm(); };
+  $('#hdrSaveTpl').onclick = () => {
+    const name = prompt('اسم القالب:', courseKey()); if (!name) return;
+    const t = store.get('qgen.hdrTpls', {}); t[name] = JSON.parse(JSON.stringify(S.header)); store.set('qgen.hdrTpls', t); renderHeaderForm(); toast('حُفظ القالب');
+  };
+  $('#hdrTplList').onchange = e => { const t = store.get('qgen.hdrTpls', {})[e.target.value]; if (t) { S.header = Object.assign(defaultHeader(), t); save(); renderHeaderForm(); toast('طُبّق القالب'); } };
+  $('#hdrTplDel').onclick = () => { const n = $('#hdrTplList').value; if (!n) return; const t = store.get('qgen.hdrTpls', {}); delete t[n]; store.set('qgen.hdrTpls', t); renderHeaderForm(); };
+}
+function downscale(url, maxW) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      if (im.width <= maxW) return res(url);
+      const c = document.createElement('canvas'); c.width = maxW; c.height = Math.round(im.height * maxW / im.width);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/png'));
+    };
+    im.onerror = () => res(url); im.src = url;
+  });
+}
+
+/* ================= ٥ المراجعة ================= */
+function renderReview() {
+  const qs = S.questions, cnt = f => qs.filter(f).length;
+  const dist = answerDistribution();
+  $('#reviewStats').innerHTML = `<span>الأسئلة: <b>${qs.length}</b></span><span>الدرجات: <b>${Math.round(qs.reduce((a, q) => a + (+q.marks || 0), 0) * 2) / 2}</b> / ${S.cfg.totalMarks}</span>
+    <span>المثبّتة: <b>${cnt(q => q.locked)}</b></span><span>مواضع الإجابات: ${Object.keys(dist).sort().map(k => `${k}=<b>${dist[k]}</b>`).join(' ') || '—'}</span>`;
+  const fill = (id, opts, first) => { const el = $(id), v = el.value; el.innerHTML = `<option value="">${first}</option>` + opts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join(''); el.value = v; };
+  fill('#fUnit', S.units.filter(u => qs.some(q => q.unit === u.id)).map(u => [u.id, u.name.slice(0, 40)]), 'كل الوحدات');
+  fill('#fType', Object.keys(QTYPES).filter(t => cnt(q => q.type === t)).map(t => [t, QTYPES[t].name]), 'كل الأنواع');
+  fill('#fBloom', BLOOM.map(b => [b.k, b.n]), 'كل مستويات بلوم');
+  const fu = $('#fUnit').value, ft = $('#fType').value, fb = $('#fBloom').value;
+  const list = qs.map((q, i) => [q, i]).filter(([q]) => (!fu || q.unit === fu) && (!ft || q.type === ft) && (!fb || q.bloom === fb));
+  $('#qList').innerHTML = list.map(([q, i]) => qCard(q, i)).join('') || '<div class="card muted">لا توجد أسئلة. ولّدها من خطوة «المواصفات» أو أضف سؤالًا يدويًا.</div>';
+}
+function ce(path, val, tag = 'span', cls = '') { return `<${tag} contenteditable="true" class="${cls}" data-p="${path}">${esc(val)}</${tag}>`; }
+function qCard(q, i) {
+  let body = '';
+  if (q.type === 'mcq') body = `<div class="opts">${q.options.map((o, k) => `<div class="opt ${k === q.answer ? 'correct' : ''}"><input type="radio" name="a_${q.id}" data-ans="${k}" ${k === q.answer ? 'checked' : ''} title="الإجابة الصحيحة"><b>${letter(k)})</b> ${ce('options.' + k, o)} <button class="link danger" data-act="optdel" data-k="${k}" title="حذف الخيار">×</button></div>`).join('')}</div><button class="link" data-act="optadd">+ خيار</button>`;
+  if (q.type === 'tf') body = `<div class="ans-line">الإجابة: <label class="check" style="display:inline-flex"><input type="radio" name="a_${q.id}" data-tf="1" ${q.answer ? 'checked' : ''}> صح</label> <label class="check" style="display:inline-flex"><input type="radio" name="a_${q.id}" data-tf="0" ${!q.answer ? 'checked' : ''}> خطأ</label></div>`;
+  if (q.type === 'fill') body = `<div class="ans-line"><b>الإجابات:</b> ${ce('answersJoined', (q.answers || []).join(' | '))} <small class="muted">(افصل بين إجابات الفراغات بـ |)</small></div>`;
+  if (q.type === 'match') body = `<div class="pairs">${q.pairs.map((p, k) => `<div>${k + 1}. ${ce(`pairs.${k}.a`, p.a)}</div><div>↔ ${ce(`pairs.${k}.b`, p.b)} <button class="link danger" data-act="pairdel" data-k="${k}">×</button></div>`).join('')}</div><button class="link" data-act="pairadd">+ زوج</button>`;
+  if (q.type === 'order') body = `<div>${q.items.map((t, k) => `<div>${k + 1}. ${ce('items.' + k, t)} <button class="link danger" data-act="itemdel" data-k="${k}">×</button></div>`).join('')}</div><button class="link" data-act="itemadd">+ عنصر</button><div class="muted" style="font-size:.8rem;font-family:var(--ui)">اكتب العناصر بترتيبها الصحيح، وتُخلط في الورقة تلقائيًا.</div>`;
+  if (['short', 'calc', 'essay'].includes(q.type)) body = `<div class="ans-line"><b>الإجابة النموذجية:</b> ${ce('answerText', q.answerText || '', 'div')}</div>`;
+  const sel = (f, opts, v) => `<select data-meta="${f}">${opts.map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  return `<div class="q ${q.locked ? 'locked' : ''} ${q.flag ? 'flag' : ''}" data-id="${q.id}">
+    <div class="q-head"><span class="q-num">${i + 1}</span>
+      <div class="badges"><span class="badge t">${QTYPES[q.type].name}</span><span class="badge d${diffIdx(q.diff) + 1}">${diffName(q.diff)}</span><span class="badge">${bloomName(q.bloom)}</span>${q.ref ? `<span class="badge">${esc(q.ref)}</span>` : ''}${q.flag ? `<span class="badge d3" title="${esc(q.flag)}">ملاحظة المراجعة</span>` : ''}</div>
+      <div class="q-tools">
+        <button data-act="lock" title="تثبيت: لا يتغير عند إعادة التوليد">${q.locked ? '🔒 مثبّت' : 'تثبيت'}</button>
+        <button data-act="regen" title="توليد سؤال بديل بالمواصفات نفسها">↻ بديل</button>
+        <button data-act="up" title="أعلى">▲</button><button data-act="down" title="أسفل">▼</button>
+        <button data-act="del" class="danger" title="حذف">حذف</button></div></div>
+    <div class="q-body">${ce('stem', q.stem, 'div', 'stem')}${body}
+      ${q.explanation || S.cfg.withExplain ? `<div class="q-explain">الشرح: ${ce('explanation', q.explanation || '')}</div>` : ''}
+      ${q.flag ? `<div class="q-explain danger">${esc(q.flag)}</div>` : ''}</div>
+    <div class="q-meta">
+      <label>الوحدة ${sel('unit', S.units.map(u => [u.id, u.name.slice(0, 30)]), q.unit)}</label>
+      <label>بلوم ${sel('bloom', BLOOM.map(b => [b.k, b.n]), q.bloom)}</label>
+      <label>الصعوبة ${sel('diff', DIFF.map(d => [d.k, d.n]), q.diff)}</label>
+      <label>الدرجة <input type="number" step="0.5" min="0" data-meta="marks" value="${q.marks}" style="width:4rem"></label>
+      <label>المرجع <input data-meta="ref" value="${esc(q.ref || '')}" style="width:9rem"></label>
+    </div></div>`;
+}
+function setPath(obj, path, val) {
+  if (path === 'answersJoined') { obj.answers = val.split('|').map(s => s.trim()).filter(Boolean); return; }
+  const ks = path.split('.'); let o = obj;
+  for (let i = 0; i < ks.length - 1; i++) o = o[isNaN(ks[i]) ? ks[i] : +ks[i]];
+  const last = ks[ks.length - 1]; o[isNaN(last) ? last : +last] = val;
+}
+function bindStep5() {
+  const list = $('#qList');
+  const getQ = el => S.questions.find(q => q.id === el.closest('.q').dataset.id);
+  list.addEventListener('input', e => {
+    const t = e.target, q = getQ(t); if (!q) return;
+    if (t.dataset.p) setPath(q, t.dataset.p, t.innerText.trim());
+    else if (t.dataset.meta) q[t.dataset.meta] = t.dataset.meta === 'marks' ? (+t.value || 0) : t.value;
+    else if (t.dataset.ans !== undefined) { q.answer = +t.dataset.ans; $$('.opt', t.closest('.q')).forEach((o, k) => o.classList.toggle('correct', k === q.answer)); }
+    else if (t.dataset.tf !== undefined) q.answer = t.dataset.tf === '1';
+    save();
+  });
+  list.addEventListener('change', e => { if (e.target.dataset.meta && e.target.tagName === 'SELECT') renderReview(); });
+  list.addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const q = getQ(b), i = S.questions.indexOf(q), act = b.dataset.act, k = +b.dataset.k;
+    if (act === 'lock') q.locked = !q.locked;
+    if (act === 'del') { if (!confirm('حذف هذا السؤال؟')) return; S.questions.splice(i, 1); }
+    if (act === 'up' && i > 0) [S.questions[i - 1], S.questions[i]] = [S.questions[i], S.questions[i - 1]];
+    if (act === 'down' && i < S.questions.length - 1) [S.questions[i + 1], S.questions[i]] = [S.questions[i], S.questions[i + 1]];
+    if (act === 'optadd') q.options.push('خيار جديد');
+    if (act === 'optdel' && q.options.length > 2) { q.options.splice(k, 1); if (q.answer >= q.options.length) q.answer = 0; else if (k < q.answer) q.answer--; }
+    if (act === 'pairadd') q.pairs.push({ a: '', b: '' });
+    if (act === 'pairdel') q.pairs.splice(k, 1);
+    if (act === 'itemadd') q.items.push('');
+    if (act === 'itemdel') q.items.splice(k, 1);
+    if (act === 'regen') {
+      b.disabled = true; b.textContent = '...';
+      try { await regenOne(q); toast('استُبدل السؤال'); } catch (err) { toast(err.message, 6000); }
+    }
+    save(); renderReview();
+  });
+  ['#fUnit', '#fType', '#fBloom'].forEach(id => $(id).onchange = renderReview);
+  $('#balanceBtn').onclick = () => { const c = balanceAnswers(); save(); renderReview(); toast('وُزّعت مواضع الإجابات الصحيحة بالتساوي'); };
+  $('#addManual').onclick = () => {
+    const u = selectedUnits()[0] || S.units[0];
+    const types = Object.entries(QTYPES).map(([k, q], i) => `${i + 1}- ${q.name}`).join('\n');
+    const pick = prompt('اختر رقم النوع:\n' + types, '1'); if (!pick) return;
+    const t = Object.keys(QTYPES)[(parseInt(pick) || 1) - 1] || 'mcq';
+    const base = { type: t, stem: 'اكتب نص السؤال هنا', options: ['', '', '', ''].map((_, k) => 'خيار ' + (k + 1)), answer: t === 'tf' ? true : 0, answers: ['الإجابة'], pairs: [{ a: '', b: '' }, { a: '', b: '' }, { a: '', b: '' }], items: ['', '', ''], answerText: '' };
+    const q = normalizeQuestion(base, { id: uid(), unit: u ? u.id : '', type: t, bloom: 'understand', diff: 'medium', marks: 1 });
+    q.slot = null; S.questions.push(q); save(); renderReview();
+    setTimeout(() => $(`.q[data-id="${q.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+  };
+  $('#aiReviewBtn').onclick = runAIReview;
+  $('#saveBankBtn').onclick = () => {
+    const bank = store.get('qgen.bank', {}), key = courseKey();
+    const cur = bank[key] || [], stems = new Set(cur.map(q => q.stem));
+    const add = S.questions.filter(q => !stems.has(q.stem)).map(q => Object.assign({}, q, { id: uid(), usedIn: ASSESS[S.cfg.assess].title + ' ' + hijriToday(), flag: undefined }));
+    bank[key] = cur.concat(add); store.set('qgen.bank', bank);
+    toast(`حُفظ ${add.length} سؤالًا جديدًا في بنك «${key}»`);
+  };
+}
+async function regenOne(q) {
+  const slot = { id: q.slot || uid(), unit: q.unit, type: q.type, bloom: q.bloom, diff: q.diff, marks: q.marks };
+  const u = S.units.find(x => x.id === q.unit) || selectedUnits()[0];
+  if (!u) throw new Error('حدد وحدة السؤال');
+  let raw;
+  if (S.ai.provider === 'mock') raw = mockQuestions([u], [slot])[0];
+  else { const r = await aiGenerateBatch(u.name, [u], [slot], S.questions.map(x => x.stem)); raw = r.questions[0]; }
+  if (!raw) throw new Error('لم يُرجع النموذج سؤالًا');
+  const nq = normalizeQuestion(raw, slot); nq.slot = q.slot;
+  S.questions[S.questions.indexOf(q)] = nq;
+}
+async function runAIReview() {
+  if (!S.questions.length) return toast('لا توجد أسئلة للمراجعة.');
+  if (S.ai.provider === 'mock') return toast('المراجعة الذكية غير متاحة في الوضع التجريبي. اختر «نسخ ولصق» أو أضف مفتاحًا من الإعدادات.');
+  const b = $('#aiReviewBtn'), out = $('#aiReviewOut');
+  b.disabled = true; b.textContent = 'جارٍ المراجعة...'; out.hidden = false; out.innerHTML = '<p class="muted">يراجع النموذج صحة الإجابات والصياغة ومستويات بلوم...</p>';
+  try {
+    const r = await aiReview(S.questions);
+    S.questions.forEach(q => delete q.flag);
+    const issues = r.issues || [];
+    issues.forEach(it => { const q = S.questions.find(x => x.id === it.id) || S.questions[(it.n | 0) - 1]; if (q) { q.flag = it.issue; it._q = q.id; } });
+    out.innerHTML = `<div class="card-head"><h3>نتيجة المراجعة الذكية</h3><button class="link" id="closeRev">إغلاق</button></div><p>${esc(r.summary || '')}</p>` +
+      (issues.length ? issues.map((it, k) => `<div class="review-item"><span class="sev-${it.severity === 'high' ? 'high' : it.severity === 'medium' ? 'med' : 'low'}">السؤال ${it.n} — ${it.severity === 'high' ? 'خطير' : it.severity === 'medium' ? 'متوسط' : 'بسيط'}</span>: ${esc(it.issue)}<br><span class="muted">${esc(it.suggestion || '')}</span>${it.fixed && it._q ? ` <button class="link" data-fix="${k}">تطبيق الإصلاح</button>` : ''}</div>`).join('') + `<button class="ghost" id="fixAll">تطبيق كل الإصلاحات</button>` : '<p>لم تظهر مشكلات. 👍</p>');
+    const apply = it => { const q = S.questions.find(x => x.id === it._q); if (!q || !it.fixed) return; const nq = normalizeQuestion(Object.assign({ type: q.type }, it.fixed), { id: q.slot, unit: q.unit, type: q.type, bloom: q.bloom, diff: q.diff, marks: q.marks }); nq.id = q.id; nq.slot = q.slot; nq.ref = it.fixed.ref || q.ref; nq.explanation = it.fixed.explanation || q.explanation; S.questions[S.questions.indexOf(q)] = nq; };
+    out.onclick = e => {
+      if (e.target.id === 'closeRev') { out.hidden = true; return; }
+      if (e.target.dataset.fix !== undefined) { apply(issues[+e.target.dataset.fix]); e.target.replaceWith('✓ طُبّق'); save(); renderReview(); }
+      if (e.target.id === 'fixAll') { issues.forEach(apply); save(); renderReview(); toast('طُبّقت الإصلاحات'); out.hidden = true; }
+    };
+    save(); renderReview();
+  } catch (e) { out.innerHTML = `<p class="danger">${esc(e.message)}</p>`; }
+  b.disabled = false; b.textContent = 'مراجعة ذكية للأسئلة';
+}
+
+/* ================= ٦ الإخراج ================= */
+function renderOutput() {
+  const vs = $('#outVersion'), cur = vs.value;
+  vs.innerHTML = (S.cfg.versions > 1 ? '<option value="all">كل النماذج</option>' : '') + Array.from({ length: S.cfg.versions }, (_, i) => `<option value="${i}">${S.cfg.versions > 1 ? 'النموذج ' + VERSION_NAMES[i] : 'النموذج الوحيد'}</option>`).join('');
+  if ([...vs.options].some(o => o.value === cur)) vs.value = cur;
+  $('#paper').innerHTML = renderDocs($('#outDoc').value, outV());
+}
+const outV = () => { const v = $('#outVersion').value; return v === 'all' ? 'all' : (+v || 0); };
+function bindStep6() {
+  $('#outVersion').onchange = renderOutput; $('#outDoc').onchange = renderOutput;
+  $('#printBtn').onclick = () => { $('#printArea').innerHTML = renderDocs($('#outDoc').value, outV()); setTimeout(() => window.print(), 150); };
+  window.addEventListener('afterprint', () => $('#printArea').innerHTML = '');
+  $('#wordBtn').onclick = () => exportWord($('#outDoc').value, outV());
+  $('#bbBtn').onclick = () => S.questions.length ? exportBlackboard() : toast('لا توجد أسئلة');
+  $('#moodleBtn').onclick = () => S.questions.length ? exportMoodle() : toast('لا توجد أسئلة');
+  $('#jsonBtn').onclick = exportProject;
+  $('#jsonIn').onchange = async e => { try { await importProject(e.target.files[0]); renderAll(); toast('استُورد المشروع'); goStep(5); } catch (err) { toast(err.message); } };
+}
+
+/* ================= البنك ================= */
+function renderBank() {
+  const bank = store.get('qgen.bank', {}), keys = Object.keys(bank);
+  const sel = $('#bankCourse'), cur = sel.value || courseKey();
+  sel.innerHTML = keys.length ? keys.map(k => `<option ${k === cur ? 'selected' : ''}>${esc(k)}</option>`).join('') : '<option value="">البنك فارغ</option>';
+  const qs = bank[sel.value] || [];
+  $('#bankList').innerHTML = qs.length ? `<p class="muted">${qs.length} سؤالًا</p>` + qs.map((q, i) => `<label class="bank-item"><input type="checkbox" data-i="${i}"><div class="txt"><b>${esc(q.stem)}</b><div class="badges" style="font-family:var(--ui)"><span class="badge t">${QTYPES[q.type].name}</span><span class="badge">${bloomName(q.bloom)}</span><span class="badge d${diffIdx(q.diff) + 1}">${diffName(q.diff)}</span>${q.usedIn ? `<span class="badge">${esc(q.usedIn)}</span>` : ''}</div></div></label>`).join('') : '<div class="card muted">لا أسئلة محفوظة لهذا المقرر. احفظها من خطوة المراجعة.</div>';
+}
+function bindBank() {
+  $('#bankCourse').onchange = renderBank;
+  $('#bankToExam').onclick = () => {
+    const bank = store.get('qgen.bank', {}), qs = bank[$('#bankCourse').value] || [];
+    const picked = $$('#bankList input:checked').map(c => qs[+c.dataset.i]);
+    if (!picked.length) return toast('حدد أسئلة أولًا');
+    const u = selectedUnits()[0];
+    picked.forEach(q => S.questions.push(Object.assign({}, q, { id: uid(), slot: null, unit: S.units.some(x => x.id === q.unit) ? q.unit : (u ? u.id : ''), locked: true })));
+    assignMarks(S.questions); save(); toast(`أُضيف ${picked.length} سؤالًا مثبّتًا، وأُعيد توزيع الدرجات`);
+  };
+  $('#bankExport').onclick = () => download('بنك الأسئلة.json', JSON.stringify({ app: 'qgen-bank', bank: store.get('qgen.bank', {}) }, null, 1), 'application/json');
+  $('#bankImport').onchange = async e => {
+    try {
+      const j = JSON.parse(await e.target.files[0].text()); if (j.app !== 'qgen-bank') throw new Error('ليس ملف بنك');
+      const bank = store.get('qgen.bank', {});
+      Object.entries(j.bank).forEach(([k, qs]) => { const st = new Set((bank[k] || []).map(q => q.stem)); bank[k] = (bank[k] || []).concat(qs.filter(q => !st.has(q.stem))); });
+      store.set('qgen.bank', bank); renderBank(); toast('استُورد البنك');
+    } catch (err) { toast(err.message); }
+  };
+  $('#bankDelete').onclick = () => { const k = $('#bankCourse').value; if (!k || !confirm(`حذف كل أسئلة «${k}» من البنك نهائيًا؟`)) return; const b = store.get('qgen.bank', {}); delete b[k]; store.set('qgen.bank', b); renderBank(); };
+}
+
+/* ================= الإعدادات ================= */
+function renderSettings() { $('#provider').value = S.ai.provider; $('#model').value = S.ai.model; $('#apiKey').value = S.ai.key; $('#model').placeholder = DEFAULT_MODELS[S.ai.provider]; toggleKeyFields(); }
+function toggleKeyFields() { const p = $('#provider').value; $$('.needkey').forEach(el => el.style.display = (p === 'paste' || p === 'mock') ? 'none' : ''); $('#testAI').style.display = (p === 'paste' || p === 'mock') ? 'none' : ''; }
+function bindSettings() {
+  $('#provider').onchange = e => { $('#model').value = DEFAULT_MODELS[e.target.value]; $('#model').placeholder = DEFAULT_MODELS[e.target.value]; toggleKeyFields(); };
+  $('#saveSettings').onclick = () => { S.ai = { provider: $('#provider').value, model: $('#model').value.trim(), key: $('#apiKey').value.trim() }; store.set('qgen.ai', S.ai); toast('حُفظت الإعدادات'); };
+  $('#testAI').onclick = async () => {
+    $('#saveSettings').click(); const o = $('#testOut');
+    if (S.ai.provider === 'mock') { o.textContent = 'الوضع التجريبي لا يحتاج اتصالًا.'; return; }
+    o.textContent = 'جارٍ الاختبار...';
+    try { const r = await callModel({ system: 'أجب بكلمة واحدة.', prompt: 'قل: تم', maxTokens: 20, json: false }); o.textContent = '✓ يعمل: ' + r.slice(0, 30); }
+    catch (e) { o.textContent = '✗ ' + e.message; }
+  };
+  $('#resetAll').onclick = async () => {
+    if (!confirm('سيُحذف الملف الحالي والوحدات والأسئلة غير المحفوظة في البنك. تبقى الإعدادات والقوالب والبنك. متابعة؟')) return;
+    store.del('qgen.project'); await idb.del('doc');
+    Object.assign(S, { doc: null, docBytes: null, units: [], spec: [], questions: [], cfg: defaultCfg(), header: Object.assign(defaultHeader(), { logo: S.header.logo }) });
+    saveState(); renderAll(); goStep(1);
+  };
+}
+
+/* ================= البدء ================= */
+function renderAll() { renderDoc(); renderCfg(); }
+async function init() {
+  loadState();
+  if (S.doc && S.doc.kind === 'pdf') { const f = await idb.get('doc'); if (f && f.name === S.doc.name) S.docBytes = f.bytes; }
+  bindStep1(); bindStep2(); bindStep3(); bindStep4(); bindStep5(); bindStep6(); bindBank(); bindSettings();
+  $$('[data-step]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.step)));
+  $$('[data-go]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.go)));
+  renderAll();
+  goStep(S.questions.length ? 5 : 1);
+  if (!S.ai.key && !['mock', 'paste'].includes(S.ai.provider)) setTimeout(() => toast('أضف مفتاح API من «الإعدادات»، أو اختر وضع «نسخ ولصق» الذي لا يحتاج مفتاحًا.', 5000), 800);
+}
+document.addEventListener('DOMContentLoaded', init);
