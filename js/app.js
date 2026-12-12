@@ -243,7 +243,12 @@ async function generateAll(onlyMissing = false) {
   if (errors.length) {
     $('p', prog).innerHTML = esc(`تم توليد ${result.length} من ${S.spec.length}. أخطاء: `) + errors.map(esc).join('<br>') + ' <button class="link" id="retryMissing">أكمل الناقص</button>';
     $('#retryMissing').onclick = () => generateAll(true);
-  } else { if (notes.size) toast([...notes].join(' '), 6000); setTimeout(() => goStep(4), 700); }
+  } else if (result.length < S.spec.length) {
+    $('p', prog).innerHTML = esc(`تم توليد ${result.length} من ${S.spec.length}: تجاهل المساعد بعض الخانات. `) + (notes.size ? `<span class="danger">${esc([...notes].join(' '))}</span> ` : '') + '<button class="link" id="retryMissing">أكمل الناقص</button>';
+    $('#retryMissing').onclick = () => generateAll(true);
+  } else if (notes.size) {
+    $('p', prog).innerHTML = `تم: ${result.length} سؤالًا. <span class="danger">ملاحظات المساعد: ${esc([...notes].join(' '))}</span><br><span class="muted">إن ذكر أن محتوى وحدة غير موجود فراجع صفحات الوحدات في الخطوة ١.</span> <button class="link" onclick="goStep(5)">إلى المراجعة</button>`;
+  } else setTimeout(() => goStep(4), 700);
 }
 
 /* ================= ٤ الترويسة ================= */
@@ -272,7 +277,7 @@ function renderHeaderForm() {
   $('#hdrTplList').innerHTML = '<option value="">— القوالب المحفوظة —</option>' + Object.keys(tpls).map(n => `<option>${esc(n)}</option>`).join('');
   renderHdrPreview();
 }
-function renderHdrPreview() { $('#hdrPreview').innerHTML = `<div class="page">${headerHTML(S.cfg.versions > 1 ? 'أ' : '') || '<p class="muted">بلا ترويسة</p>'}<div class="instr">${esc(S.header.instruction || '')}</div></div>`; }
+function renderHdrPreview() { applyFmt($('#hdrPreview')); $('#hdrPreview').innerHTML = `<div class="page">${headerHTML(S.cfg.versions > 1 ? 'أ' : '') || '<p class="muted">بلا ترويسة</p>'}<div class="instr">${esc(S.header.instruction || '')}</div></div>`; }
 function bindStep4() {
   $('#headerMode').onclick = e => {
     const k = e.target.dataset.k; if (!k) return;
@@ -468,12 +473,48 @@ function renderOutput() {
   const vs = $('#outVersion'), cur = vs.value;
   vs.innerHTML = (S.cfg.versions > 1 ? '<option value="all">كل النماذج</option>' : '') + Array.from({ length: S.cfg.versions }, (_, i) => `<option value="${i}">${S.cfg.versions > 1 ? 'النموذج ' + VERSION_NAMES[i] : 'النموذج الوحيد'}</option>`).join('');
   if ([...vs.options].some(o => o.value === cur)) vs.value = cur;
+  renderFmt();
+  applyFmt($('#paper'));
   $('#paper').innerHTML = renderDocs($('#outDoc').value, outV());
+  setTimeout(checkOverflow, 80);
+}
+function checkOverflow() {
+  const w = $('#fmtWarn'); if (!w) return;
+  const pg = $('#paper .page.flow'); const brk = pg ? $$('.pbreak', pg) : [];
+  if (!pg || !brk.length) { w.hidden = true; return; }
+  const mm = pg.getBoundingClientRect().width / 210, limit = 273 * mm; // ارتفاع محتوى A4 تقريبًا
+  const top = pg.getBoundingClientRect().top + 12 * mm;
+  const marks = [top].concat(brk.map(b => b.getBoundingClientRect().top));
+  const bad = [];
+  for (let i = 0; i < brk.length; i++) if (marks[i + 1] - marks[i] > limit) bad.push(i + 1);
+  w.hidden = !bad.length;
+  if (bad.length) w.textContent = `تنبيه: الصفحة ${bad.join(' و')} أطول من ورقة A4، فستنقسم عند الطباعة. قلّل عدد أسئلتها أو مقاس الخط أو اجعل الخيارات أكثر في السطر.`;
+}
+function renderFmt() {
+  const f = S.cfg.fmt = Object.assign(defaultFmt(), S.cfg.fmt || {});
+  const fs = $('#f_font');
+  if (!fs.options.length) fs.innerHTML = FONTS.map(([k, n]) => `<option value="${esc(k)}" style="font-family:'${esc(k)}'">${esc(n)}</option>`).join('');
+  fs.value = f.font;
+  ['qSize', 'oSize', 'hSize', 'firstPage', 'perPage'].forEach(k => $('#f_' + k).value = f[k] || (k.endsWith('Page') ? '' : f[k]));
+  $('#f_lineH').value = String(f.lineH); $('#f_perRow').value = String(f.perRow);
+  $('#f_runHeader').checked = !!f.runHeader; $('#f_pageNo').checked = !!f.pageNo;
 }
 const outV = () => { const v = $('#outVersion').value; return v === 'all' ? 'all' : (+v || 0); };
 function bindStep6() {
   $('#outVersion').onchange = renderOutput; $('#outDoc').onchange = renderOutput;
-  $('#printBtn').onclick = () => { $('#printArea').innerHTML = renderDocs($('#outDoc').value, outV()); setTimeout(() => window.print(), 150); };
+  const fmtCard = $('.fmt-card');
+  let fmtT = null;
+  fmtCard.addEventListener('input', e => {
+    const id = e.target.id; if (!id || !id.startsWith('f_')) return;
+    const k = id.slice(2), f = S.cfg.fmt;
+    if (e.target.type === 'checkbox') f[k] = e.target.checked;
+    else if (['qSize', 'oSize', 'hSize', 'lineH'].includes(k)) f[k] = clamp(+e.target.value || defaultFmt()[k], 6, 30);
+    else if (['firstPage', 'perPage'].includes(k)) f[k] = Math.max(0, parseInt(e.target.value) || 0);
+    else f[k] = e.target.value;
+    save(); clearTimeout(fmtT); fmtT = setTimeout(() => { applyFmt($('#paper')); $('#paper').innerHTML = renderDocs($('#outDoc').value, outV()); setTimeout(checkOverflow, 80); }, 250);
+  });
+  $('#f_reset').onclick = () => { S.cfg.fmt = defaultFmt(); save(); renderOutput(); };
+  $('#printBtn').onclick = () => { applyFmt($('#printArea')); $('#printArea').innerHTML = renderDocs($('#outDoc').value, outV()); setTimeout(() => window.print(), 150); };
   window.addEventListener('afterprint', () => $('#printArea').innerHTML = '');
   $('#wordBtn').onclick = () => exportWord($('#outDoc').value, outV());
   $('#bbBtn').onclick = () => S.questions.length ? exportBlackboard() : toast('لا توجد أسئلة');
@@ -541,6 +582,8 @@ async function init() {
   bindStep1(); bindStep2(); bindStep3(); bindStep4(); bindStep5(); bindStep6(); bindBank(); bindSettings();
   $$('[data-step]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.step)));
   $$('[data-go]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.go)));
+  const anchors = { '1': 's1', '2': 's2', '3': 's3', '4': 's4', '5': 's5', '6': 's6', 'bank': 'bank', 'settings': 'settings' };
+  Object.entries(anchors).forEach(([k, a]) => { const h = $(`#step-${k} h2`); if (h) h.insertAdjacentHTML('beforeend', ` <a class="help" href="guide.html#${a}" target="_blank">الشرح بالصور</a>`); });
   renderAll();
   goStep(S.questions.length ? 5 : 1);
   if (!S.ai.key && !['mock', 'paste'].includes(S.ai.provider)) setTimeout(() => toast('أضف مفتاح API من «الإعدادات»، أو اختر وضع «نسخ ولصق» الذي لا يحتاج مفتاحًا.', 5000), 800);

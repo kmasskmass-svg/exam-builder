@@ -4,7 +4,7 @@ async function exportWord(which, v) {
   if (!window.docx) return toast('لم تُحمّل مكتبة Word. تحقق من الاتصال بالإنترنت.');
   const D = window.docx;
   const stage = document.createElement('div');
-  stage.style.cssText = 'position:absolute;left:-12000px;top:0;width:210mm;visibility:visible';
+  stage.style.cssText = 'position:absolute;left:-12000px;top:0;width:210mm;visibility:visible;' + fmtVars();
   stage.innerHTML = renderDocs(which, v);
   document.body.appendChild(stage);
   await sleep(60);
@@ -23,7 +23,7 @@ async function exportWord(which, v) {
     }
     const doc = new D.Document({
       creator: 'مُعِدّ الاختبارات', title: ASSESS[S.cfg.assess].title,
-      styles: { default: { document: { run: { font: 'Traditional Arabic', size: 26, sizeComplexScript: 26, rightToLeft: true }, paragraph: { bidirectional: true } } } },
+      styles: { default: { document: { run: { font: (S.cfg.fmt || {}).font || 'Traditional Arabic', size: 26, sizeComplexScript: 26, rightToLeft: true }, paragraph: { bidirectional: true } } } },
       sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 620, bottom: 640, left: 680, right: 680 } } }, children }]
     });
     const blob = await D.Packer.toBlob(doc);
@@ -52,7 +52,9 @@ function runsOf(D, node, out = []) {
       const st = getComputedStyle(n.parentElement);
       const px = parseFloat(st.fontSize) || 16, sz = Math.round(px * 0.75 * 2);
       const bold = parseInt(st.fontWeight) >= 600, und = /underline/.test(st.textDecorationLine);
-      out.push(new D.TextRun({ text: t, bold, boldComplexScript: bold, underline: und ? {} : undefined, size: sz, sizeComplexScript: sz, color: rgbHex(st.color), rightToLeft: true }));
+      const fam = (st.fontFamily.split(',')[0] || '').replace(/["']/g, '').trim();
+      const fnt = fam ? { ascii: fam, hAnsi: fam, cs: fam, eastAsia: fam } : undefined;
+      out.push(new D.TextRun({ text: t, bold, boldComplexScript: bold, underline: und ? {} : undefined, size: sz, sizeComplexScript: sz, color: rgbHex(st.color), rightToLeft: true, font: fnt }));
     } else if (n.nodeType === 1) {
       if (n.tagName === 'BR') out.push(new D.TextRun({ break: 1 }));
       else if (n.tagName === 'IMG') { if (n.src.startsWith('data:')) out.push(new D.ImageRun({ data: dataUrlBytes(n.src), transformation: { width: Math.max(10, n.width || 80), height: Math.max(10, n.height || 80) } })); }
@@ -74,7 +76,8 @@ function convertBlocks(D, el, k) {
   const out = []; let inline = null;
   const flush = () => { if (inline && inline.runs.length) out.push(para(D, el, inline.runs)); inline = null; };
   el.childNodes.forEach(n => {
-    if (n.nodeType === 1 && n.tagName === 'TABLE') { flush(); out.push(convertTable(D, n, k)); }
+    if (n.nodeType === 1 && n.classList && n.classList.contains('pbreak')) { flush(); out.push(new D.Paragraph({ children: [new D.PageBreak()] })); }
+    else if (n.nodeType === 1 && n.tagName === 'TABLE') { flush(); out.push(convertTable(D, n, k)); }
     else if (n.nodeType === 1 && isBlock(n)) {
       flush();
       const hasBlock = [...n.children].some(isBlock);
@@ -146,7 +149,9 @@ function exportBlackboard() {
 }
 
 function exportMoodle() {
-  const x = s => `<![CDATA[${String(s ?? '').replace(/\]\]>/g, ']]]]><![CDATA[>').replace(/\*\*(.+?)\*\*/g, '<b><u>$1</u></b>')}]]>`;
+  const rtl = S.cfg.lang !== 'en';
+  const wrapP = h => rtl ? `<p dir="rtl" style="text-align:right">${h}</p>` : `<p>${h}</p>`;
+  const x = (s, para = true) => { const h = esc(String(s ?? '')).replace(/\*\*(.+?)\*\*/g, '<b><u>$1</u></b>').replace(/\n/g, '<br>'); return `<![CDATA[${(para ? wrapP(h) : h).replace(/\]\]>/g, ']]]]><![CDATA[>')}]]>`; };
   const items = S.questions.map((q, i) => {
     const name = `<name><text>${esc(courseName() || 'س')} ${i + 1}</text></name>`;
     const qt = t => `<questiontext format="html"><text>${x(t)}</text></questiontext>`;
@@ -156,7 +161,7 @@ function exportMoodle() {
       case 'mcq': return `<question type="multichoice">${name}${qt(q.stem)}${fb}${mark}<single>true</single><shuffleanswers>1</shuffleanswers><answernumbering>abc</answernumbering>
 ${q.options.map((o, k) => `<answer fraction="${k === q.answer ? 100 : 0}" format="html"><text>${x(o)}</text></answer>`).join('\n')}</question>`;
       case 'tf': return `<question type="truefalse">${name}${qt(q.stem)}${fb}${mark}<answer fraction="${q.answer ? 100 : 0}"><text>true</text></answer><answer fraction="${q.answer ? 0 : 100}"><text>false</text></answer></question>`;
-      case 'fill': { let k = 0; const A = q.answers || []; const t = esc(clean1(q.stem)).replace(/_{3,}|\.{5,}/g, () => `{1:SHORTANSWER:=${(A[k++] || '').replace(/[{}#~=\/]/g, ' ')}}`); return `<question type="cloze">${name}<questiontext format="html"><text>${x(t)}</text></questiontext>${fb}</question>`; }
+      case 'fill': { let k = 0; const A = q.answers || []; const t = esc(clean1(q.stem)).replace(/_{3,}|\.{5,}/g, () => `{1:SHORTANSWER:~%100%${(A[k++] || '').replace(/[{}#~=\/%:]/g, ' ').trim()}}`); return `<question type="cloze">${name}<questiontext format="html"><text><![CDATA[${wrapP(t)}]]></text></questiontext>${fb}</question>`; }
       case 'match': return `<question type="matching">${name}${qt(q.stem || 'صِل كل عبارة بما يناسبها')}${fb}${mark}<shuffleanswers>true</shuffleanswers>
 ${q.pairs.map(p => `<subquestion format="html"><text>${x(p.a)}</text><answer><text>${esc(clean1(p.b))}</text></answer></subquestion>`).join('\n')}</question>`;
       case 'order': return `<question type="matching">${name}${qt((q.stem || 'رتّب ما يأتي') + ' (اختر رقم الترتيب لكل عنصر)')}${fb}${mark}<shuffleanswers>true</shuffleanswers>
@@ -164,7 +169,7 @@ ${q.items.map((it, k) => `<subquestion format="html"><text>${x(it)}</text><answe
       default: return `<question type="essay">${name}${qt(q.stem)}${fb}${mark}<responseformat>editor</responseformat><graderinfo format="html"><text>${x(q.answerText)}</text></graderinfo></question>`;
     }
   });
-  download(fileBase() + ' - Moodle.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n${items.join('\n')}\n</quiz>`, 'application/xml');
+  download(fileBase() + ' - منصة تقني Moodle.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<quiz>\n${items.join('\n')}\n</quiz>`, 'application/xml');
 }
 
 function exportProject() {

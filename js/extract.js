@@ -63,14 +63,28 @@ async function readDocument(file, onProgress = () => { }) {
 }
 
 /* اكتشاف الوحدات من النص */
-const UNIT_RE = /^\s*(?:ال)?(الوحدة|وحدة|الباب|الفصل|الجدارة|Unit|UNIT|Chapter|CHAPTER|Module|MODULE)\s*[:\-–]?\s*((?:ال)?[؀-ۿ]+(?:\s+(?:عشر|عشرة))?|\d+|[IVX]+)?/;
+const UNIT_RE = /^\s*(?:ال)?(الوحدة|وحدة|الباب|الفصل|الجدارة|الوحده|Unit|UNIT|Chapter|CHAPTER|Module|MODULE)\s*[:\-–]?\s*((?:ال)?[؀-ۿ]+(?:\s+(?:عشر|عشرة))?|\d+|[IVX]+)?/;
+/* توحيد الحروف العربية وإصلاح النص المعكوس (حروف متفرقة بترتيب بصري) */
+function normAr(s) {
+  return s.replace(/[\u0000\u0640\u064B-\u065F\u0670]/g, '').replace(/[یى]/g, 'ي').replace(/[ەۀ]/g, 'ة').replace(/ک/g, 'ك').replace(/[أإآٱ]/g, 'ا').replace(/ا?ٔ/g, 'ا').replace(/\s+/g, ' ').trim();
+}
+function fixLine(l) {
+  const toks = l.split(/\s+/).filter(Boolean);
+  const singles = toks.filter(t => t.length <= 2).length;
+  if (toks.length >= 5 && singles / toks.length > 0.7) {
+    // حروف متفرقة معكوسة: اعكسها، والمسافة المزدوجة الأصلية فاصل كلمات غير معروف، فنلصقها
+    return normAr(l.replace(/\u0000/g, ' ').split(/\s+/).reverse().join('')).replace(/(ال)?(وحدة|فصل|باب)/, ' $1$2 ').replace(/\s+/g, ' ').trim();
+  }
+  return normAr(l);
+}
 function detectUnitsFromText(pages) {
   const hits = [];
   pages.forEach((txt, i) => {
-    const lines = txt.split('\n').map(l => l.trim()).filter(Boolean);
+    const lines = txt.split('\n').map(fixLine).filter(Boolean);
+    const isToc = l => /\.{4,}|…{2,}/.test(l);
     const matches = lines.filter(l => UNIT_RE.test(l) && l.length < 90);
-    if (matches.length >= 4) return;                // صفحة فهرس
-    const first = lines.slice(0, 6).find(l => UNIT_RE.test(l) && l.length < 90);
+    if (matches.length >= 3 || matches.filter(isToc).length >= 2 || /^(الفهرس|المحتويات|فهرس)/.test(lines[0] || '')) return; // صفحة فهرس
+    const first = lines.slice(0, 6).find(l => UNIT_RE.test(l) && l.length < 90 && !isToc(l));
     if (first) {
       const nextLine = lines[lines.indexOf(first) + 1] || '';
       const name = (first.length < 22 && nextLine && nextLine.length < 70) ? first + ': ' + nextLine : first;

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدليل المصوّر — مُعِدّ الاختبارات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2433;--muted:#5d6577;--line:#dfe3ea;--bg:#f4f5f8;--brand:#0f6e5c;--soft:#e5f2ef;--warn:#fff8e6;--warnb:#f0d9a0;--red:#e53935}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.85}
+header{background:var(--brand);color:#fff;padding:2.2rem 1.2rem 2rem;text-align:center}
+header h1{margin:0;font-size:2rem}
+header p{margin:.4rem 0 0;opacity:.9}
+header a{color:#fff}
+.wrap{max-width:1020px;margin:0 auto;padding:0 1rem 4rem;display:grid;grid-template-columns:230px 1fr;gap:1.6rem}
+nav.toc{position:sticky;top:1rem;align-self:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin-top:1.4rem;font-size:.92rem;max-height:calc(100vh - 2rem);overflow:auto}
+nav.toc b{display:block;margin-bottom:.3rem}
+nav.toc a{display:block;color:var(--ink);text-decoration:none;padding:.18rem 0}
+nav.toc a:hover{color:var(--brand)}
+nav.toc a.hot{color:#a5541b;font-weight:700}
+main{min-width:0}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.5rem;margin-top:1.4rem}
+h2{margin:.1rem 0 .6rem;font-size:1.5rem;color:var(--brand);display:flex;align-items:center;gap:.6rem}
+h2 .no{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:1.1rem;flex:none}
+h3{font-size:1.15rem;margin:1.3rem 0 .4rem}
+figure{margin:1rem 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+figure.narrow img{max-width:560px;margin:0 auto}
+figcaption{padding:.6rem .9rem;font-size:.92rem;color:var(--muted);border-top:1px solid var(--line);background:#fff}
+ol.marks{counter-reset:m;list-style:none;padding:0;margin:.5rem 0}
+ol.marks li{counter-increment:m;position:relative;padding-inline-start:2.3rem;margin:.45rem 0}
+ol.marks li::before{content:counter(m);position:absolute;right:0;top:.15rem;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:.85rem;display:grid;place-items:center}
+.tip,.warn,.ok{border-radius:10px;padding:.7rem 1rem;margin:.9rem 0;font-size:.95rem}
+.tip{background:var(--soft);border:1px solid #bfe0d8}
+.warn{background:var(--warn);border:1px solid var(--warnb)}
+.ok{background:#eef6ff;border:1px solid #c9ddf5}
+.tip b:first-child,.warn b:first-child,.ok b:first-child{display:block}
+table{width:100%;border-collapse:collapse;font-size:.93rem;margin:.6rem 0}
+td,th{border:1px solid var(--line);padding:.45rem .6rem;text-align:right;vertical-align:top}
+th{background:#f3f5f8}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.7rem}
+.gallery figure{margin:0}
+.gallery figcaption{text-align:center}
+kbd{background:#eef0f4;border:1px solid #cfd5df;border-radius:5px;padding:0 .35rem;font-family:inherit;font-size:.9em}
+.steps-big{counter-reset:s;list-style:none;padding:0}
+.steps-big>li{counter-increment:s;position:relative;padding-inline-start:3rem;margin:1.2rem 0}
+.steps-big>li::before{content:counter(s);position:absolute;right:0;top:0;width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center}
+#zoom{position:fixed;inset:0;background:rgba(10,14,22,.85);display:none;align-items:center;justify-content:center;z-index:9;padding:2vh 2vw;cursor:zoom-out}
+#zoom img{max-width:100%;max-height:96vh;border-radius:8px;background:#fff}
+.back{display:inline-block;margin-top:.8rem;background:#fff;color:var(--brand);padding:.4rem 1rem;border-radius:9px;text-decoration:none;font-weight:700}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}nav.toc{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <h1>الدليل المصوّر لمُعِدّ الاختبارات</h1>
+  <p>شرح كل مرحلة بالصور، من رفع الحقيبة إلى طباعة الاختبار ورفعه على منصة تقني</p>
+  <a class="back" href="index.html">← العودة إلى التطبيق</a>
+</header>
+
+<div class="wrap">
+<nav class="toc">
+  <b>المحتويات</b>
+  <a href="#start">قبل البدء</a>
+  <a href="#s1">١. الحقيبة والوحدات</a>
+  <a href="#s2">٢. الإعداد</a>
+  <a href="#s3">٣. جدول المواصفات</a>
+  <a href="#ai" class="hot">★ التوليد بالذكاء الاصطناعي</a>
+  <a href="#s4">٤. الترويسة والأغلفة</a>
+  <a href="#s5">٥. المراجعة</a>
+  <a href="#s6">٦. الإخراج والتنسيق</a>
+  <a href="#taqni">الرفع على منصة تقني</a>
+  <a href="#bank">بنك الأسئلة</a>
+  <a href="#settings">الإعدادات</a>
+  <a href="#faq">مشكلات شائعة وحلولها</a>
+</nav>
+
+<main>
+
+<!-- ===================== قبل البدء ===================== -->
+<section id="start">
+  <h2>قبل البدء</h2>
+  <p>التطبيق يعمل في المتصفح مباشرة، ولا يحتاج تثبيتًا ولا حسابًا. ما تعمله يُحفظ تلقائيًا في متصفحك على هذا الجهاز، فإن أغلقت الصفحة ثم رجعت وجدت مشروعك كما تركته.</p>
+  <figure><img src="guide/img/topbar.jpg" alt="الشريط العلوي"><figcaption>الشريط العلوي للتطبيق</figcaption></figure>
+  <ol class="marks">
+    <li><b>المراحل الست:</b> تنتقل بينها بالضغط على اسم المرحلة، أو بزر «التالي» أسفل كل صفحة. المرحلة الحالية بلون أخضر، والمنتهية بدائرة فاتحة.</li>
+    <li><b>الدليل المصوّر:</b> يفتح هذه الصفحة. وبجانبه «بنك الأسئلة» و«الإعدادات».</li>
+    <li><b>«الشرح بالصور»</b> بجانب عنوان كل مرحلة يفتح قسمها في هذا الدليل مباشرة.</li>
+  </ol>
+  <div class="tip"><b>المسار المختصر</b>ارفع الحقيبة ← اختر الوحدات ← حدد نوع الاختبار وعدد الأسئلة ← ولّد ← راجع ← اطبع. والباقي إعدادات اختيارية لها قيم افتراضية مناسبة.</div>
+</section>
+
+<!-- ===================== ١ ===================== -->
+<section id="s1">
+  <h2><span class="no">١</span>الحقيبة والوحدات</h2>
+  <figure><img src="guide/img/s1-upload.jpg" alt="رفع الحقيبة"><figcaption>صفحة رفع الحقيبة</figcaption></figure>
+  <ol class="marks">
+    <li>اسحب ملف الحقيبة إلى المربع، أو اضغط عليه واختر الملف. يقبل <b>PDF</b> و<b>Word</b> ‏(docx) و<b>PowerPoint</b> ‏(pptx) والنص. يُقرأ الملف داخل جهازك ولا يُرفع إلى أي موقع.</li>
+  </ol>
+
+  <h3>ضبط الوحدات</h3>
+  <p>بعد الرفع يحاول التطبيق اكتشاف الوحدات من عناوينها («الوحدة الأولى»، «الفصل الثاني»...)، ويعرضها في جدول:</p>
+  <figure><img src="guide/img/s1-units.jpg" alt="جدول الوحدات"><figcaption>جدول الوحدات بعد الرفع</figcaption></figure>
+  <ol class="marks">
+    <li><b>خانة التحديد:</b> علّم الوحدات التي يشملها الاختبار، وألغِ ما لا يشمله. مثلًا للاختبار الفصلي الأول تختار الوحدتين الأولى والثانية فقط.</li>
+    <li><b>من صفحة:</b> رقم أول صفحة في الوحدة.</li>
+    <li><b>إلى صفحة:</b> رقم آخر صفحة فيها.</li>
+    <li><b>اكتشاف بالذكاء الاصطناعي:</b> إن لم يُصب الاكتشاف التلقائي، فهذا الزر يجعل المساعد يقرأ الفهرس ويحدد الوحدات وصفحاتها. ويعمل بالنسخ واللصق كما في <a href="#ai">قسم التوليد</a>.</li>
+    <li><b>تحديد الكل:</b> لاختبار يشمل كامل المنهج، كالاختبار النهائي.</li>
+  </ol>
+  <div class="warn"><b>أهم نقطة في هذه المرحلة: أرقام الصفحات</b>
+    الرقم المطلوب هو <b>ترتيب الصفحة داخل الملف</b>، لا الرقم المطبوع في تذييلها. افتح الحقيبة في عارض PDF وانظر الرقم في شريط العارض (مثل «12 / 140»). فإن كانت صفحات الوحدة خاطئة أُرسلت للمساعد صفحات من وحدة أخرى، فيكتب في الشرح مثلًا: «تنبيه: الفصل الرابع غير وارد في الملف المرفق». وهذا ليس خللًا في التطبيق: الحل أن تصحح الصفحات هنا وتعيد التوليد.</div>
+  <div class="tip"><b>إن كان الملف مصوّرًا (ممسوحًا ضوئيًا)</b>قد لا يجد التطبيق نصًا يكتشف منه الوحدات، فيعرض «كامل المنهج». أضف الوحدات بزر «+ وحدة» واكتب صفحاتها بنفسك، أو استعمل «اكتشاف بالذكاء الاصطناعي». المساعد يقرأ الصفحات المصورة بلا مشكلة.</div>
+</section>
+
+<!-- ===================== ٢ ===================== -->
+<section id="s2">
+  <h2><span class="no">٢</span>الإعداد</h2>
+  <figure><img src="guide/img/s2-assess.jpg" alt="نوع التقييم"><figcaption>نوع التقييم وعدد الأسئلة</figcaption></figure>
+  <ol class="marks">
+    <li><b>نوع التقييم:</b> اختيار النوع يضبط تلقائيًا الدرجة والزمن ونسب الصعوبة ومستويات بلوم المناسبة له، ويمكنك تغييرها بعد ذلك.</li>
+    <li><b>الدرجة الكلية:</b> توزَّع على الأسئلة تلقائيًا بحسب نوع كل سؤال، فالمقالي والمسألة يأخذان أكثر من الاختيار من متعدد.</li>
+    <li><b>عدد النماذج:</b> اختر 2 أو أكثر لنماذج أ وب وج ود، تختلف في ترتيب الأسئلة والخيارات، ولكل نموذج مفتاح إجابة.</li>
+    <li><b>العدد الكلي للأسئلة:</b> يوزَّع على الوحدات المختارة بحسب عدد صفحاتها. وإن أردت عددًا محددًا لكل وحدة (مثلًا 10 من الأولى و5 من الثانية) فاختر «أحدد عدد الأسئلة لكل وحدة»، ثم اكتب الأعداد في جدول الوحدات في المرحلة ١.</li>
+  </ol>
+  <table>
+    <tr><th>نوع التقييم</th><th>الدرجة والزمن الافتراضيان</th><th>ملاحظة</th></tr>
+    <tr><td>واجب</td><td>5 درجات، بلا زمن</td><td>مستويات بلوم الدنيا والمتوسطة</td></tr>
+    <tr><td>اختبار قصير</td><td>10 درجات، 20 دقيقة</td><td></td></tr>
+    <tr><td>فصلي أول / فصلي ثانٍ</td><td>20 درجة، ساعة</td><td>أعمال السنة</td></tr>
+    <tr><td>اختبار نهائي</td><td>40 درجة، ساعتان</td><td>يضيف شيئًا من مستوى التقويم</td></tr>
+    <tr><td>اختبار عملي</td><td>20 درجة، ساعتان</td><td>يركّز على مستوى التطبيق</td></tr>
+    <tr><td>بنك أسئلة للمراجعة</td><td>بلا درجات</td><td>يخرج الأسئلة مع إجاباتها وشرحها لتوزيعها على المتدربين</td></tr>
+  </table>
+
+  <h3>أنواع الأسئلة</h3>
+  <figure><img src="guide/img/s2-types.jpg" alt="أنواع الأسئلة"><figcaption>أنواع الأسئلة الثمانية</figcaption></figure>
+  <ol class="marks">
+    <li>فعّل النوع بعلامة الصح، واكتب عدد أسئلته.</li>
+    <li>للاختيار من متعدد: عدد الخيارات (من 2 إلى 6). وللربط: عدد الأزواج. وللترتيب: عدد العناصر.</li>
+    <li><b>توزيع تلقائي:</b> إن لم تُرد حساب الأعداد بنفسك، فعّل الأنواع التي تريدها واضغطه. ويجب أن يساوي مجموع الأنواع العدد الكلي، ويظهر المجموع أعلى البطاقة.</li>
+  </ol>
+
+  <h3>الصعوبة ومستويات بلوم</h3>
+  <figure><img src="guide/img/s2-levels.jpg" alt="الصعوبة وبلوم"><figcaption>نسب الصعوبة ومستويات بلوم</figcaption></figure>
+  <ol class="marks">
+    <li><b>أنماط جاهزة:</b> «متوازن» و«سهل غالبًا» و«متقدم» للصعوبة، ومثلها لبلوم.</li>
+    <li><b>المنزلقات:</b> لضبط النسب بنفسك. وإن لم يكن المجموع 100% أعاد التطبيق التناسب تلقائيًا.</li>
+  </ol>
+  <table>
+    <tr><th>مستوى بلوم</th><th>ماذا يقيس</th><th>أفعال نموذجية</th></tr>
+    <tr><td>تذكّر</td><td>استرجاع تعريف أو حقيقة</td><td>عرّف، اذكر، عدّد</td></tr>
+    <tr><td>فهم</td><td>تفسير أو تمييز أو تصنيف</td><td>اشرح، وضّح، فرّق</td></tr>
+    <tr><td>تطبيق</td><td>استعمال قاعدة أو حساب في موقف</td><td>احسب، طبّق، حُلّ</td></tr>
+    <tr><td>تحليل</td><td>مقارنة أو استنتاج علاقة</td><td>قارن، حلّل، استنتج</td></tr>
+    <tr><td>تقويم</td><td>حكم مبرّر أو اختيار أفضل بديل</td><td>قيّم، برّر، احكم</td></tr>
+    <tr><td>إبداع</td><td>تصميم أو اقتراح حل</td><td>صمّم، اقترح، خطّط</td></tr>
+  </table>
+
+  <h3>تفاصيل الشكل</h3>
+  <figure><img src="guide/img/s2-format.jpg" alt="تفاصيل الشكل"><figcaption>تفاصيل الشكل وتعليمات التوليد</figcaption></figure>
+  <ol class="marks">
+    <li><b>حروف الخيارات:</b> a b c d كما في نماذج الكلية، أو أ ب ج د، أو أرقام.</li>
+    <li><b>ترتيب الأسئلة:</b> «ترقيم متصل» كنموذج الكلية (1، 2، 3...)، أو «أقسام حسب النوع»: السؤال الأول للاختيار من متعدد، والثاني لصح وخطأ، وهكذا.</li>
+    <li><b>تعليمات إضافية:</b> اكتب ما تريد أن يلتزم به المساعد، مثل «ركّز على المسائل التطبيقية» أو «تجنّب جميع ما ذكر».</li>
+  </ol>
+</section>
+
+<!-- ===================== ٣ ===================== -->
+<section id="s3">
+  <h2><span class="no">٣</span>جدول المواصفات</h2>
+  <p>يبني التطبيق من إعداداتك جدولًا يحدد لكل سؤال وحدته ونوعه وصعوبته ومستواه في بلوم ودرجته، وهذا الجدول هو ما يلتزم به المساعد عند التوليد.</p>
+  <figure><img src="guide/img/s3-spec.jpg" alt="جدول المواصفات"><figcaption>ملخص التغطية (يمين) والأسئلة المخطط لها (يسار)</figcaption></figure>
+  <ol class="marks">
+    <li>يمكنك تغيير أي خانة قبل التوليد، مثل رفع مستوى سؤال من «تذكّر» إلى «تطبيق». وإن غيّرت الإعداد في المرحلة ٢ فاضغط «إعادة بناء الجدول من الإعداد».</li>
+    <li><b>ولّد الأسئلة:</b> يبدأ التوليد. وطريقته مشروحة بالتفصيل في القسم التالي.</li>
+  </ol>
+  <div class="tip"><b>جدول المواصفات للاعتماد</b>يمكنك طباعة هذا الجدول ورقةً مستقلة من المرحلة ٦، باختيار «جدول المواصفات»، لتقديمه لرئيس القسم.</div>
+</section>
+
+<!-- ===================== AI ===================== -->
+<section id="ai">
+  <h2><span class="no">★</span>التوليد بالذكاء الاصطناعي (النسخ واللصق)</h2>
+  <p>هذه الطريقة الافتراضية في التطبيق، ولا تحتاج مفتاحًا ولا اشتراكًا. التطبيق يجهّز الملف والطلب، وأنت تنقلهما إلى أي مساعد ذكاء اصطناعي في المتصفح، ثم تنقل الرد إلى التطبيق. تستغرق دقيقتين تقريبًا.</p>
+  <table>
+    <tr><th>المساعد</th><th>الرابط</th><th>ملاحظة</th></tr>
+    <tr><td>Claude</td><td>claude.ai</td><td>الأدق في قراءة ملفات PDF العربية بصورها وجداولها</td></tr>
+    <tr><td>Gemini</td><td>gemini.google.com</td><td>يعمل بحساب Google، وقد يعرض الرد نصًا متصلًا (انظر الخطوة ٤)</td></tr>
+    <tr><td>ChatGPT</td><td>chatgpt.com</td><td>يعمل بالطريقة نفسها</td></tr>
+  </table>
+
+  <ol class="steps-big">
+    <li><b>اضغط «ولّد الأسئلة»</b> في المرحلة ٣، فتظهر هذه النافذة:
+      <figure><img src="guide/img/ai-dialog.jpg" alt="نافذة النسخ واللصق"><figcaption>نافذة التوليد بالنسخ واللصق</figcaption></figure>
+      <ol class="marks">
+        <li><b>تنزيل ملف المحتوى:</b> ينزّل ملف PDF اسمه «محتوى الحقيبة» يضم صفحات الوحدات المختارة فقط. يُحفظ غالبًا في مجلد «التنزيلات».</li>
+        <li><b>نسخ الطلب:</b> ينسخ طلبًا جاهزًا فيه جدول المواصفات كاملًا وقواعد بناء الأسئلة. تكتب «✓ نُسخ» على الزر عند النجاح.</li>
+        <li><b>خانة الرد:</b> تلصق فيها رد المساعد في الخطوة ٥.</li>
+      </ol>
+      <div class="ok"><b>لا تغلق النافذة</b>اتركها مفتوحة، وافتح المساعد في <b>تبويب جديد</b> (<kbd>Ctrl</kbd>+<kbd>T</kbd>)، ثم ارجع إليها بعد ذلك.</div>
+    </li>
+
+    <li><b>افتح محادثة جديدة في المساعد، وارفع الملف والصق الطلب:</b>
+      <figure class="narrow"><img src="guide/img/ai-chat-send.jpg" alt="رفع الملف ولصق الطلب"><figcaption>رسم توضيحي: شكل خانة الكتابة في المساعدات متقارب</figcaption></figure>
+      <ol class="marks">
+        <li>اضغط زر <b>+</b> أو أيقونة المشبك 📎 بجانب خانة الكتابة، واختر «رفع ملف»، ثم اختر «محتوى الحقيبة.pdf» من مجلد التنزيلات. أو اسحب الملف إلى المحادثة.</li>
+        <li>اضغط في خانة الكتابة، ثم الصق الطلب بـ <kbd>Ctrl</kbd>+<kbd>V</kbd> (أو <kbd>⌘</kbd>+<kbd>V</kbd> في ماك).</li>
+        <li>أرسل، وانتظر حتى يكتمل الرد. قد يستغرق دقيقة مع الاختبارات الطويلة.</li>
+      </ol>
+      <div class="tip"><b>ملف وورد أو نص بدل PDF؟</b>إن كانت الحقيبة Word أو PowerPoint، وكان المحتوى قصيرًا، فيُدرج التطبيق النص داخل الطلب نفسه ويختفي زر التنزيل، فتكفي خطوة اللصق.</div>
+    </li>
+
+    <li><b>انتظر الرد كاملًا.</b> لا تنسخ قبل أن يتوقف المساعد عن الكتابة؛ فالرد الناقص لا يقبله التطبيق.</li>
+
+    <li><b>انسخ الرد بزر النسخ، لا بالتظليل.</b>
+      <p>يأتي الرد بصيغة اسمها JSON يقرؤها التطبيق. وقد يعرضه المساعد بإحدى صورتين:</p>
+      <h3>الصورة الأولى: كلام متصل فيه أقواس وعلامات تنصيص (يكثر في Gemini)</h3>
+      <figure><img src="guide/img/ai-chat-raw.jpg" alt="رد متصل"><figcaption>رسم توضيحي: رد يظهر نصًا متصلًا، وزر النسخ أسفله</figcaption></figure>
+      <div class="warn"><b>هذا الشكل طبيعي وليس خللًا</b>الرد سليم مهما بدا مزدحمًا أو مختلط الاتجاه، والتطبيق سيرتّبه. اضغط <b>زر النسخ</b> (أيقونة ورقتين متراكبتين ⧉) أسفل الرد مباشرة. وإن لم تجده فمرّر الفأرة فوق الرد ليظهر، أو افتح قائمة النقاط الثلاث ⋮ واختر «نسخ».</div>
+      <h3>الصورة الثانية: إطار كود</h3>
+      <figure class="narrow"><img src="guide/img/ai-chat-code.jpg" alt="رد في إطار كود"><figcaption>رسم توضيحي: الرد داخل إطار، وزر «نسخ» أعلاه</figcaption></figure>
+      <ol class="marks"><li>اضغط «نسخ» أعلى الإطار. هذا ينسخ الأسئلة وحدها، وهو أفضل.</li></ol>
+      <div class="tip"><b>لماذا لا أظلّل الرد بالفأرة؟</b>التظليل قد يفوّت أول الرد أو آخره، أو يأخذ معه كلامًا قبله أو بعده، فيصبح الرد ناقصًا. زر النسخ يأخذه كاملًا سليمًا.</div>
+    </li>
+
+    <li><b>ارجع إلى تبويب التطبيق، والصق الرد ثم «اعتماد الرد»:</b>
+      <figure><img src="guide/img/ai-pasted.jpg" alt="بعد لصق الرد"><figcaption>الرد ملصوق في خانته</figcaption></figure>
+      <ol class="marks"><li>اضغط في خانة الرد، والصق بـ <kbd>Ctrl</kbd>+<kbd>V</kbd>. لا يهم إن ظهر مزدحمًا أو من اليسار لليمين.</li><li><b>اعتماد الرد:</b> يتحقق التطبيق من الرد، فإن كان سليمًا وزّع الأسئلة على خانات جدول المواصفات، وانتقل بك إلى الترويسة.</li></ol>
+    </li>
+  </ol>
+
+  <h3>رسائل قد تظهر لك</h3>
+  <table>
+    <tr><th>الرسالة</th><th>معناها وحلها</th></tr>
+    <tr><td>«الرد ليس JSON صالحًا»</td><td>نسخت جزءًا من الرد، أو نسخت قبل اكتماله. ارجع إلى المساعد، وتأكد أنه أنهى الكتابة، ثم استعمل زر النسخ. وإن تكرر فاكتب للمساعد: «أعد الرد JSON فقط في إطار كود» وانسخ الرد الجديد.</td></tr>
+    <tr><td>توقف المساعد في منتصف الأسئلة</td><td>يحدث مع الاختبارات الطويلة جدًا. لا تطلب منه «أكمل»، لأن الرد يصير جزأين لا يقبلهما التطبيق معًا. الأفضل: ألغِ، ثم قلّل عدد الأسئلة إلى 20 تقريبًا وولّدها، وثبّتها في المراجعة، ثم ارفع العدد وولّد مرة أخرى؛ فالأسئلة المثبتة تبقى ويُولَّد الباقي فقط.</td></tr>
+    <tr><td>«ملاحظات المساعد: محتوى الوحدة غير موجود»</td><td>صفحات الوحدة في المرحلة ١ لا تطابق محتواها. صححها وأعد التوليد. انظر <a href="#s1">أرقام الصفحات</a>.</td></tr>
+    <tr><td>«تم توليد 18 من 20»</td><td>تجاهل المساعد بعض الخانات. اضغط «أكمل الناقص» فيظهر طلب للخانات الناقصة وحدها.</td></tr>
+  </table>
+  <div class="tip"><b>الطريقة نفسها في أماكن أخرى</b>زر «اكتشاف بالذكاء الاصطناعي» في المرحلة ١، و«مراجعة ذكية» و«↻ بديل» في المرحلة ٥، كلها تفتح النافذة نفسها. وفي المراجعة الذكية لا حاجة لرفع ملف، فيكفي نسخ الطلب ولصق الرد.</div>
+</section>
+
+<!-- ===================== ٤ ===================== -->
+<section id="s4">
+  <h2><span class="no">٤</span>الترويسة والأغلفة</h2>
+  <figure><img src="guide/img/s4-header.jpg" alt="الترويسة"><figcaption>قوالب الترويسة وبياناتها</figcaption></figure>
+  <ol class="marks">
+    <li><b>القالب:</b> كلية تقنية (بشكل نموذج الكلية)، أو معهد تدريب، أو مدرسة، أو جامعة، أو مختصرة. أو «صورة ترويسة مرفوعة» إن كانت عندك ترويسة جاهزة صورةً، أو «بلا ترويسة».</li>
+    <li><b>رفع الشعار:</b> اختر صورة شعار جهتك (PNG أو JPG). تُرفع مرة واحدة وتبقى محفوظة.</li>
+    <li><b>حقول الجدول:</b> اكتب اسم المقرر ورمزه واليوم وغيرها. والرموز بين القوسين تُملأ تلقائيًا: <code>{title}</code> نوع الاختبار، و<code>{date}</code> تاريخ اليوم الهجري، و<code>{time}</code> الزمن، و<code>{marks}</code> الدرجة، و<code>{year}</code> السنة الهجرية. ويمكنك حذف حقل بـ × أو إضافة حقل.</li>
+  </ol>
+  <div class="tip"><b>احفظها قالبًا</b>بعد ضبط الترويسة اضغط «حفظ كقالب» أسفل البيانات، فتستعيدها لاحقًا من قائمة القوالب المحفوظة بضغطة.</div>
+  <p>وتحت البيانات خانة <b>الشعب</b>: اكتب كل شعبة في سطر، فتظهر في الترويسة بمربعات يختار منها المتدرب شعبته، كما في نموذج الكلية.</p>
+
+  <figure><img src="guide/img/s4-attach.jpg" alt="المرفقات"><figcaption>المرفقات مع ورقة الأسئلة ومعاينة الترويسة</figcaption></figure>
+  <ol class="marks">
+    <li><b>غلاف ورقة الأسئلة:</b> صفحة أولى فيها بيانات المقرر والمتدرب والدرجة الكلية في دائرة.</li>
+    <li><b>غلاف الظرف:</b> بيانات لجنة الاختبار (المبنى والقاعة والفترة وعدد الأوراق). اكتب رقم المبنى والقاعة والفترة في الحقول تحته.</li>
+    <li><b>نموذج التظليل:</b> ورقة دوائر يظلل فيها المتدرب إجابات الاختيار من متعدد وصح وخطأ.</li>
+    <li><b>المعاينة:</b> تتحدث فور أي تعديل.</li>
+  </ol>
+  <figure class="narrow"><img src="guide/img/s4-school.jpg" alt="ترويسة مدرسة"><figcaption>مثال: قالب المدرسة، وتحته جدول الدرجات للمصحح والمراجع والمدقق</figcaption></figure>
+</section>
+
+<!-- ===================== ٥ ===================== -->
+<section id="s5">
+  <h2><span class="no">٥</span>المراجعة والتعديل</h2>
+  <figure><img src="guide/img/s5-bar.jpg" alt="شريط المراجعة"><figcaption>شريط المراجعة</figcaption></figure>
+  <ol class="marks">
+    <li><b>الإحصاءات:</b> عدد الأسئلة، ومجموع الدرجات، وكم مرة جاءت الإجابة الصحيحة في كل حرف (a=4 b=3...).</li>
+    <li><b>موازنة مواضع الإجابات:</b> يوزّع الإجابة الصحيحة على الحروف بالتساوي، حتى لا تكثر في حرف واحد.</li>
+    <li><b>مراجعة ذكية:</b> يراجع المساعد الأسئلة كمحكّم: صحة الإجابات، وإعادة حساب المسائل، والغموض، والأخطاء اللغوية.</li>
+    <li><b>حفظ في بنك المقرر:</b> يحفظ الأسئلة لاستعمالها لاحقًا، ولكي لا تتكرر في اختبار قادم.</li>
+  </ol>
+  <figure><img src="guide/img/s5-card.jpg" alt="بطاقة سؤال"><figcaption>بطاقة سؤال</figcaption></figure>
+  <ol class="marks">
+    <li><b>نص السؤال والخيارات:</b> اضغط على أي نص وعدّله مباشرة، ويُحفظ تلقائيًا.</li>
+    <li><b>الإجابة الصحيحة:</b> الدائرة المحددة، والخيار الصحيح مظلل بالأخضر. اضغط دائرة أخرى لتغييرها.</li>
+    <li><b>تثبيت:</b> السؤال المثبت لا يتغير عند إعادة التوليد.</li>
+    <li><b>↻ بديل:</b> يولّد سؤالًا آخر بالمواصفات نفسها مكان هذا السؤال فقط.</li>
+    <li><b>بيانات السؤال:</b> الوحدة ومستوى بلوم والصعوبة والدرجة والمرجع، وكلها قابلة للتغيير.</li>
+  </ol>
+  <h3>نتيجة المراجعة الذكية</h3>
+  <figure><img src="guide/img/s5-aireview.jpg" alt="المراجعة الذكية"><figcaption>ملاحظات المحكّم على الأسئلة</figcaption></figure>
+  <ol class="marks">
+    <li><b>تطبيق الإصلاح:</b> يستبدل السؤال بالصيغة المقترحة.</li>
+    <li><b>تطبيق كل الإصلاحات:</b> دفعة واحدة. والأسئلة التي عليها ملاحظات تظهر بإطار أحمر حتى تراجعها.</li>
+  </ol>
+  <div class="warn"><b>المراجعة البشرية ضرورية</b>المساعد قد يخطئ. اقرأ كل سؤال وتحقق من إجابته قبل الطباعة، خاصة المسائل الحسابية.</div>
+</section>
+
+<!-- ===================== ٦ ===================== -->
+<section id="s6">
+  <h2><span class="no">٦</span>الإخراج والتنسيق</h2>
+  <figure><img src="guide/img/s6-bar.jpg" alt="شريط الإخراج"><figcaption>شريط الإخراج</figcaption></figure>
+  <ol class="marks">
+    <li><b>النموذج:</b> أ أو ب أو ج أو د، أو كلها معًا.</li>
+    <li><b>المعاينة:</b> الحزمة كاملة، أو ورقة الأسئلة وحدها، أو نموذج الإجابة، أو التظليل، أو الأغلفة، أو جدول المواصفات.</li>
+    <li><b>طباعة / حفظ PDF:</b> تفتح نافذة الطباعة. للحفظ PDF اختر في «الطابعة»: «حفظ بتنسيق PDF»، وألغِ «الرؤوس والتذييلات» من «إعدادات إضافية».</li>
+    <li><b>تنزيل Word:</b> ملف docx قابل للتعديل، يفتح في Word وGoogle Docs وWPS.</li>
+    <li><b>تصدير للمنصات:</b> ملف لمنصة تقني، وملف Blackboard، وملف المشروع للنسخ الاحتياطي.</li>
+  </ol>
+
+  <h3>تنسيق الورقة</h3>
+  <figure><img src="guide/img/s6-format.jpg" alt="تنسيق الورقة"><figcaption>قسم تنسيق الورقة</figcaption></figure>
+  <ol class="marks">
+    <li><b>نوع الخط:</b> عشرة خطوط عربية، منها Traditional Arabic وSimplified Arabic المثبتان في ويندوز.</li>
+    <li><b>المقاسات:</b> مقاس مستقل للأسئلة، وللخيارات، وللترويسة، مع تباعد الأسطر.</li>
+    <li><b>الخيارات في السطر:</b> 4 أو 3 أو 2 أو خيار واحد في كل سطر، أو تلقائي بحسب طولها.</li>
+    <li><b>عدد الأسئلة في الصفحة الأولى:</b> الصفحة التي فيها الترويسة، فهي تتسع لأسئلة أقل.</li>
+    <li><b>عدد الأسئلة في كل صفحة بعدها.</b> وعند تحديد العددين تظهر ترويسة مختصرة أعلى الصفحات التالية فيها اسم المتدرب، وترقيم «صفحة ١ من ٣».</li>
+  </ol>
+  <div class="warn"><b>تنبيه الصفحة الطويلة</b>إن جعلت أسئلة الصفحة أكثر مما تتسع له ورقة A4 ظهر تنبيه أحمر، فقلّل العدد أو مقاس الخط، أو اجعل الخيارات أكثر في السطر. وفي المعاينة يظهر «فاصل صفحة» حيث تبدأ كل صفحة جديدة.</div>
+
+  <figure><img src="guide/img/s6-paper.jpg" alt="ورقة الأسئلة"><figcaption>ورقة الأسئلة: الترويسة، ثم الأسئلة، ثم «صفحة ١ من ٢» وفاصل الصفحة والترويسة المختصرة</figcaption></figure>
+
+  <h3>بقية أوراق الحزمة</h3>
+  <div class="gallery">
+    <figure><img src="guide/img/s6-cover.jpg" alt="غلاف"><figcaption>غلاف ورقة الأسئلة</figcaption></figure>
+    <figure><img src="guide/img/s6-envelope.jpg" alt="الظرف"><figcaption>غلاف الظرف</figcaption></figure>
+    <figure><img src="guide/img/s6-bubble.jpg" alt="التظليل"><figcaption>نموذج التظليل</figcaption></figure>
+    <figure><img src="guide/img/s6-key.jpg" alt="الإجابة"><figcaption>نموذج الإجابة</figcaption></figure>
+    <figure><img src="guide/img/s6-spec.jpg" alt="المواصفات"><figcaption>جدول المواصفات</figcaption></figure>
+  </div>
+  <figure><img src="guide/img/s6-export.jpg" alt="التصدير"><figcaption>قائمة «تصدير للمنصات»</figcaption></figure>
+</section>
+
+<!-- ===================== تقني ===================== -->
+<section id="taqni">
+  <h2><span class="no">⇪</span>الرفع على منصة تقني</h2>
+  <p>منصة تقني مبنية على Moodle، فاستعمل من قائمة «تصدير للمنصات» ملف <b>«منصة تقني / Moodle ‏(XML)»</b>، لا ملف Blackboard.</p>
+  <ol class="steps-big">
+    <li>نزّل الملف من التطبيق: المرحلة ٦ ← «تصدير للمنصات» ← «منصة تقني / Moodle (XML)».</li>
+    <li>في منصة تقني أنشئ الاختبار في المقرر، واجعله <b>مخفيًا</b> عن المتدربين حتى تنتهي.</li>
+    <li>من صفحة المقرر: <b>المزيد ← بنك الأسئلة ← استيراد</b>.</li>
+    <li>في «تنسيق الملف» اختر <b>Moodle XML</b>. وفي «الصنف» اختر <b>«Default for» متبوعًا باسم اختبارك</b>، لأن المختار تلقائيًا قد يكون صنفًا قديمًا.</li>
+    <li>ارفع الملف، ثم <b>استيراد ← استمر</b>. تظهر قائمة بالأسئلة المستوردة.</li>
+    <li>ارجع إلى الاختبار: <b>أسئلة ← أضف ← من بنك الأسئلة</b>، واختر صنف الاختبار، وحدد الكل، ثم «أضف الأسئلة المحددة إلى الاختبار».</li>
+    <li>اضبط «الدرجة الإجمالية للاختبار»، ثم عاين الاختبار وتحقق من الأسئلة واتجاه النص قبل إظهاره.</li>
+  </ol>
+  <table>
+    <tr><th>نوع السؤال في التطبيق</th><th>ما يصير في المنصة</th></tr>
+    <tr><td>اختيار من متعدد، صح وخطأ</td><td>كما هو، مع الإجابة الصحيحة</td></tr>
+    <tr><td>ملء الفراغ</td><td>سؤال «إجابات مضمّنة» يُصحَّح آليًا</td></tr>
+    <tr><td>ربط</td><td>سؤال مطابقة</td></tr>
+    <tr><td>ترتيب</td><td>مطابقة بين كل عنصر ورقم موضعه</td></tr>
+    <tr><td>مقالي، مسألة، إجابة قصيرة</td><td>سؤال مقالي مع الإجابة النموذجية للمصحح (تصحيح يدوي)</td></tr>
+  </table>
+</section>
+
+<!-- ===================== البنك ===================== -->
+<section id="bank">
+  <h2><span class="no">▤</span>بنك الأسئلة</h2>
+  <figure><img src="guide/img/bank.jpg" alt="بنك الأسئلة"><figcaption>بنك الأسئلة مقسّمًا حسب المقرر</figcaption></figure>
+  <ul>
+    <li>تُحفظ الأسئلة من زر «حفظ في بنك المقرر» في المرحلة ٥، مع اسم الاختبار وتاريخه.</li>
+    <li>إن فعّلت «تجنّب تكرار أسئلة سبق حفظها» في المرحلة ٢، يطلب التطبيق من المساعد ألا يكرر أسئلة البنك.</li>
+    <li>حدد أسئلة واضغط «إضافة المحدد إلى الاختبار الحالي» لإعادة استعمالها، وتدخل الاختبار مثبتة.</li>
+    <li><b>البنك محفوظ في متصفحك على هذا الجهاز.</b> لنقله إلى جهاز آخر أو مشاركته مع زميل: «تصدير البنك» ثم «استيراد بنك» على الجهاز الآخر.</li>
+  </ul>
+</section>
+
+<!-- ===================== الإعدادات ===================== -->
+<section id="settings">
+  <h2><span class="no">⚙</span>الإعدادات</h2>
+  <figure><img src="guide/img/settings.jpg" alt="الإعدادات"><figcaption>اختيار طريقة التوليد</figcaption></figure>
+  <ol class="marks">
+    <li><b>الخدمة:</b>
+      <ul>
+        <li><b>نسخ ولصق (الافتراضي):</b> بلا مفتاح ولا تكلفة، كما في <a href="#ai">قسم التوليد</a>.</li>
+        <li><b>Claude أو Gemini أو OpenAI:</b> توليد مباشر بضغطة واحدة، ويحتاج مفتاح API تأخذه من موقع الخدمة. يُحفظ المفتاح في متصفحك فقط. اضغط «اختبار الاتصال» للتأكد منه.</li>
+        <li><b>وضع تجريبي:</b> أسئلة شكلية لتجربة الواجهة والطباعة فقط.</li>
+      </ul>
+    </li>
+  </ol>
+  <p>وفي أسفل الصفحة زر «بدء مشروع جديد» يمسح الملف الحالي والأسئلة، ويُبقي الإعدادات والقوالب والبنك.</p>
+</section>
+
+<!-- ===================== FAQ ===================== -->
+<section id="faq">
+  <h2><span class="no">؟</span>مشكلات شائعة وحلولها</h2>
+  <table>
+    <tr><th>المشكلة</th><th>الحل</th></tr>
+    <tr><td>رد Gemini ظهر نصًا متصلًا مليئًا بالأقواس</td><td>طبيعي. انسخه بزر النسخ أسفله والصقه في التطبيق. <a href="#ai">التفاصيل</a></td></tr>
+    <tr><td>المساعد يقول إن الفصل غير موجود في الملف</td><td>صفحات الوحدات في المرحلة ١ خاطئة. استعمل رقم الصفحة في الملف لا المطبوع عليها.</td></tr>
+    <tr><td>الوحدات لم تُكتشف أو أسماؤها غريبة</td><td>الملف مصور أو نصه غير قابل للقراءة. عدّل الأسماء والصفحات يدويًا، أو استعمل «اكتشاف بالذكاء الاصطناعي».</td></tr>
+    <tr><td>الأسئلة اختفت بعد فتح التطبيق من جهاز آخر</td><td>البيانات محفوظة في المتصفح على كل جهاز وحده. انقلها بـ «ملف المشروع JSON» من قائمة التصدير.</td></tr>
+    <tr><td>الخط في ملف Word مختلف عن المعاينة</td><td>الخط المختار غير مثبت على الجهاز. اختر Traditional Arabic أو Simplified Arabic، أو ثبّت الخط.</td></tr>
+    <tr><td>ظهرت في PDF رؤوس وتاريخ ورابط الصفحة</td><td>ألغِ «الرؤوس والتذييلات» من «إعدادات إضافية» في نافذة الطباعة.</td></tr>
+    <tr><td>نسيت حفظ الأسئلة وأغلقت الصفحة</td><td>لا تُفقد: افتح التطبيق مرة أخرى على الجهاز والمتصفح نفسيهما.</td></tr>
+  </table>
+</section>
+
+</main>
+</div>
+<div id="zoom"><img alt=""></div>
+<script>
+const z = document.getElementById('zoom'), zi = z.querySelector('img');
+document.querySelectorAll('figure img').forEach(i => i.addEventListener('click', () => { zi.src = i.src; z.style.display = 'flex'; }));
+z.addEventListener('click', () => z.style.display = 'none');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') z.style.display = 'none'; });
+</script>
+</body>
+</html>

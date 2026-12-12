@@ -69,12 +69,15 @@ async function contentFor(units) {
     if (pagesN > lim) { // اقتطاع متوازن إذا تجاوز الحد
       const ratio = lim / pagesN; rs = ranges.map(([a, b]) => [a, Math.max(a, a + Math.floor((b - a + 1) * ratio) - 1)]);
     }
-    return { pdfBytes: await pdfSubset(S.docBytes, rs), note: pagesN > lim ? `أُرسلت ${lim} صفحة فقط من ${pagesN} بسبب حد الخدمة.` : '' };
+    let cur = 1;
+    const map = rs.map(([a, b], i) => { const len = b - a + 1; const line = `- الصفحات ${cur}–${cur + len - 1} من الملف المرفق = «${units[i].name}» (الصفحات ${a}–${b} في الحقيبة الأصلية)`; cur += len; return line; }).join('\n');
+    return { pdfBytes: await pdfSubset(S.docBytes, rs), map, note: pagesN > lim ? `أُرسلت ${lim} صفحة فقط من ${pagesN} بسبب حد الخدمة.` : '' };
   }
   let t = '';
   ranges.forEach(([a, b]) => { for (let i = a; i <= b; i++) t += `\n[صفحة ${i}]\n` + (S.doc.pages[i - 1] || ''); });
   if (!t.trim()) throw new Error('لا يوجد نص محفوظ للحقيبة. أعد رفع الملف.');
-  return { text: t.slice(0, MAX_TEXT_CHARS), note: t.length > MAX_TEXT_CHARS ? 'اقتُطع النص بسبب طوله.' : '' };
+  const map = units.map(u => `- «${u.name}»: من [صفحة ${u.from}] إلى [صفحة ${u.to}] في النص`).join('\n');
+  return { text: t.slice(0, MAX_TEXT_CHARS), map, note: t.length > MAX_TEXT_CHARS ? 'اقتُطع النص بسبب طوله.' : '' };
 }
 
 const LANG_RULE = {
@@ -108,7 +111,7 @@ function slotLine(s, i, withUnit = false) {
 }
 
 const SCHEMA_HELP = `صيغة الرد:
-{"questions":[ { "slot":"معرّف الخانة", "type":"mcq|tf|fill|match|order|short|calc|essay", "stem":"نص السؤال",
+{"warnings":["تنبيه اختياري عن المحتوى"],"questions":[ { "slot":"معرّف الخانة", "type":"mcq|tf|fill|match|order|short|calc|essay", "stem":"نص السؤال",
  "options":["..."], "answer":0,            // mcq: رقم الخيار الصحيح بدءًا من 0
  "answer":true,                           // tf: true للصحيحة و false للخاطئة، والعبارة في stem
  "answers":["..."],                       // fill: stem يحتوي فراغًا ____ لكل إجابة، بالترتيب
@@ -120,7 +123,12 @@ const SCHEMA_HELP = `صيغة الرد:
 async function aiGenerateBatch(unitName, units, slots, avoid = []) {
   const c = await contentFor(units);
   const cfg = S.cfg;
-  const prompt = `ولّد ${slots.length} سؤالًا من محتوى «${unitName}» المرفق، سؤالًا واحدًا لكل خانة بالترتيب والمواصفات الآتية:
+  const prompt = `خريطة المحتوى المرفق:
+${c.map}
+ولّد كل سؤال من صفحات وحدته المذكورة في خانته فقط.
+إن وجدت صفحات وحدة لا تطابق اسمها أو لا تحوي محتواها، فلا تخترع معلومات: ولّد السؤال من الصفحات الموجودة لتلك الوحدة، واكتب تنبيهًا قصيرًا في الحقل warnings (لا في explanation).
+
+ولّد ${slots.length} سؤالًا من محتوى «${unitName}» المرفق، سؤالًا واحدًا لكل خانة بالترتيب والمواصفات الآتية:
 ${slots.map((s, i) => slotLine(s, i, units.length > 1)).join('\n')}
 
 نوع التقييم: ${ASSESS[cfg.assess].n}.
@@ -132,7 +140,7 @@ ${avoid.length ? 'لا تكرر هذه الأسئلة ولا ما يشبهها �
 ${SCHEMA_HELP}`;
   const raw = await callModel({ system: systemPrompt(), prompt, pdfBytes: c.pdfBytes, text: c.text, maxTokens: Math.min(32000, 1500 + slots.length * 900) });
   const j = parseJSONLoose(raw);
-  return { questions: (j.questions || j || []), note: c.note };
+  return { questions: (j.questions || j || []), note: [c.note].concat(j.warnings || []).filter(Boolean).join(' ') };
 }
 
 async function aiDetectUnits() {

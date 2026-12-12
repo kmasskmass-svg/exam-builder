@@ -6,7 +6,7 @@
 <title>مُعِدّ الاختبارات — للمدربين في الكليات التقنية</title>
 <meta name="description" content="ارفع الحقيبة التدريبية وأنشئ واجبات واختبارات بجدول مواصفات ومستويات بلوم وترويسة الكلية">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Scheherazade+New:wght@400;700&family=Lateef:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -29,6 +29,7 @@
     <button data-step="6"><i>6</i>الإخراج</button>
   </nav>
   <div class="top-actions">
+    <a class="btn ghost" href="guide.html" target="_blank">الدليل المصوّر</a>
     <button class="ghost" data-step="bank">بنك الأسئلة</button>
     <button class="ghost" data-step="settings">الإعدادات</button>
   </div>
@@ -239,14 +240,32 @@
       <div class="dropdown">
         <button class="ghost">تصدير للمنصات ▾</button>
         <div class="menu">
+          <button id="moodleBtn">منصة تقني / Moodle ‏(XML) ✓</button>
           <button id="bbBtn">Blackboard (ملف نصي للاستيراد)</button>
-          <button id="moodleBtn">Moodle XML</button>
           <button id="jsonBtn">ملف المشروع JSON (للنسخ الاحتياطي)</button>
           <label class="menu-item">استيراد ملف مشروع JSON<input type="file" id="jsonIn" accept=".json" hidden></label>
         </div>
       </div>
     </div>
   </div>
+  <details class="card fmt-card" open>
+    <summary><b>تنسيق الورقة</b> <span class="muted">الخط، المقاسات، الخيارات في السطر، الأسئلة في كل صفحة</span></summary>
+    <div class="form-grid">
+      <label class="span2">نوع الخط<select id="f_font"></select></label>
+      <label>مقاس خط الأسئلة<input type="number" id="f_qSize" min="8" max="24" step="0.5"></label>
+      <label>مقاس خط الخيارات<input type="number" id="f_oSize" min="8" max="24" step="0.5"></label>
+      <label>مقاس خط الترويسة<input type="number" id="f_hSize" min="7" max="18" step="0.5"></label>
+      <label>تباعد الأسطر<select id="f_lineH"><option value="1.3">ضيق</option><option value="1.5">متوسط</option><option value="1.75">عادي</option><option value="2">واسع</option><option value="2.3">واسع جدًا</option></select></label>
+      <label>الخيارات في السطر الواحد<select id="f_perRow"><option value="auto">تلقائي بحسب طولها</option><option value="4">4 خيارات</option><option value="3">3 خيارات</option><option value="2">خياران</option><option value="1">خيار واحد (كل خيار في سطر)</option></select></label>
+      <label>عدد الأسئلة في الصفحة الأولى (مع الترويسة)<input type="number" id="f_firstPage" min="0" max="60" placeholder="0 = تلقائي"></label>
+      <label>عدد الأسئلة في كل صفحة بعدها (بلا ترويسة)<input type="number" id="f_perPage" min="0" max="80" placeholder="0 = تلقائي"></label>
+      <label class="check"><input type="checkbox" id="f_runHeader"> ترويسة مختصرة أعلى الصفحات التالية (المقرر، النموذج، اسم المتدرب)</label>
+      <label class="check"><input type="checkbox" id="f_pageNo"> ترقيم الصفحات «صفحة ١ من ٣»</label>
+    </div>
+    <p class="hint">الترويسة المختصرة وترقيم الصفحات يعملان حين تحدد عدد الأسئلة في الصفحات. الخطوط التي ليست من ويندوز تظهر في ملف Word إن كانت مثبتة على الجهاز، وإلا استبدلها Word بخط قريب.</p>
+    <div id="fmtWarn" class="fmt-warn" hidden></div>
+    <button class="link" id="f_reset">استعادة التنسيق الافتراضي</button>
+  </details>
   <p class="hint">للحفظ PDF: اختر «حفظ بتنسيق PDF» في نافذة الطباعة، وألغِ «الرؤوس والتذييلات» من الإعدادات الإضافية.</p>
   <div class="paper-wrap"><div id="paper"></div></div>
   <div class="nav-bottom"><button data-go="5">→ السابق</button><span></span></div>
@@ -304,7 +323,8 @@
     <div class="pstep" id="pasteFileStep"><b>١</b><div>نزّل ملف صفحات الحقيبة المختارة وارفعه في المحادثة.<br><button class="ghost" id="pasteDl">تنزيل ملف المحتوى</button></div></div>
     <div class="pstep"><b id="pasteStepNo2">٢</b><div>انسخ الطلب والصقه في المحادثة نفسها وأرسله.<br><button class="primary" id="pasteCopy">نسخ الطلب</button>
       <details><summary class="muted">عرض الطلب</summary><textarea id="pastePrompt" rows="7" readonly></textarea></details></div></div>
-    <div class="pstep"><b id="pasteStepNo3">٣</b><div>انسخ رد المساعد كاملًا والصقه هنا (زر النسخ أسفل الرد أو أعلى كتلة الكود).
+    <div class="pstep"><b id="pasteStepNo3">٣</b><div>انسخ رد المساعد كاملًا والصقه هنا.
+      <div class="paste-note">قد يظهر الرد كلامًا متصلًا فيه أقواس وعلامات تنصيص، خاصة في Gemini. <b>هذا طبيعي وليس خللًا</b>؛ فهو صيغة يقرؤها التطبيق. لا تظلّله بالفأرة، بل اضغط <b>زر النسخ</b> (أيقونة ورقتين ⧉) أسفل الرد أو أعلى إطاره، ثم الصقه هنا. <a href="guide.html#ai" target="_blank">شرح بالصور</a></div>
       <textarea id="pasteReply" rows="7" placeholder='{"questions":[ ... ]}' dir="ltr"></textarea>
       <div id="pasteErr" class="danger"></div></div></div>
     <div class="row-actions" style="justify-content:space-between"><button class="ghost" id="pasteCancel">إلغاء</button><button class="primary" id="pasteOk">اعتماد الرد</button></div>

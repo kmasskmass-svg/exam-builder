@@ -10,6 +10,11 @@ const courseCode = () => metaVal(/رمز/);
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b><u>$1</u></b>').replace(/\n/g, '<br>');
 
+function fmtVars() {
+  const f = Object.assign(defaultFmt(), S.cfg.fmt || {});
+  return `--pf:'${f.font.replace(/'/g, '')}','Noto Naskh Arabic','Traditional Arabic',serif;--qs:${+f.qSize || 12.5}pt;--os:${+f.oSize || 12}pt;--hs:${+f.hSize || 10.5}pt;--lh:${+f.lineH || 1.75}`;
+}
+function applyFmt(el) { if (el) el.setAttribute('style', (el.dataset.baseStyle || '') + ';' + fmtVars()); }
 function logoHTML(cls = '') { return S.header.logo ? `<img class="${cls}" src="${S.header.logo}" alt="الشعار">` : ''; }
 
 function headerHTML(vLabel = '') {
@@ -54,7 +59,8 @@ function gradesTableHTML(groups) {
 
 function optsTable(texts) {
   const maxLen = Math.max(...texts.map(t => t.length));
-  const per = (texts.length <= 4 && maxLen <= 20) ? texts.length : (maxLen <= 48 ? 2 : 1);
+  const pr = (S.cfg.fmt || {}).perRow;
+  const per = (pr && pr !== 'auto') ? Math.min(+pr, texts.length) : ((texts.length <= 4 && maxLen <= 20) ? texts.length : (maxLen <= 48 ? 2 : 1));
   let rows = '';
   for (let i = 0; i < texts.length; i += per) {
     rows += '<tr>' + texts.slice(i, i + per).map(t => `<td style="width:${Math.floor(100 / per)}%">${t}</td>`).join('') + '</tr>';
@@ -117,24 +123,57 @@ function groupItems(items) {
 function sumMarks(items) { return Math.round(items.reduce((a, x) => a + (+x.q.marks || 0), 0) * 2) / 2; }
 function marksWord(m) { if (!m) return ''; return m === 1 ? 'درجة واحدة' : m === 2 ? 'درجتان' : (m <= 10 && Number.isInteger(m) ? `${m} درجات` : `${m} درجة`); }
 
+function runHeaderHTML(page, total, vLabel) {
+  const f = S.cfg.fmt || {};
+  const cells = [`<td><b>${esc(courseName() || ASSESS[S.cfg.assess].title)}</b></td>`, `<td>${esc(ASSESS[S.cfg.assess].title)}${vLabel ? ' — النموذج ' + esc(vLabel) : ''}</td>`];
+  if (S.cfg.assess !== 'review') cells.push(`<td style="width:45%">${esc((S.header.student || ['الاسم'])[0])}: ..............................</td>`);
+  if (f.pageNo && total) cells.push(`<td style="width:16%;text-align:center">صفحة ${page} من ${total}</td>`);
+  return `<table class="runhdr"><tr>${cells.join('')}</tr></table>`;
+}
+
 function examPage(v, showAns = false) {
   const items = buildVersion(v);
   const vLabel = S.cfg.versions > 1 ? VERSION_NAMES[v] : '';
   const groups = groupItems(items);
-  let n = 0, body = '';
+  const f = Object.assign(defaultFmt(), S.cfg.fmt || {});
+  // تسلسل مسطح: عناوين الأقسام والأسئلة
+  const seq = []; let n = 0;
   if (S.cfg.grouping === 'sections') {
     groups.forEach(g => {
-      body += `<div class="sec-title"><span>${g.label}: ${esc(QTYPES[g.type].title)}</span><small>${marksWord(g.marks)}</small></div>`;
-      g.items.forEach(it => body += questionHTML(it, ++n, showAns));
+      seq.push({ t: 'title', html: `<div class="sec-title"><span>${g.label}: ${esc(QTYPES[g.type].title)}</span><small>${marksWord(g.marks)}</small></div>` });
+      g.items.forEach(it => seq.push({ t: 'q', html: questionHTML(it, ++n, showAns) }));
     });
   } else {
-    body += `<div class="instr">${esc(S.header.instruction || '')}</div>`;
-    items.forEach(it => body += questionHTML(it, ++n, showAns));
+    seq.push({ t: 'title', html: `<div class="instr">${esc(S.header.instruction || '')}</div>` });
+    items.forEach(it => seq.push({ t: 'q', html: questionHTML(it, ++n, showAns) }));
   }
+  // تقسيم الصفحات
+  const N = n, fp = f.firstPage | 0, pp = f.perPage | 0;
+  const first = fp || pp, rest = pp;
+  let total = 0;
+  if (first) total = (first >= N) ? 1 : (rest ? 1 + Math.ceil((N - first) / rest) : 0);
+  let out = [], page = 1, inPage = 0, limit = first;
+  seq.forEach(x => {
+    if (x.t === 'q') {
+      if (limit && inPage >= limit) {
+        let carry = [];
+        if (out.length && out[out.length - 1].t === 'title') carry.push(out.pop());
+        if (f.pageNo && total) out.push({ html: `<div class="pnum">صفحة ${page} من ${total}</div>` });
+        out.push({ html: '<div class="pbreak"></div>' });
+        page++; inPage = 0; limit = rest || 0;
+        if (f.runHeader) out.push({ html: runHeaderHTML(page, total, vLabel) });
+        out.push(...carry);
+      }
+      inPage++;
+    }
+    out.push(x);
+  });
+  const body = out.map(x => x.html).join('');
   const reviewTitle = S.cfg.assess === 'review' ? `<div class="endnote" style="margin:0 0 3mm">أسئلة مراجعة مع الإجابات${courseName() ? ' — ' + esc(courseName()) : ''}</div>` : '';
   return `<div class="page flow">${headerHTML(vLabel)}${reviewTitle}${gradesTableHTML(groups)}${body}
     <div class="endnote">${esc(S.header.endnote || '')}</div>
     ${S.header.trainerLabel && S.cfg.assess !== 'review' ? `<table class="sign-line"><tr><td></td><td style="text-align:left">${esc(S.header.trainerLabel)}: ${esc(S.header.trainer || '........................')}</td></tr></table>` : ''}
+    ${f.pageNo && total > 1 ? `<div class="pnum">صفحة ${total} من ${total}</div>` : ''}
   </div>`;
 }
 
