@@ -124,6 +124,7 @@
       <label>ترتيب الأسئلة<select id="grouping"><option value="sections">أقسام حسب النوع (السؤال الأول، الثاني...)</option><option value="mixed">ترقيم متصل كما في نموذج الكلية</option></select></label>
       <label>تعليمات إضافية للتوليد (اختياري)<input type="text" id="extraPrompt" placeholder="مثال: ركّز على المسائل التطبيقية، تجنب «جميع ما ذكر»"></label>
       <label class="check"><input type="checkbox" id="avoidBank" checked> تجنّب تكرار أسئلة سبق حفظها في بنك المقرر</label>
+      <label class="check"><input type="checkbox" id="strongDistractors" checked> خيارات خاطئة قوية: متقاربة ومنطقية ومن المنهج نفسه، لا يميز الطالب الصحيح منها دون مذاكرة</label>
       <label class="check"><input type="checkbox" id="withExplain" checked> اطلب شرحًا مختصرًا للإجابة (يظهر في نموذج الإجابة وأسئلة المراجعة)</label>
     </div>
   </div>
@@ -256,7 +257,7 @@
       <label>مقاس خط الخيارات<input type="number" id="f_oSize" min="8" max="24" step="0.5"></label>
       <label>مقاس خط الترويسة<input type="number" id="f_hSize" min="7" max="18" step="0.5"></label>
       <label>تباعد الأسطر<select id="f_lineH"><option value="1.3">ضيق</option><option value="1.5">متوسط</option><option value="1.75">عادي</option><option value="2">واسع</option><option value="2.3">واسع جدًا</option></select></label>
-      <label>الخيارات في السطر الواحد<select id="f_perRow"><option value="auto">تلقائي بحسب طولها</option><option value="4">4 خيارات</option><option value="3">3 خيارات</option><option value="2">خياران</option><option value="1">خيار واحد (كل خيار في سطر)</option></select></label>
+      <label>ترتيب الخيارات<select id="f_perRow"><option value="auto">تلقائي بحسب طولها</option><option value="one">كل الخيارات في سطر واحد</option><option value="two">الخيارات في سطرين فقط</option><option value="4">4 خيارات</option><option value="3">3 خيارات</option><option value="2">خياران</option><option value="1">كل خيار في سطر مستقل</option></select></label>
       <label>عدد الأسئلة في الصفحة الأولى (مع الترويسة)<input type="number" id="f_firstPage" min="0" max="60" placeholder="0 = تلقائي"></label>
       <label>عدد الأسئلة في كل صفحة بعدها (بلا ترويسة)<input type="number" id="f_perPage" min="0" max="80" placeholder="0 = تلقائي"></label>
       <label class="check"><input type="checkbox" id="f_runHeader"> ترويسة مختصرة أعلى الصفحات التالية (المقرر، النموذج، اسم المتدرب)</label>

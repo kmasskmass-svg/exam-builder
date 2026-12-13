@@ -60,7 +60,7 @@ function gradesTableHTML(groups) {
 function optsTable(texts) {
   const maxLen = Math.max(...texts.map(t => t.length));
   const pr = (S.cfg.fmt || {}).perRow;
-  const per = (pr && pr !== 'auto') ? Math.min(+pr, texts.length) : ((texts.length <= 4 && maxLen <= 20) ? texts.length : (maxLen <= 48 ? 2 : 1));
+  const per = pr === 'one' ? texts.length : pr === 'two' ? Math.ceil(texts.length / 2) : (pr && pr !== 'auto') ? Math.min(+pr, texts.length) : ((texts.length <= 4 && maxLen <= 20) ? texts.length : (maxLen <= 48 ? 2 : 1));
   let rows = '';
   for (let i = 0; i < texts.length; i += per) {
     rows += '<tr>' + texts.slice(i, i + per).map(t => `<td style="width:${Math.floor(100 / per)}%">${t}</td>`).join('') + '</tr>';
@@ -97,7 +97,11 @@ function questionHTML(item, n, showAns = false) {
       body = item.iOrder.map(ii => `<div>(${showAns ? `<span class="ans">${ii + 1}</span>` : '&nbsp;&nbsp;&nbsp;&nbsp;'}) ${md(q.items[ii])}</div>`).join('');
       ans = q.items.map((t, i) => `${i + 1}- ${t}`).join(' ← ');
       break;
-    case 'short': body = showAns ? '' : lines(2); ans = q.answerText; break;
+    case 'short': {
+      const L = SHORT_LEN[(S.cfg.types.short || {}).len] || SHORT_LEN.word;
+      body = showAns ? '' : (L[1] === 1 ? '' : lines(L[1]));
+      ans = q.answerText; break;
+    }
     case 'calc': body = showAns ? '' : lines(6); ans = q.answerText; break;
     case 'essay': body = showAns ? '' : lines(Math.max(3, Math.min(8, Math.round((q.marks || 2) * 1.5)))); ans = q.answerText; break;
   }
@@ -106,6 +110,7 @@ function questionHTML(item, n, showAns = false) {
     let k = 0; const A = q.answers || [];
     stem = stem.replace(/_{3,}|\.{5,}/g, () => showAns ? `<span class="ans"> ${esc(A[k++] || '')} </span>` : '..............................');
   }
+  if (q.type === 'short' && !showAns && (SHORT_LEN[(S.cfg.types.short || {}).len] || SHORT_LEN.word)[1] === 1) stem += ` <span style="font-weight:400">${(S.cfg.types.short || {}).len === 'phrase' ? '..........................................................' : '.................................'}</span>`;
   if (q.type === 'tf' && c.tfStyle === 'marks') stem += ` <span class="tfm">( ${showAns ? `<span class="ans">${q.answer ? '✓' : '✗'}</span>` : '&nbsp;&nbsp;&nbsp;'} )</span>`;
   const ansLine = (showAns && !['match', 'order', 'fill'].includes(q.type) && !(q.type === 'tf' && c.tfStyle === 'marks'))
     ? `<div><span class="ans">الإجابة: ${md(ans)}</span></div>` : '';

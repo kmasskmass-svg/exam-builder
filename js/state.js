@@ -31,6 +31,8 @@ const ASSESS = {
   practical:{ n: 'اختبار عملي', title: 'الاختبار العملي', marks: 20, time: 'ساعتان', bloom: [5, 15, 50, 20, 5, 5], diff: [25, 50, 25] },
   review:  { n: 'بنك أسئلة للمراجعة', title: 'أسئلة مراجعة', marks: 0, time: '', bloom: [25, 30, 25, 15, 5, 0], diff: [35, 40, 25] }
 };
+const OPT_LEN = { free: ['بحسب السؤال', ''], short: ['قصيرة: كلمة أو كلمتان', 'كل خيار (الصحيح والخاطئ) كلمة أو كلمتان فقط، مصطلح أو اسم أو رقم، بلا جمل'], medium: ['متوسطة: عبارة قصيرة', 'كل خيار عبارة قصيرة لا تتجاوز خمس كلمات'] };
+const SHORT_LEN = { word: ['كلمة أو مصطلح', 1, 'الإجابة كلمة واحدة أو مصطلح من كلمتين أو ثلاث'], phrase: ['عبارة أو سطر', 1, 'الإجابة عبارة قصيرة لا تتجاوز سطرًا واحدًا'], sentence: ['جملة أو جملتان', 2, 'الإجابة جملة أو جملتان'], list: ['تعداد (اذكر ثلاثة...)', 3, 'الإجابة تعداد لعناصر محددة العدد، ويُذكر العدد في السؤال'] };
 const DIFF_PRESETS = { 'متوازن': [30, 50, 20], 'سهل غالبًا': [55, 35, 10], 'متقدم': [15, 45, 40] };
 const BLOOM_PRESETS = {
   'افتراضي النوع': null,
@@ -94,12 +96,12 @@ function defaultCfg() {
     assess: 'final', totalMarks: 40, time: 'ساعتان', versions: 1, lang: 'ar',
     distMode: 'auto', totalQ: 20,
     types: {
-      mcq: { on: true, count: 14, options: 4 }, tf: { on: true, count: 6 }, fill: { on: false, count: 0 },
+      mcq: { on: true, count: 14, options: 4, optLen: 'free' }, tf: { on: true, count: 6 }, fill: { on: false, count: 0 },
       match: { on: false, count: 0, pairs: 5 }, order: { on: false, count: 0, items: 5 },
-      short: { on: false, count: 0 }, calc: { on: false, count: 0 }, essay: { on: false, count: 0 }
+      short: { on: false, count: 0, len: 'word' }, calc: { on: false, count: 0 }, essay: { on: false, count: 0 }
     },
     diff: [30, 50, 20], bloom: [25, 30, 25, 15, 5, 0],
-    letters: 'en', tfStyle: 'ab', grouping: 'mixed', extraPrompt: '', avoidBank: true, withExplain: true,
+    letters: 'en', tfStyle: 'ab', grouping: 'mixed', extraPrompt: '', avoidBank: true, withExplain: true, strongDistractors: true,
     out: { cover: false, envelope: false, bubble: true, key: true, grades: false },
     fmt: defaultFmt()
   };

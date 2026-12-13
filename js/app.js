@@ -98,7 +98,7 @@ function renderCfg() {
   $$('input[name=distMode]').forEach(r => r.checked = r.value === c.distMode);
   $('#totalQ').value = c.totalQ; $('#totalQ').disabled = c.distMode === 'manual';
   ['letters', 'tfStyle', 'grouping'].forEach(k => $('#' + k).value = c[k]);
-  $('#extraPrompt').value = c.extraPrompt; $('#avoidBank').checked = c.avoidBank; $('#withExplain').checked = c.withExplain;
+  $('#extraPrompt').value = c.extraPrompt; $('#avoidBank').checked = c.avoidBank; $('#withExplain').checked = c.withExplain; $('#strongDistractors').checked = c.strongDistractors !== false;
   renderTypes(); renderSliders(); updateDistHint();
 }
 function updateDistHint() {
@@ -112,8 +112,9 @@ function renderTypes() {
   $('#typesBox').innerHTML = Object.entries(QTYPES).map(([k, q]) => {
     const t = T[k];
     let sub = '';
-    if (k === 'mcq') sub = `<div class="sub">عدد الخيارات <select data-sub="options">${[2, 3, 4, 5, 6].map(n => `<option ${t.options == n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+    if (k === 'mcq') sub = `<div class="sub">عدد الخيارات <select data-sub="options">${[2, 3, 4, 5, 6].map(n => `<option ${t.options == n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div class="sub">طول الخيارات <select data-sub="optLen">${Object.entries(OPT_LEN).map(([v, x]) => `<option value="${v}" ${(t.optLen || 'free') === v ? 'selected' : ''}>${x[0]}</option>`).join('')}</select></div>`;
     if (k === 'match') sub = `<div class="sub">عدد الأزواج <select data-sub="pairs">${[3, 4, 5, 6, 7, 8].map(n => `<option ${t.pairs == n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+    if (k === 'short') sub = `<div class="sub">طول الإجابة <select data-sub="len">${Object.entries(SHORT_LEN).map(([v, x]) => `<option value="${v}" ${(t.len || 'word') === v ? 'selected' : ''}>${x[0]}</option>`).join('')}</select></div>`;
     if (k === 'order') sub = `<div class="sub">عدد العناصر <select data-sub="items">${[3, 4, 5, 6, 7].map(n => `<option ${t.items == n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
     return `<div class="type ${t.on ? 'on' : ''}" data-k="${k}"><div class="type-top"><label><input type="checkbox" data-on ${t.on ? 'checked' : ''}> ${q.name}</label><input type="number" min="0" data-count value="${t.count | 0}" ${t.on ? '' : 'disabled'}></div>${sub}</div>`;
   }).join('');
@@ -152,13 +153,13 @@ function bindStep2() {
   const bind = (id, key, fn = v => v) => $('#' + id).addEventListener('input', e => { S.cfg[key] = fn(e.target.type === 'checkbox' ? e.target.checked : e.target.value); save(); if (key === 'totalQ') { updateDistHint(); } });
   bind('totalMarks', 'totalMarks', v => +v || 0); bind('examTime', 'time'); bind('versions', 'versions', v => +v); bind('lang', 'lang');
   bind('totalQ', 'totalQ', v => clamp(parseInt(v) || 1, 1, 200));
-  ['letters', 'tfStyle', 'grouping', 'extraPrompt', 'avoidBank', 'withExplain'].forEach(k => bind(k, k));
+  ['letters', 'tfStyle', 'grouping', 'extraPrompt', 'avoidBank', 'withExplain', 'strongDistractors'].forEach(k => bind(k, k));
   $$('input[name=distMode]').forEach(r => r.onchange = () => { S.cfg.distMode = r.value; save(); $('#totalQ').disabled = r.value === 'manual'; renderUnits(); updateDistHint(); if (r.value === 'manual') toast('حدّد عدد أسئلة كل وحدة في جدول الوحدات (الخطوة ١).'); });
   $('#typesBox').addEventListener('input', e => {
     const k = e.target.closest('.type').dataset.k, t = S.cfg.types[k];
     if (e.target.hasAttribute('data-on')) { t.on = e.target.checked; if (!t.on) t.count = 0; save(); renderTypes(); }
     else if (e.target.hasAttribute('data-count')) t.count = Math.max(0, parseInt(e.target.value) || 0);
-    else if (e.target.dataset.sub) t[e.target.dataset.sub] = +e.target.value;
+    else if (e.target.dataset.sub) t[e.target.dataset.sub] = ['len', 'optLen'].includes(e.target.dataset.sub) ? e.target.value : +e.target.value;
     save(); updateDistHint();
   });
   $('#autoTypes').onclick = autoTypes;
