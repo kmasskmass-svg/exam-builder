@@ -147,11 +147,16 @@ function bindStep2() {
   $('#assessType').onclick = e => {
     const k = e.target.dataset.k; if (!k) return;
     const a = ASSESS[k]; Object.assign(S.cfg, { assess: k, totalMarks: a.marks, time: a.time, bloom: a.bloom.slice(), diff: a.diff.slice() });
+    assignMarks(S.spec); if (S.questions.length) assignMarks(S.questions);
     S.cfg.ans = Object.assign(S.cfg.ans || {}, k === 'review' ? { mode: 'mark', explain: true } : { mode: 'none', explain: false });
     if (k === 'review') { S.cfg.versions = 1; S.cfg.withExplain = true; }
     save(); renderCfg();
   };
-  const bind = (id, key, fn = v => v) => $('#' + id).addEventListener('input', e => { S.cfg[key] = fn(e.target.type === 'checkbox' ? e.target.checked : e.target.value); save(); if (key === 'totalQ') { updateDistHint(); } });
+  const bind = (id, key, fn = v => v) => $('#' + id).addEventListener('input', e => {
+    S.cfg[key] = fn(e.target.type === 'checkbox' ? e.target.checked : e.target.value); save();
+    if (key === 'totalQ') updateDistHint();
+    if (key === 'totalMarks') { assignMarks(S.spec); if (S.questions.length) assignMarks(S.questions); }
+  });
   bind('totalMarks', 'totalMarks', v => +v || 0); bind('examTime', 'time'); bind('versions', 'versions', v => +v); bind('lang', 'lang');
   bind('totalQ', 'totalQ', v => clamp(parseInt(v) || 1, 1, 200));
   ['letters', 'tfStyle', 'grouping', 'extraPrompt', 'avoidBank', 'withExplain', 'strongDistractors'].forEach(k => bind(k, k));
@@ -359,7 +364,9 @@ function downscale(url, maxW) {
 function renderReview() {
   const qs = S.questions, cnt = f => qs.filter(f).length;
   const dist = answerDistribution();
-  $('#reviewStats').innerHTML = `<span>الأسئلة: <b>${qs.length}</b></span><span>الدرجات: <b>${Math.round(qs.reduce((a, q) => a + (+q.marks || 0), 0) * 2) / 2}</b> / ${S.cfg.totalMarks}</span>
+  const msum = Math.round(qs.reduce((a, q) => a + (+q.marks || 0), 0) * 2) / 2;
+  const mfix = (qs.length && S.cfg.totalMarks && msum !== +S.cfg.totalMarks) ? ` <button class="link danger" id="fixMarks">وزّع ${S.cfg.totalMarks} درجة على الأسئلة</button>` : '';
+  $('#reviewStats').innerHTML = `<span>الأسئلة: <b>${qs.length}</b></span><span>الدرجات: <b>${msum}</b> / ${S.cfg.totalMarks}${mfix}</span>
     <span>المثبّتة: <b>${cnt(q => q.locked)}</b></span><span>مواضع الإجابات: ${Object.keys(dist).sort().map(k => `${k}=<b>${dist[k]}</b>`).join(' ') || '—'}</span>`;
   const fill = (id, opts, first) => { const el = $(id), v = el.value; el.innerHTML = `<option value="">${first}</option>` + opts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join(''); el.value = v; };
   fill('#fUnit', S.units.filter(u => qs.some(q => q.unit === u.id)).map(u => [u.id, u.name.slice(0, 40)]), 'كل الوحدات');
@@ -436,6 +443,7 @@ function bindStep5() {
     save(); renderReview();
   });
   ['#fUnit', '#fType', '#fBloom'].forEach(id => $(id).onchange = renderReview);
+  $('#reviewStats').addEventListener('click', e => { if (e.target.id === 'fixMarks') { assignMarks(S.questions); syncSpecFromQuestions(); save(); renderReview(); toast(`وُزّعت ${S.cfg.totalMarks} درجة على ${S.questions.length} سؤالًا بحسب نوع كل سؤال.`); } });
   $('#balanceBtn').onclick = () => { const c = balanceAnswers(); save(); renderReview(); toast('وُزّعت مواضع الإجابات الصحيحة بالتساوي'); };
   $('#addManual').onclick = () => {
     const u = selectedUnits()[0] || S.units[0];

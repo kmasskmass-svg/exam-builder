@@ -4,9 +4,9 @@
   "description": "من الحقيبة التدريبية إلى ورقة اختبار جاهزة: جدول مواصفات، ومستويات بلوم، وترويسة الكلية، وتصدير لمنصة تقني.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./app.html",
   "scope": "./",
-  "id": "./index.html",
+  "id": "./app.html",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
   "background_color": "#f4f5f8",
@@ -19,6 +19,6 @@
   ],
   "shortcuts": [
     { "name": "الدليل المصوّر", "url": "./guide.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "عن التطبيق", "url": "./about.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "عن التطبيق", "url": "./", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

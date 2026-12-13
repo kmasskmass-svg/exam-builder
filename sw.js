@@ -1,7 +1,7 @@
 /* خدمة العمل دون اتصال: تحفظ ملفات التطبيق ومكتباته بعد أول فتح */
-const VERSION = 'qgen-v1';
+const VERSION = 'qgen-v2';
 const CORE = [
-  './', './index.html', './guide.html', './about.html', './manifest.webmanifest',
+  './', './index.html', './app.html', './guide.html', './manifest.webmanifest',
   './css/style.css',
   './js/util.js', './js/state.js', './js/extract.js', './js/ai.js', './js/blueprint.js', './js/render.js', './js/exporters.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-32.png', './icons/apple-touch-icon.png'
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match(new URL(req.url).pathname.endsWith('guide.html') ? './guide.html' : './app.html'))));
     return;
   }
   if (CDN.test(url.hostname)) {

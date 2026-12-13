@@ -4,7 +4,7 @@
 
 ## النشرة التعريفية
 
-`about.html` (أو المختصر `about/`): صفحة تعريفية بكل الميزات وقواعد بناء الأسئلة، بصور من التطبيق، للمشاركة مع الزملاء. رابطها بعد النشر: `https://اسم-حسابك.github.io/exam-builder/about.html`
+`index.html`: الصفحة الرئيسية، وهي النشرة التعريفية بكل الميزات وقواعد بناء الأسئلة، بصور من التطبيق، للمشاركة مع الزملاء. رابطها هو رابط الموقع نفسه: `https://اسم-حسابك.github.io/exam-builder/`، وفيها زر «افتح التطبيق» إلى `app.html`. والروابط القديمة `about.html` و`about/` تحوّل إليها.
 
 ## التثبيت على الحاسب
 
@@ -26,10 +26,10 @@
 ## النشر على GitHub Pages
 
 1. أنشئ مستودعًا جديدًا على GitHub، مثلًا `exam-builder`.
-2. ارفع محتويات هذا المجلد كما هي إلى جذر المستودع: `index.html` و`guide.html` و`about.html` والمجلدات `css` و`js` و`guide` و`about`.
+2. ارفع محتويات هذا المجلد كما هي إلى جذر المستودع: `index.html` (النشرة) و`app.html` (التطبيق) و`guide.html` و`about.html` و`manifest.webmanifest` و`sw.js`، والمجلدات `css` و`js` و`guide` و`about` و`icons`.
    - من الموقع: **Add file ← Upload files**، واسحب الملفات والمجلدات، ثم **Commit changes**.
 3. افتح **Settings ← Pages**، واختر في **Source**: ‏`Deploy from a branch`، والفرع `main` والمجلد `/ (root)`، ثم **Save**.
-4. بعد دقيقة أو اثنتين يظهر الرابط: `https://اسم-المستخدم.github.io/exam-builder/`
+4. بعد دقيقة أو اثنتين يظهر الرابط: `https://اسم-المستخدم.github.io/exam-builder/` ويفتح على النشرة التعريفية، والتطبيق نفسه على `.../exam-builder/app.html`.
 
 لا يحتاج التطبيق خادمًا ولا قاعدة بيانات؛ كل شيء يعمل في متصفح المستخدم.
 
@@ -61,10 +61,11 @@
 ## الملفات
 
 ```
-index.html        الواجهة
+index.html        النشرة التعريفية (الصفحة الرئيسية)
+app.html          التطبيق
 manifest.webmanifest, sw.js, icons/   التثبيت والعمل دون إنترنت
 guide.html        الدليل المصوّر
-about.html        النشرة التعريفية
+about.html        تحويل إلى الصفحة الرئيسية
 about/img/        صور النشرة
 guide/img/        صور الدليل
 css/style.css     التنسيق وأوراق A4

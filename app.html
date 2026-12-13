@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مُعِدّ الاختبارات — للمدربين في الكليات التقنية</title>
+<meta name="description" content="ارفع الحقيبة التدريبية وأنشئ واجبات واختبارات بجدول مواصفات ومستويات بلوم وترويسة الكلية">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Scheherazade+New:wght@400;700&family=Lateef:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f6e5c">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مُعِدّ الاختبارات">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="brand">
+    <span class="brand-mark">ق</span>
+    <div><b>مُعِدّ الاختبارات</b><small>من الحقيبة التدريبية إلى ورقة الاختبار</small></div>
+    <button id="installBtn" class="install-btn" hidden title="ثبّت التطبيق على جهازك ليفتح في نافذة مستقلة من سطح المكتب">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1Zm-8 15a1 1 0 0 1 1 1v1h14v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>
+      <span class="ib-desk">تثبيت على الحاسب</span><span class="ib-mob">تثبيت التطبيق</span>
+    </button>
+  </div>
+  <nav class="steps" id="steps">
+    <button data-step="1" class="active"><i>1</i>الحقيبة</button>
+    <button data-step="2"><i>2</i>الإعداد</button>
+    <button data-step="3"><i>3</i>المواصفات</button>
+    <button data-step="4"><i>4</i>الترويسة</button>
+    <button data-step="5"><i>5</i>المراجعة</button>
+    <button data-step="6"><i>6</i>الإخراج</button>
+  </nav>
+  <div class="top-actions">
+    <a class="btn ghost" href="./" target="_blank">عن التطبيق</a>
+    <a class="btn ghost" href="guide.html" target="_blank">الدليل المصوّر</a>
+    <button class="ghost" data-step="bank">بنك الأسئلة</button>
+    <button class="ghost" data-step="settings">الإعدادات</button>
+  </div>
+</header>
+
+<main id="main" class="no-print">
+
+<!-- ========== 1 الحقيبة ========== -->
+<section class="panel" id="step-1">
+  <h2>١. ارفع الحقيبة التدريبية أو المنهج</h2>
+  <p class="hint">يقبل PDF وWord ‏(docx) وPowerPoint ‏(pptx) والنص. يُقرأ الملف داخل متصفحك، ولا يُرسل منه إلا الصفحات المختارة إلى خدمة الذكاء الاصطناعي عند التوليد.</p>
+  <label class="drop" id="drop">
+    <input type="file" id="fileInput" accept=".pdf,.docx,.pptx,.txt,.md" hidden>
+    <div class="drop-ico">⬆</div>
+    <b>اسحب الملف هنا أو اضغط للاختيار</b>
+    <span id="fileInfo" class="muted">لم يُرفع ملف بعد</span>
+  </label>
+
+  <div class="card" id="unitsCard" hidden>
+    <div class="card-head">
+      <h3>الوحدات / الفصول</h3>
+      <div class="row-actions">
+        <button id="detectRegex" class="ghost">اكتشاف من النص</button>
+        <button id="detectAI">اكتشاف بالذكاء الاصطناعي</button>
+        <button id="addUnit" class="ghost">+ وحدة</button>
+      </div>
+    </div>
+    <p class="hint">حدّد لكل وحدة صفحة البداية والنهاية (رقم الصفحة في الملف لا المطبوع عليها). علّم الوحدات التي يشملها الاختبار.</p>
+    <div class="hscroll"><table class="grid-table" id="unitsTable">
+      <thead><tr><th>✓</th><th>اسم الوحدة</th><th>من صفحة</th><th>إلى صفحة</th><th>عدد الأسئلة</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="unit-tools">
+      <button id="selAll" class="link">تحديد الكل (كامل المنهج)</button>
+      <button id="selNone" class="link">إلغاء التحديد</button>
+      <span class="muted" id="pagesSummary"></span>
+    </div>
+  </div>
+  <div class="nav-bottom"><span></span><button class="primary" data-go="2">التالي: الإعداد ←</button></div>
+</section>
+
+<!-- ========== 2 الإعداد ========== -->
+<section class="panel" id="step-2" hidden>
+  <h2>٢. نوع التقييم وأنواع الأسئلة</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>نوع التقييم</h3>
+      <div class="chips" id="assessType"></div>
+      <div class="form-grid">
+        <label>الدرجة الكلية<input type="number" id="totalMarks" min="1" step="0.5"></label>
+        <label>زمن الاختبار<input type="text" id="examTime" placeholder="ساعتان"></label>
+        <label>عدد النماذج (أ، ب، ج...)<select id="versions"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label>لغة الأسئلة<select id="lang"><option value="ar">العربية</option><option value="en">الإنجليزية</option><option value="mix">عربية مع المصطلحات بالإنجليزية</option></select></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>عدد الأسئلة وتوزيعها</h3>
+      <div class="radio-line">
+        <label><input type="radio" name="distMode" value="auto" checked> العدد الكلي يُوزَّع على الوحدات المختارة بحسب حجمها</label>
+        <label><input type="radio" name="distMode" value="manual"> أحدد عدد الأسئلة لكل وحدة (في جدول الوحدات)</label>
+      </div>
+      <label class="inline">العدد الكلي للأسئلة <input type="number" id="totalQ" min="1" max="200" value="20"></label>
+      <p class="hint" id="distHint"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>أنواع الأسئلة</h3><span class="muted" id="typesSum"></span></div>
+    <p class="hint">فعّل نوعًا أو أكثر وحدد عدد أسئلته. يجب أن يساوي المجموع العدد الكلي، أو اضغط «توزيع تلقائي».</p>
+    <div class="types" id="typesBox"></div>
+    <button class="ghost" id="autoTypes">توزيع تلقائي على الأنواع المفعّلة</button>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h3>مستوى الصعوبة</h3>
+      <div class="chips" id="diffPreset"></div>
+      <div id="diffSliders" class="sliders"></div>
+    </div>
+    <div class="card">
+      <h3>مستويات بلوم المعرفية</h3>
+      <div class="chips" id="bloomPreset"></div>
+      <div id="bloomSliders" class="sliders"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>تفاصيل الشكل</h3>
+    <div class="form-grid">
+      <label>حروف الخيارات<select id="letters"><option value="en">a) b) c) d)</option><option value="ar">أ) ب) ج) د)</option><option value="num">1) 2) 3) 4)</option></select></label>
+      <label>عرض صح وخطأ<select id="tfStyle"><option value="ab">خياران a) صح b) خطأ</option><option value="marks">قوسان (   ) للعلامة</option></select></label>
+      <label>ترتيب الأسئلة<select id="grouping"><option value="sections">أقسام حسب النوع (السؤال الأول، الثاني...)</option><option value="mixed">ترقيم متصل كما في نموذج الكلية</option></select></label>
+      <label>تعليمات إضافية للتوليد (اختياري)<input type="text" id="extraPrompt" placeholder="مثال: ركّز على المسائل التطبيقية، تجنب «جميع ما ذكر»"></label>
+      <label class="check"><input type="checkbox" id="avoidBank" checked> تجنّب تكرار أسئلة سبق حفظها في بنك المقرر</label>
+      <label class="check"><input type="checkbox" id="strongDistractors" checked> خيارات خاطئة قوية: متقاربة ومنطقية ومن المنهج نفسه، لا يميز الطالب الصحيح منها دون مذاكرة</label>
+      <label class="check"><input type="checkbox" id="withExplain" checked> اطلب شرحًا مختصرًا للإجابة (يظهر في نموذج الإجابة وأسئلة المراجعة)</label>
+    </div>
+  </div>
+  <div class="nav-bottom"><button data-go="1">→ السابق</button><button class="primary" data-go="3">التالي: جدول المواصفات ←</button></div>
+</section>
+
+<!-- ========== 3 المواصفات ========== -->
+<section class="panel" id="step-3" hidden>
+  <h2>٣. جدول المواصفات</h2>
+  <p class="hint">هذا هو المخطط الذي سيلتزم به التوليد: لكل سؤال وحدته ونوعه وصعوبته ومستواه في بلوم. يمكنك تعديل أي خلية قبل التوليد.</p>
+  <div class="cols">
+    <div class="card"><h3>ملخص التغطية</h3><div id="specSummary"></div></div>
+    <div class="card"><h3>الأسئلة المخطط لها</h3>
+      <div class="row-actions"><button class="ghost" id="rebuildSpec">إعادة بناء الجدول من الإعداد</button></div>
+      <div class="scroll"><table class="grid-table small" id="specTable"><thead><tr><th>#</th><th>الوحدة</th><th>النوع</th><th>الصعوبة</th><th>بلوم</th><th>الدرجة</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+  <div class="gen-box card">
+    <div>
+      <b>توليد الأسئلة</b>
+      <p class="hint" id="genHint"></p>
+    </div>
+    <div class="row-actions">
+      <label class="check"><input type="checkbox" id="keepLocked" checked> احتفظ بالأسئلة المثبّتة</label>
+      <button class="primary big" id="generateBtn">✦ ولّد الأسئلة</button>
+    </div>
+  </div>
+  <div class="progress" id="genProgress" hidden><div class="bar"><span></span></div><p></p></div>
+  <div class="nav-bottom"><button data-go="2">→ السابق</button><button class="primary" data-go="4">التالي: الترويسة ←</button></div>
+</section>
+
+<!-- ========== 4 الترويسة ========== -->
+<section class="panel" id="step-4" hidden>
+  <h2>٤. الترويسة والأغلفة</h2>
+  <div class="chips" id="headerMode"></div>
+  <div class="cols">
+    <div class="card" id="headerFields">
+      <h3>بيانات الترويسة</h3>
+      <div class="logo-line">
+        <img id="logoPreview" alt="">
+        <label class="btn ghost">رفع الشعار<input type="file" id="logoInput" accept="image/*" hidden></label>
+        <button class="link" id="logoClear">إزالة</button>
+      </div>
+      <div id="headerImgLine" class="logo-line" hidden>
+        <img id="headerImgPreview" class="wide" alt="">
+        <label class="btn ghost">رفع صورة الترويسة كاملة<input type="file" id="headerImgInput" accept="image/*" hidden></label>
+      </div>
+      <div class="form-grid" id="hdrForm"></div>
+      <div class="form-grid">
+        <label>عدد الشعب<input type="number" id="h_secCount" min="0" max="12" placeholder="0 = بلا شعب"></label>
+        <div class="span2"><label>رقم كل شعبة أو اسمها — تظهر في الورقة وأمام كل شعبة مربع فارغ يعلّم عليه المتدرب</label><div class="sec-inputs" id="h_secList"></div></div>
+        <label>مكان الشعب<select id="h_sectionsPos"><option value="meta">يسار الترويسة (صف في الجدول)</option><option value="below">أسفل يمين الترويسة (كل شعبة في سطر)</option></select></label>
+        <label>عنوان الحقل<input id="h_sectionsLabel" placeholder="الشعبة"></label>
+      </div>
+      <label>عبارة التعليمات أعلى الأسئلة<input type="text" id="h_instruction"></label>
+      <div class="row-actions"><button class="ghost" id="hdrSaveTpl">حفظ كقالب</button><select id="hdrTplList"><option value="">— القوالب المحفوظة —</option></select><button class="link" id="hdrTplDel">حذف القالب</button></div>
+    </div>
+    <div class="card">
+      <h3>المرفقات مع ورقة الأسئلة</h3>
+      <label class="check"><input type="checkbox" id="o_cover"> غلاف ورقة الأسئلة (الدرجة الكلية في دائرة)</label>
+      <label class="check"><input type="checkbox" id="o_envelope"> غلاف الظرف: بيانات لجنة الاختبار</label>
+      <label class="check"><input type="checkbox" id="o_bubble" checked> نموذج تظليل الإجابة (للاختيار من متعدد وصح وخطأ)</label>
+      <label class="check"><input type="checkbox" id="o_key" checked> نموذج الإجابة للمدرب</label>
+      <label class="check"><input type="checkbox" id="o_grades"> جدول توزيع الدرجات أسفل الترويسة</label>
+      <div class="form-grid">
+        <label>رقم المبنى<input id="h_building"></label>
+        <label>رقم القاعة<input id="h_room"></label>
+        <label>الرقم المرجعي<input id="h_ref"></label>
+        <label>الفترة<select id="h_period"><option value="">—</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option></select></label>
+      </div>
+      <h3>معاينة الترويسة</h3>
+      <div class="hdr-preview" id="hdrPreview"></div>
+    </div>
+  </div>
+  <div class="nav-bottom"><button data-go="3">→ السابق</button><button class="primary" data-go="5">التالي: المراجعة ←</button></div>
+</section>
+
+<!-- ========== 5 المراجعة ========== -->
+<section class="panel" id="step-5" hidden>
+  <h2>٥. مراجعة الأسئلة وتعديلها</h2>
+  <div class="review-bar card">
+    <div class="stats" id="reviewStats"></div>
+    <div class="row-actions">
+      <button class="ghost" id="balanceBtn">موازنة مواضع الإجابات</button>
+      <button class="ghost" id="addManual">+ سؤال يدوي</button>
+      <button id="aiReviewBtn">مراجعة ذكية للأسئلة</button>
+      <button class="ghost" id="saveBankBtn">حفظ في بنك المقرر</button>
+      <button id="pickExamBtn">اختيار عشوائي</button>
+    </div>
+  </div>
+  <div id="aiReviewOut" class="card" hidden></div>
+  <div class="filters">
+    <select id="fUnit"><option value="">كل الوحدات</option></select>
+    <select id="fType"><option value="">كل الأنواع</option></select>
+    <select id="fBloom"><option value="">كل مستويات بلوم</option></select>
+  </div>
+  <div id="qList"></div>
+  <div class="nav-bottom"><button data-go="4">→ السابق</button><button class="primary" data-go="6">التالي: الإخراج ←</button></div>
+</section>
+
+<!-- ========== 6 الإخراج ========== -->
+<section class="panel" id="step-6" hidden>
+  <h2>٦. الإخراج والطباعة</h2>
+  <div class="out-bar card">
+    <div class="row-actions">
+      <label>النموذج <select id="outVersion"></select></label>
+      <label>المعاينة <select id="outDoc">
+        <option value="all">الحزمة كاملة</option>
+        <option value="exam">ورقة الأسئلة</option>
+        <option value="key">نموذج الإجابة</option>
+        <option value="bubble">نموذج التظليل</option>
+        <option value="cover">غلاف ورقة الأسئلة</option>
+        <option value="envelope">غلاف الظرف</option>
+        <option value="spec">جدول المواصفات</option>
+      </select></label>
+    </div>
+    <div class="row-actions">
+      <button class="primary" id="printBtn">طباعة / حفظ PDF</button>
+      <button id="wordBtn">تنزيل Word</button>
+      <div class="dropdown">
+        <button class="ghost">تصدير للمنصات ▾</button>
+        <div class="menu">
+          <button id="moodleBtn">منصة تقني / Moodle ‏(XML) ✓</button>
+          <button id="bbBtn">Blackboard (ملف نصي للاستيراد)</button>
+          <button id="jsonBtn">ملف المشروع JSON (للنسخ الاحتياطي)</button>
+          <label class="menu-item">استيراد ملف مشروع JSON<input type="file" id="jsonIn" accept=".json" hidden></label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card ans-card">
+    <h3>الإجابات في ورقة الأسئلة</h3>
+    <div class="chips" id="ansMode">
+      <button data-m="none">بدون إجابات (نسخة الطالب)</button>
+      <button data-m="mark">الأسئلة مع تمييز الإجابة الصحيحة</button>
+      <button data-m="only">السؤال والإجابة الصحيحة فقط</button>
+    </div>
+    <p class="hint" id="ansHint"></p>
+    <div class="row-actions" id="ansOpts">
+      <label>شكل تمييز الإجابة <select id="ansStyle"></select></label>
+      <span class="ans-demo" id="ansDemo"></span>
+      <label class="check"><input type="checkbox" id="ansExplain"> إظهار شرح الإجابة</label>
+    </div>
+  </div>
+  <details class="card fmt-card" open>
+    <summary><b>تنسيق الورقة</b> <span class="muted">الخط، المقاسات، الخيارات في السطر، الأسئلة في كل صفحة</span></summary>
+    <div class="form-grid">
+      <label>ترويسة الصفحة الأولى<select id="f_firstHeader"><option value="full">كاملة (ترويسة الجهة)</option><option value="mini">مختصرة في سطر واحد</option><option value="none">بلا ترويسة</option></select></label>
+      <label>الأرقام<select id="f_digits"><option value="latin">إنجليزية 1 2 3</option><option value="arabic">عربية مشرقية ١ ٢ ٣</option></select></label>
+      <label class="span2">نوع الخط<select id="f_font"></select></label>
+      <label>مقاس خط الأسئلة<input type="number" id="f_qSize" min="8" max="24" step="0.5"></label>
+      <label>مقاس خط الخيارات<input type="number" id="f_oSize" min="8" max="24" step="0.5"></label>
+      <label>مقاس خط الترويسة<input type="number" id="f_hSize" min="7" max="18" step="0.5"></label>
+      <label>تباعد الأسطر<select id="f_lineH"><option value="1.3">ضيق</option><option value="1.5">متوسط</option><option value="1.75">عادي</option><option value="2">واسع</option><option value="2.3">واسع جدًا</option></select></label>
+      <label>ترتيب الخيارات<select id="f_perRow"><option value="auto">تلقائي بحسب طولها</option><option value="one">كل الخيارات في سطر واحد</option><option value="two">الخيارات في سطرين فقط</option><option value="4">4 خيارات</option><option value="3">3 خيارات</option><option value="2">خياران</option><option value="1">كل خيار في سطر مستقل</option></select></label>
+      <label>عدد الأسئلة في الصفحة الأولى (مع الترويسة)<input type="number" id="f_firstPage" min="0" max="60" placeholder="0 = تلقائي"></label>
+      <label>عدد الأسئلة في كل صفحة بعدها (بلا ترويسة)<input type="number" id="f_perPage" min="0" max="80" placeholder="0 = تلقائي"></label>
+      <label class="check"><input type="checkbox" id="f_runHeader"> ترويسة مختصرة أعلى الصفحة الثانية وما بعدها (تعمل مع تحديد عدد الأسئلة في الصفحات)</label>
+      <label class="check"><input type="checkbox" id="f_pageNo"> ترقيم الصفحات «صفحة ١ من ٣»</label>
+    </div>
+    <p class="hint">الترويسة المختصرة وترقيم الصفحات يعملان حين تحدد عدد الأسئلة في الصفحات. الخطوط التي ليست من ويندوز تظهر في ملف Word إن كانت مثبتة على الجهاز، وإلا استبدلها Word بخط قريب.</p>
+    <div id="fmtWarn" class="fmt-warn" hidden></div>
+    <button class="link" id="f_reset">استعادة التنسيق الافتراضي</button>
+  </details>
+  <p class="hint">للحفظ PDF: اختر «حفظ بتنسيق PDF» في نافذة الطباعة، وألغِ «الرؤوس والتذييلات» من الإعدادات الإضافية.</p>
+  <div class="paper-wrap"><div id="paper"></div></div>
+  <div class="nav-bottom"><button data-go="5">→ السابق</button><span></span></div>
+</section>
+
+<!-- ========== البنك ========== -->
+<section class="panel" id="step-bank" hidden>
+  <h2>بنك الأسئلة</h2>
+  <p class="hint">يُحفظ البنك في متصفحك على هذا الجهاز، مقسّمًا حسب المقرر. صدّره JSON لنقله إلى جهاز آخر أو مشاركته مع زميل.</p>
+  <div class="row-actions">
+    <select id="bankCourse"></select>
+    <button class="ghost" id="bankToExam">إضافة المحدد إلى الاختبار الحالي</button>
+    <button id="pickBankBtn">اختيار عشوائي من البنك</button>
+    <button class="ghost" id="bankExport">تصدير البنك</button>
+    <label class="btn ghost">استيراد بنك<input type="file" id="bankImport" accept=".json" hidden></label>
+    <button class="link danger" id="bankDelete">حذف أسئلة المقرر</button>
+  </div>
+  <div id="bankList"></div>
+</section>
+
+<!-- ========== الإعدادات ========== -->
+<section class="panel" id="step-settings" hidden>
+  <h2>الإعدادات: خدمة الذكاء الاصطناعي</h2>
+  <div class="card">
+    <div class="form-grid">
+      <label>الخدمة<select id="provider">
+        <option value="paste">نسخ ولصق مع مساعد في المتصفح (بلا مفتاح)</option>
+        <option value="anthropic">Claude (Anthropic)</option>
+        <option value="gemini">Gemini (Google)</option>
+        <option value="openai">OpenAI</option>
+        <option value="mock">وضع تجريبي بلا ذكاء اصطناعي (لتجربة الواجهة)</option>
+      </select></label>
+      <label class="needkey">النموذج<input id="model" placeholder="claude-sonnet-5-5"></label>
+      <label class="span2 needkey">مفتاح API<input id="apiKey" type="password" autocomplete="off" placeholder="الصق مفتاحك هنا"></label>
+    </div>
+    <p class="hint">المفتاح يُحفظ في متصفحك على هذا الجهاز فقط، ويُرسل مباشرة إلى الخدمة التي اخترتها، ولا يمر بأي خادم آخر. لا تستخدم التطبيق بمفتاحك على جهاز عام.</p>
+    <ul class="hint">
+      <li><b>نسخ ولصق (بلا مفتاح ولا تكلفة):</b> يجهّز التطبيق الطلب وملف صفحات الحقيبة، فتنسخه وترفع الملف في claude.ai أو Gemini أو ChatGPT، ثم تلصق الرد في التطبيق.</li>
+      <li><b>Claude:</b> المفتاح من console.anthropic.com. يقرأ ملفات PDF بصورها وجداولها، وهو الأدق مع الحقائب العربية.</li>
+      <li><b>Gemini:</b> المفتاح من aistudio.google.com. يقرأ PDF أيضًا، وله باقة مجانية محدودة.</li>
+      <li><b>OpenAI:</b> يُرسل له النص المستخرج فقط، فيضعف مع ملفات PDF العربية التي لا يُستخرج نصها سليمًا.</li>
+    </ul>
+    <div class="row-actions"><button class="primary" id="saveSettings">حفظ</button><button class="ghost" id="testAI">اختبار الاتصال</button><span id="testOut" class="muted"></span></div>
+  </div>
+  <div class="card">
+    <h3>البيانات</h3>
+    <div class="row-actions"><button class="ghost danger" id="resetAll">بدء مشروع جديد (مسح الأسئلة والملف الحالي)</button></div>
+  </div>
+</section>
+</main>
+
+<div id="installDlg" class="modal no-print" hidden>
+  <div class="modal-box">
+    <h3>تثبيت التطبيق على جهازك</h3>
+    <p class="hint">بعد التثبيت يظهر التطبيق بأيقونته في سطح المكتب وقائمة ابدأ (أو مجلد التطبيقات في ماك)، ويفتح في نافذة مستقلة، ويعمل أغلبه دون إنترنت. وبياناتك وبنك أسئلتك هي نفسها في المتصفح والتطبيق المثبّت.</p>
+    <div id="installHow"></div>
+    <div class="row-actions" style="justify-content:flex-end"><button class="primary" id="installClose">حسنًا</button></div>
+  </div>
+</div>
+
+<div id="pickDlg" class="modal no-print" hidden>
+  <div class="modal-box">
+    <h3 id="pickTitle">اختيار عشوائي</h3>
+    <p class="hint" id="pickInfo"></p>
+    <div class="form-grid">
+      <label>عدد الأسئلة المطلوب<input type="number" id="pickN" min="1"></label>
+      <label>طريقة الاختيار<select id="pickMode">
+        <option value="balanced">متوازن: يحافظ على نسب الوحدات والأنواع والصعوبة</option>
+        <option value="random">عشوائي تمامًا</option>
+      </select></label>
+    </div>
+    <div id="pickTypes"></div>
+    <label class="check" id="pickLockedLine"><input type="checkbox" id="pickLocked" checked> أبقِ الأسئلة المثبّتة دائمًا ضمن المختار</label>
+    <label class="check" id="pickSaveLine"><input type="checkbox" id="pickSaveRest" checked> احفظ الأسئلة غير المختارة في بنك المقرر لاستعمالها لاحقًا</label>
+    <label class="check" id="pickReplaceLine" hidden><input type="checkbox" id="pickReplace"> استبدل أسئلة الاختبار الحالية بالمختارة (بدل إضافتها إليها)</label>
+    <label class="check"><input type="checkbox" id="pickFresh" checked> قدّم الأسئلة التي لم تُستعمل في اختبار سابق</label>
+    <p class="hint" id="pickPreview"></p>
+    <div class="row-actions" style="justify-content:space-between"><button class="ghost" id="pickCancel">إلغاء</button><div class="row-actions"><button class="ghost" id="pickAgain">سحب آخر</button><button class="primary" id="pickOk">اعتماد الاختيار</button></div></div>
+  </div>
+</div>
+
+<div id="pasteDlg" class="modal no-print" hidden>
+  <div class="modal-box">
+    <h3>التوليد بالنسخ واللصق</h3>
+    <p class="hint">افتح مساعدًا في المتصفح (claude.ai أو gemini.google.com أو chatgpt.com) في محادثة جديدة، ثم:</p>
+    <div class="pstep" id="pasteFileStep"><b>١</b><div>نزّل ملف صفحات الحقيبة المختارة وارفعه في المحادثة.<br><button class="ghost" id="pasteDl">تنزيل ملف المحتوى</button></div></div>
+    <div class="pstep"><b id="pasteStepNo2">٢</b><div>انسخ الطلب والصقه في المحادثة نفسها وأرسله.<br><button class="primary" id="pasteCopy">نسخ الطلب</button>
+      <details><summary class="muted">عرض الطلب</summary><textarea id="pastePrompt" rows="7" readonly></textarea></details></div></div>
+    <div class="pstep"><b id="pasteStepNo3">٣</b><div>انسخ رد المساعد كاملًا والصقه هنا.
+      <div class="paste-note">قد يظهر الرد كلامًا متصلًا فيه أقواس وعلامات تنصيص، خاصة في Gemini. <b>هذا طبيعي وليس خللًا</b>؛ فهو صيغة يقرؤها التطبيق. لا تظلّله بالفأرة، بل اضغط <b>زر النسخ</b> (أيقونة ورقتين ⧉) أسفل الرد أو أعلى إطاره، ثم الصقه هنا. <a href="guide.html#ai" target="_blank">شرح بالصور</a></div>
+      <textarea id="pasteReply" rows="7" placeholder='{"questions":[ ... ]}' dir="ltr"></textarea>
+      <div id="pasteErr" class="danger"></div></div></div>
+    <div class="row-actions" style="justify-content:space-between"><button class="ghost" id="pasteCancel">إلغاء</button><button class="primary" id="pasteOk">اعتماد الرد</button></div>
+  </div>
+</div>
+
+<div id="printArea" class="print-only"></div>
+<div id="toast"></div>
+
+<script src="js/util.js"></script>
+<script src="js/state.js"></script>
+<script src="js/extract.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/blueprint.js"></script>
+<script src="js/render.js"></script>
+<script src="js/exporters.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
