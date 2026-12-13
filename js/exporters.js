@@ -54,12 +54,21 @@ function runsOf(D, node, out = []) {
       const px = parseFloat(st.fontSize) || 16, sz = Math.round(px * 0.75 * 2);
       const bold = parseInt(st.fontWeight) >= 600, und = /underline/.test(st.textDecorationLine);
       const fam = (st.fontFamily.split(',')[0] || '').replace(/["']/g, '').trim();
-      const fnt = fam ? { ascii: fam, hAnsi: fam, cs: fam, eastAsia: fam } : undefined;
+      // الخط العربي للنص العربي، وخط لاتيني مضمون للأرقام والحروف الإنجليزية
+      const latinOk = /^(Traditional Arabic|Simplified Arabic|Arial|Times New Roman|Tahoma)$/.test(fam);
+      const latin = latinOk ? fam : (/Cairo|Tajawal|Kufi/.test(fam) ? 'Arial' : 'Times New Roman');
       const mkEl = n.parentElement.closest('.mk');
       const extra = {};
       if (mkEl && mkEl.classList.contains('mk-circle')) extra.border = { style: D.BorderStyle.SINGLE, size: 10, color: 'C62828', space: 1 };
       if (mkEl && mkEl.classList.contains('mk-highlight')) extra.highlight = 'yellow';
-      out.push(new D.TextRun(Object.assign({ text: t, bold, boldComplexScript: bold, underline: und ? {} : undefined, size: sz, sizeComplexScript: sz, color: rgbHex(st.color), rightToLeft: true, font: fnt }, extra)));
+      // قسّم النص إلى مقاطع عربية وغير عربية: لكل مقطع خطه واتجاهه
+      const AR = /[\u0590-\u08FF\uFB50-\uFEFF]/;
+      const chunks = t.match(/[\u0590-\u08FF\uFB50-\uFEFF][\u0590-\u08FF\uFB50-\uFEFF\s\u200F\u200E\u060C\u061B\u061F.,:؛()«»\-–]*|[^\u0590-\u08FF\uFB50-\uFEFF]+/g) || [t];
+      chunks.forEach(ch => {
+        const ar = AR.test(ch);
+        const fnt = fam ? (ar ? { ascii: latin, hAnsi: latin, cs: fam, eastAsia: fam } : { ascii: latin, hAnsi: latin, cs: latin, eastAsia: latin }) : undefined;
+        out.push(new D.TextRun(Object.assign({ text: ch, bold, boldComplexScript: bold, underline: und ? {} : undefined, size: sz, sizeComplexScript: sz, color: rgbHex(st.color), rightToLeft: ar, font: fnt }, extra)));
+      });
     } else if (n.nodeType === 1) {
       if (n.tagName === 'BR') out.push(new D.TextRun({ break: 1 }));
       else if (n.tagName === 'IMG') { if (n.src.startsWith('data:')) out.push(new D.ImageRun({ data: dataUrlBytes(n.src), transformation: { width: Math.max(10, n.width || 80), height: Math.max(10, n.height || 80) } })); }

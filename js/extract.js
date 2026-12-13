@@ -75,16 +75,17 @@ function fixLine(l) {
     // حروف متفرقة معكوسة: اعكسها، والمسافة المزدوجة الأصلية فاصل كلمات غير معروف، فنلصقها
     return normAr(l.replace(/\u0000/g, ' ').split(/\s+/).reverse().join('')).replace(/(ال)?(وحدة|فصل|باب)/, ' $1$2 ').replace(/\s+/g, ' ').trim();
   }
-  return normAr(l);
+  return l.replace(/[\u0000\u0640]/g, '').replace(/\s+/g, ' ').trim(); // النص السليم يبقى بحروفه
 }
+const isUnitLine = l => UNIT_RE.test(l) || UNIT_RE.test(normAr(l));
 function detectUnitsFromText(pages) {
   const hits = [];
   pages.forEach((txt, i) => {
     const lines = txt.split('\n').map(fixLine).filter(Boolean);
     const isToc = l => /\.{4,}|…{2,}/.test(l);
-    const matches = lines.filter(l => UNIT_RE.test(l) && l.length < 90);
+    const matches = lines.filter(l => isUnitLine(l) && l.length < 90);
     if (matches.length >= 3 || matches.filter(isToc).length >= 2 || /^(الفهرس|المحتويات|فهرس)/.test(lines[0] || '')) return; // صفحة فهرس
-    const first = lines.slice(0, 6).find(l => UNIT_RE.test(l) && l.length < 90 && !isToc(l));
+    const first = lines.slice(0, 6).find(l => isUnitLine(l) && l.length < 90 && !isToc(l));
     if (first) {
       const nextLine = lines[lines.indexOf(first) + 1] || '';
       const name = (first.length < 22 && nextLine && nextLine.length < 70) ? first + ': ' + nextLine : first;

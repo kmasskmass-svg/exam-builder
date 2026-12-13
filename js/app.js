@@ -264,26 +264,35 @@ function renderHeaderForm() {
   $('#logoPreview').src = h.logo || ''; $('#headerImgPreview').src = h.image || '';
   const metaRows = (h.meta || []).map((m, i) => `<div class="kv" data-i="${i}"><input data-m="0" value="${esc(m[0])}" placeholder="الحقل"><input data-m="1" value="${esc(m[1])}" placeholder="القيمة"><button class="link danger" data-mdel>×</button></div>`).join('');
   $('#hdrForm').innerHTML = `
-    ${h.mode !== 'image' && h.layout !== 'minimal' ? `<label class="span2">أسطر الجهة (يمين الترويسة)<textarea data-h="right" rows="5">${esc(h.right)}</textarea></label>` : ''}
+    ${h.mode !== 'image' && h.layout !== 'minimal' ? `<label class="span2">أسطر الجهة (يمين الترويسة)<textarea data-h="right" rows="5" style="text-align:${h.rightAlign === 'right' ? 'right' : 'center'}">${esc(h.right)}</textarea></label>
+    <label>محاذاة أسطر الجهة<select data-h="rightAlign"><option value="center" ${h.rightAlign !== 'right' ? 'selected' : ''}>توسيط (الأسطر في المنتصف تحت بعضها)</option><option value="right" ${h.rightAlign === 'right' ? 'selected' : ''}>محاذاة لليمين</option></select></label>` : ''}
     ${h.mode !== 'image' ? `<div class="span2"><label>حقول الجدول (يسار الترويسة) — يمكن استعمال {title} {date} {time} {marks} {year}</label>${metaRows}<button class="link" id="metaAdd">+ حقل</button></div>` : ''}
     ${h.layout === 'school' && h.mode !== 'image' ? `<label class="span2">سطر عنوان الاختبار<input data-h="titleLine" value="${esc(h.titleLine || '')}"></label>` : ''}
     <label>حقول بيانات ${esc(h.personWord || 'المتدرب')} (افصل بفاصلة)<input data-h="student" value="${esc((h.student || []).join('، '))}"></label>
     <label>عنوان خانة الدرجة<input data-h="gradeLabel" value="${esc(h.gradeLabel || '')}"></label>
+    <label class="check span2"><input type="checkbox" data-h="showTrainer" ${h.showTrainer !== false ? 'checked' : ''}> إظهار المدرب في الترويسة (إن أخفيته امتدت بيانات المتدرب إلى بداية السطر)</label>
     <label>صفة المدرب<input data-h="trainerLabel" value="${esc(h.trainerLabel || '')}"></label>
     <label>اسم المدرب<input data-h="trainer" value="${esc(h.trainer || '')}"></label>
     <label class="span2">عبارة الختام<input data-h="endnote" value="${esc(h.endnote || '')}"></label>`;
-  $('#h_sections').value = h.sections || ''; $('#h_instruction').value = h.instruction || '';
+  renderSecInputs(); $('#h_instruction').value = h.instruction || '';
+  $('#h_sectionsPos').value = h.sectionsPos || 'meta'; $('#h_sectionsLabel').value = h.sectionsLabel || 'الشعبة';
   ['building', 'room', 'ref', 'period'].forEach(k => $('#h_' + k).value = h[k] || '');
   ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).checked = !!S.cfg.out[k]);
   const tpls = store.get('qgen.hdrTpls', {});
   $('#hdrTplList').innerHTML = '<option value="">— القوالب المحفوظة —</option>' + Object.keys(tpls).map(n => `<option>${esc(n)}</option>`).join('');
   renderHdrPreview();
 }
+function secArr() { const s = S.header.sections || ''; const a = s.split(/\n/); return (S.header._secN != null ? a.slice(0, S.header._secN) : a.filter(x => x.trim())).map(x => x.trim()); }
+function renderSecInputs(keepCount) {
+  const arr = secArr();
+  if (!keepCount) $('#h_secCount').value = arr.length || '';
+  $('#h_secList').innerHTML = arr.map((v, i) => `<input placeholder="الشعبة ${i + 1} — مثل 52881" value="${esc(v)}">`).join('');
+}
 function renderHdrPreview() { applyFmt($('#hdrPreview')); $('#hdrPreview').innerHTML = convertDigits(`<div class="page">${headerHTML(S.cfg.versions > 1 ? 'أ' : '') || '<p class="muted">بلا ترويسة</p>'}<div class="instr">${esc(S.header.instruction || '')}</div></div>`); }
 function bindStep4() {
   $('#headerMode').onclick = e => {
     const k = e.target.dataset.k; if (!k) return;
-    const keep = { logo: S.header.logo, image: S.header.image, trainer: S.header.trainer, sections: S.header.sections, building: S.header.building, room: S.header.room, ref: S.header.ref, period: S.header.period };
+    const keep = { logo: S.header.logo, image: S.header.image, trainer: S.header.trainer, sections: S.header.sections, sectionsPos: S.header.sectionsPos, sectionsLabel: S.header.sectionsLabel, rightAlign: S.header.rightAlign, building: S.header.building, room: S.header.room, ref: S.header.ref, period: S.header.period };
     const oldMeta = S.header.meta || [];
     if (k === 'image' || k === 'none') { S.header.mode = k; }
     else {
@@ -295,7 +304,8 @@ function bindStep4() {
   };
   $('#hdrForm').addEventListener('input', e => {
     const h = S.header, t = e.target;
-    if (t.dataset.h) { h[t.dataset.h] = t.dataset.h === 'student' ? t.value.split(/[،,]/).map(s => s.trim()).filter(Boolean) : t.value; }
+    if (t.dataset.h === 'showTrainer') { h.showTrainer = t.checked; save(); renderHdrPreview(); return; }
+    if (t.dataset.h) { h[t.dataset.h] = t.dataset.h === 'student' ? t.value.split(/[،,]/).map(s => s.trim()).filter(Boolean) : t.value; if (t.dataset.h === 'rightAlign') { const ta = $('#hdrForm textarea[data-h=right]'); if (ta) ta.style.textAlign = t.value; } }
     if (t.dataset.m) { const i = +t.closest('.kv').dataset.i; h.meta[i][+t.dataset.m] = t.value; }
     save(); renderHdrPreview();
   });
@@ -303,7 +313,17 @@ function bindStep4() {
     if (e.target.id === 'metaAdd') { S.header.meta.push(['', '']); save(); renderHeaderForm(); }
     if (e.target.hasAttribute('data-mdel')) { S.header.meta.splice(+e.target.closest('.kv').dataset.i, 1); save(); renderHeaderForm(); }
   });
-  $('#h_sections').oninput = e => { S.header.sections = e.target.value; save(); renderHdrPreview(); };
+  $('#h_secCount').oninput = e => {
+    const n = clamp(parseInt(e.target.value) || 0, 0, 12);
+    const cur = secArr(); while (cur.length < n) cur.push(''); cur.length = n;
+    S.header.sections = cur.join('\n'); S.header._secN = n; save(); renderSecInputs(true); renderHdrPreview();
+  };
+  $('#h_secList').addEventListener('input', e => {
+    const arr = $$('#h_secList input').map(i => i.value.trim());
+    S.header.sections = arr.join('\n'); save(); renderHdrPreview();
+  });
+  $('#h_sectionsPos').onchange = e => { S.header.sectionsPos = e.target.value; save(); renderHdrPreview(); };
+  $('#h_sectionsLabel').oninput = e => { S.header.sectionsLabel = e.target.value; save(); renderHdrPreview(); };
   $('#h_instruction').oninput = e => { S.header.instruction = e.target.value; save(); renderHdrPreview(); };
   ['building', 'room', 'ref', 'period'].forEach(k => $('#h_' + k).addEventListener('input', e => { S.header[k] = e.target.value; save(); }));
   ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).onchange = e => { S.cfg.out[k] = e.target.checked; save(); renderHdrPreview(); });
@@ -428,6 +448,10 @@ function bindStep5() {
     setTimeout(() => $(`.q[data-id="${q.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
   };
   $('#aiReviewBtn').onclick = runAIReview;
+  $('#pickExamBtn').onclick = () => openPick('exam');
+  $('#pickN').oninput = () => { $$('#pickTypes [data-pt]').forEach(i => i.value = ''); doPick(); };
+  $('#pickDlg').addEventListener('input', e => { if (e.target.dataset.pt !== undefined || ['pickMode', 'pickLocked', 'pickFresh'].includes(e.target.id)) doPick(); });
+  $('#pickAgain').onclick = doPick; $('#pickCancel').onclick = closePick; $('#pickOk').onclick = applyPick;
   $('#saveBankBtn').onclick = () => {
     const bank = store.get('qgen.bank', {}), key = courseKey();
     const cur = bank[key] || [], stems = new Set(cur.map(q => q.stem));
@@ -551,7 +575,98 @@ function renderBank() {
   const qs = bank[sel.value] || [];
   $('#bankList').innerHTML = qs.length ? `<p class="muted">${qs.length} سؤالًا</p>` + qs.map((q, i) => `<label class="bank-item"><input type="checkbox" data-i="${i}"><div class="txt"><b>${esc(q.stem)}</b><div class="badges" style="font-family:var(--ui)"><span class="badge t">${QTYPES[q.type].name}</span><span class="badge">${bloomName(q.bloom)}</span><span class="badge d${diffIdx(q.diff) + 1}">${diffName(q.diff)}</span>${q.usedIn ? `<span class="badge">${esc(q.usedIn)}</span>` : ''}</div></div></label>`).join('') : '<div class="card muted">لا أسئلة محفوظة لهذا المقرر. احفظها من خطوة المراجعة.</div>';
 }
+/* ===== الاختيار العشوائي ===== */
+function stratifiedPick(pool, n, mode, mustKeep = [], preferFresh = true) {
+  const rnd = Math.random;
+  const keep = mustKeep.slice(0, n);
+  let rest = pool.filter(q => !keep.includes(q));
+  const need = n - keep.length;
+  if (need <= 0) return keep;
+  // تقديم غير المستعمل: نرتب عشوائيًا ثم نقدّم ما لم يُستعمل
+  const order = arr => { const a = shuffle(arr, rnd); return preferFresh ? a.sort((x, y) => (x.usedIn ? 1 : 0) - (y.usedIn ? 1 : 0)) : a; };
+  if (mode === 'random') return keep.concat(order(rest).slice(0, need));
+  // متوازن: طبقات حسب الوحدة والنوع، ثم الصعوبة داخل كل طبقة
+  const groups = {};
+  rest.forEach(q => { const k = q.unit + '|' + q.type; (groups[k] = groups[k] || []).push(q); });
+  const keys = Object.keys(groups);
+  const quota = apportion(need, keys.map(k => groups[k].length));
+  let picked = [];
+  keys.forEach((k, i) => {
+    const g = groups[k], want = Math.min(quota[i], g.length);
+    const byD = {}; order(g).forEach(q => (byD[q.diff] = byD[q.diff] || []).push(q));
+    const dk = Object.keys(byD), dq = apportion(want, dk.map(d => byD[d].length));
+    dk.forEach((d, j) => picked.push(...byD[d].slice(0, dq[j])));
+  });
+  if (picked.length < need) picked = picked.concat(order(rest.filter(q => !picked.includes(q))).slice(0, need - picked.length));
+  return keep.concat(picked.slice(0, need));
+}
+function syncSpecFromQuestions() {
+  S.questions.forEach(q => { if (!q.slot || !S.spec.some(s => s.id === q.slot)) q.slot = uid(); });
+  S.spec = S.questions.map(q => ({ id: q.slot, unit: q.unit, type: q.type, diff: q.diff, bloom: q.bloom, marks: q.marks }));
+}
+let pickState = null;
+function openPick(source) {
+  const bank = store.get('qgen.bank', {});
+  const pool = source === 'exam' ? S.questions.slice() : (bank[$('#bankCourse').value] || []).filter(b => !S.questions.some(q => q.stem === b.stem));
+  if (!pool.length) return toast(source === 'exam' ? 'لا توجد أسئلة. ولّدها أولًا.' : 'لا توجد في هذا البنك أسئلة غير موجودة في الاختبار الحالي.');
+  pickState = { source, pool, result: [] };
+  $('#pickTitle').textContent = source === 'exam' ? 'اختيار عشوائي من الأسئلة المولّدة' : 'اختيار عشوائي من بنك الأسئلة';
+  const cnt = t => pool.filter(q => q.type === t).length;
+  $('#pickInfo').textContent = `المتاح ${pool.length} سؤالًا: ` + Object.keys(QTYPES).filter(t => cnt(t)).map(t => `${QTYPES[t].name} ${cnt(t)}`).join('، ') + '.';
+  $('#pickN').max = pool.length;
+  $('#pickN').value = Math.min(pool.length, source === 'exam' ? Math.max(1, Math.round(pool.length / 2)) : Math.max(1, (S.cfg.totalQ | 0) - S.questions.length) || Math.min(20, pool.length));
+  $('#pickLockedLine').hidden = source !== 'exam'; $('#pickSaveLine').hidden = source !== 'exam'; $('#pickReplaceLine').hidden = source === 'exam' || !S.questions.length;
+  $('#pickReplace').checked = false;
+  // عدد لكل نوع (اختياري)
+  $('#pickTypes').innerHTML = `<details><summary class="muted">تحديد عدد لكل نوع (اختياري)</summary><div class="form-grid">${Object.keys(QTYPES).filter(t => cnt(t)).map(t => `<label>${QTYPES[t].name} (من ${cnt(t)})<input type="number" min="0" max="${cnt(t)}" data-pt="${t}" placeholder="تلقائي"></label>`).join('')}</div><p class="hint">إن حددت أعدادًا للأنواع فمجموعها هو عدد الأسئلة المطلوب.</p></details>`;
+  $('#pickDlg').hidden = false; document.body.style.overflow = 'hidden';
+  doPick();
+}
+function doPick() {
+  const st = pickState; if (!st) return;
+  const typeN = {}; let typed = 0;
+  $$('#pickTypes [data-pt]').forEach(i => { const v = parseInt(i.value); if (!isNaN(v) && i.value !== '') { typeN[i.dataset.pt] = clamp(v, 0, +i.max); typed += typeN[i.dataset.pt]; } });
+  const mode = $('#pickMode').value, fresh = $('#pickFresh').checked;
+  const keep = st.source === 'exam' && $('#pickLocked').checked ? st.pool.filter(q => q.locked) : [];
+  let res;
+  if (typed) {
+    res = [];
+    Object.entries(typeN).forEach(([t, k]) => { const sub = st.pool.filter(q => q.type === t); res.push(...stratifiedPick(sub, k, mode, keep.filter(q => q.type === t), fresh)); });
+    $('#pickN').value = res.length;
+  } else {
+    const n = clamp(parseInt($('#pickN').value) || 1, 1, st.pool.length);
+    res = stratifiedPick(st.pool, n, mode, keep, fresh);
+  }
+  st.result = res;
+  const c = f => res.filter(f).length;
+  const unitsTxt = S.units.filter(u => c(q => q.unit === u.id)).map(u => `${u.name.slice(0, 24)} ${c(q => q.unit === u.id)}`).join('، ');
+  $('#pickPreview').innerHTML = `<b>المختار ${res.length} سؤالًا</b><br>الأنواع: ${Object.keys(QTYPES).filter(t => c(q => q.type === t)).map(t => `${QTYPES[t].name} ${c(q => q.type === t)}`).join('، ')}<br>الصعوبة: ${DIFF.map(d => `${d.n} ${c(q => q.diff === d.k)}`).join('، ')}${unitsTxt ? '<br>الوحدات: ' + esc(unitsTxt) : ''}`;
+}
+function closePick() { $('#pickDlg').hidden = true; document.body.style.overflow = ''; pickState = null; }
+function applyPick() {
+  const st = pickState; if (!st || !st.result.length) return;
+  if (st.source === 'exam') {
+    const rest = S.questions.filter(q => !st.result.includes(q));
+    if ($('#pickSaveRest').checked && rest.length) {
+      const bank = store.get('qgen.bank', {}), key = courseKey(), cur = bank[key] || [], stems = new Set(cur.map(q => q.stem));
+      bank[key] = cur.concat(rest.filter(q => !stems.has(q.stem)).map(q => Object.assign({}, q, { id: uid(), flag: undefined })));
+      store.set('qgen.bank', bank);
+    }
+    const order = new Map(S.questions.map((q, i) => [q, i]));
+    S.questions = st.result.slice().sort((a, b) => order.get(a) - order.get(b));
+  } else {
+    const u = selectedUnits()[0];
+    const add = st.result.map(q => Object.assign({}, q, { id: uid(), slot: null, unit: S.units.some(x => x.id === q.unit) ? q.unit : (u ? u.id : ''), locked: false, flag: undefined }));
+    S.questions = $('#pickReplace').checked ? add : S.questions.concat(add);
+  }
+  assignMarks(S.questions); syncSpecFromQuestions(); save();
+  const n = st.result.length; closePick();
+  toast(`اعتُمد ${n} سؤالًا، وأُعيد توزيع الدرجات على ${S.cfg.totalMarks} درجة.`);
+  goStep(5);
+}
+
 function bindBank() {
+  $('#pickBankBtn').onclick = () => openPick('bank');
   $('#bankCourse').onchange = renderBank;
   $('#bankToExam').onclick = () => {
     const bank = store.get('qgen.bank', {}), qs = bank[$('#bankCourse').value] || [];
@@ -594,11 +709,53 @@ function bindSettings() {
   };
 }
 
+/* ================= التثبيت على الجهاز ================= */
+let installEvt = null;
+function isStandalone() { return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true; }
+function browserKind() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
+  if (/Edg\//.test(ua)) return 'edge';
+  if (/Firefox\//.test(ua)) return 'firefox';
+  if (/Chrome\//.test(ua) || /Chromium\//.test(ua)) return 'chrome';
+  if (/Safari\//.test(ua) && /Macintosh/.test(ua)) return 'safari-mac';
+  return 'other';
+}
+const INSTALL_HOW = {
+  chrome: ['Google Chrome', ['اضغط أيقونة التثبيت ⊕ في طرف شريط العنوان (يمينه أو يساره بحسب لغة المتصفح).', 'أو افتح قائمة النقاط الثلاث ⋮ ← «حفظ ومشاركة» ← «تثبيت الصفحة كتطبيق».', 'اضغط «تثبيت».']],
+  edge: ['Microsoft Edge', ['اضغط أيقونة «التطبيق متاح» في شريط العنوان.', 'أو افتح قائمة ⋯ ← «التطبيقات» ← «تثبيت هذا الموقع كتطبيق».', 'اضغط «تثبيت».']],
+  'safari-mac': ['Safari على ماك', ['من قائمة «ملف» أعلى الشاشة اختر «إضافة إلى Dock».', 'اضغط «إضافة».']],
+  ios: ['Safari على iPhone وiPad', ['اضغط زر المشاركة ⬆ أسفل الشاشة.', 'اختر «إضافة إلى الشاشة الرئيسية».']],
+  firefox: ['Firefox', ['متصفح Firefox على الحاسب لا يدعم تثبيت التطبيقات. افتح الرابط نفسه في Chrome أو Edge وثبّته منه، وستجد بياناتك هناك إن صدّرتها أولًا بملف المشروع.']],
+  other: ['متصفحك', ['افتح التطبيق في Google Chrome أو Microsoft Edge، ثم اضغط زر «تثبيت على الحاسب».']]
+};
+function showInstallHelp() {
+  const k = browserKind(), order = [k].concat(['chrome', 'edge', 'safari-mac'].filter(x => x !== k));
+  $('#installHow').innerHTML = order.map((key, i) => { const [n, steps] = INSTALL_HOW[key]; return `<div class="install-how"><b>${i === 0 ? 'في متصفحك الحالي — ' : ''}${n}</b><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol></div>`; }).join('');
+  $('#installDlg').hidden = false;
+}
+function initInstall() {
+  const btn = $('#installBtn');
+  if (isStandalone()) { btn.hidden = true; }
+  else if (location.protocol.startsWith('http')) btn.hidden = false;   // يظهر دائمًا في المتصفح، ويشرح الطريقة إن لم يدعم المتصفح التثبيت المباشر
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; btn.hidden = false; });
+  window.addEventListener('appinstalled', () => { installEvt = null; btn.hidden = true; toast('ثُبّت التطبيق. تجده في سطح المكتب وقائمة التطبيقات.', 5000); });
+  btn.onclick = async () => {
+    if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice.catch(() => ({})); installEvt = null; if (r && r.outcome === 'dismissed') toast('يمكنك التثبيت لاحقًا من الزر نفسه.'); }
+    else showInstallHelp();
+  };
+  $('#installClose').onclick = () => $('#installDlg').hidden = true;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => { });
+  }
+}
+
 /* ================= البدء ================= */
 function renderAll() { renderDoc(); renderCfg(); }
 async function init() {
   loadState();
   if (S.doc && S.doc.kind === 'pdf') { const f = await idb.get('doc'); if (f && f.name === S.doc.name) S.docBytes = f.bytes; }
+  initInstall();
   bindStep1(); bindStep2(); bindStep3(); bindStep4(); bindStep5(); bindStep6(); bindBank(); bindSettings();
   $$('[data-step]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.step)));
   $$('[data-go]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.go)));

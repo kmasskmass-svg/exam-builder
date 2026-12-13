@@ -20,30 +20,43 @@ function logoHTML(cls = '') { return S.header.logo ? `<img class="${cls}" src="$
 function headerHTML(vLabel = '') {
   const h = S.header, c = S.cfg;
   if (h.mode === 'none') return '';
-  const studentCells = (h.student || []).map(l => `<div>${esc(l)}: ..........................................................</div>`).join('');
+  const studentCells = (h.student || []).map(l => `<div style="white-space:nowrap">${esc(l)}: ${h.showTrainer !== false && h.trainerLabel ? '.......................................' : '..........................................................'}</div>`).join('');
   const verRow = vLabel ? `<tr><td class="k">النموذج</td><td><b>${esc(vLabel)}</b></td></tr>` : '';
   const gradeBox = (c.assess !== 'review' && h.gradeLabel) ? `<table class="meta" style="width:24mm;margin-inline-start:auto"><tr><td class="k" style="text-align:center">${esc(h.gradeLabel)}</td></tr><tr><td style="height:12mm;text-align:center;vertical-align:bottom;font-size:9pt">${c.totalMarks ? '/ ' + c.totalMarks : ''}</td></tr></table>` : '';
+  // الشعب: مربعات يعلّم عليها المتدرب
+  const secList = h._secN != null ? (h.sections || '').split('\n').slice(0, h._secN).map(s => s.trim() || '..........') : (h.sections || '').split(/[\n،,]+/).map(s => s.trim()).filter(Boolean);
+  const secPos = h.sectionsPos || 'meta';
+  const secBoxes = secList.map(s => `<span class="secitem">&#x200F;<span class="box"></span> ${esc(s)}&#x200F;</span>`).join(' &#x200F; ');
+  const secLine = secList.length ? `<div class="secline"><b>${esc(h.sectionsLabel || 'الشعبة')}:</b> ${secBoxes}</div>` : '';
   if (h.mode === 'image') {
     return `${h.image ? `<img class="hdr-img" src="${h.image}" alt="الترويسة">` : ''}
-    <table class="hdr"><tr><td class="student">${studentCells}${vLabel ? `<div>النموذج: <b>${esc(vLabel)}</b></div>` : ''}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
+    <table class="hdr"><tr><td class="student">${studentCells}${secLine}${vLabel ? `<div>النموذج: <b>${esc(vLabel)}</b></div>` : ''}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
   }
-  const meta = (h.meta || []).filter(m => m[0]).map(m => `<tr><td class="k">${esc(m[0])}</td><td>${esc(fillVars(m[1]))}</td></tr>`).join('') + verRow;
+  const perLine = secList.length > 4 ? 2 : 1;
+  let secCells = '';
+  for (let i = 0; i < secList.length; i += perLine) secCells += '<tr>' + secList.slice(i, i + perLine).map(s => `<td class="sname">${esc(s)}</td><td class="sbox"></td>`).join('') + (secList.slice(i, i + perLine).length < perLine ? '<td class="sname"></td><td class="sbox nob"></td>' : '') + '</tr>';
+  const secRow = (secList.length && secPos === 'meta') ? `<tr><td class="k">${esc(h.sectionsLabel || 'الشعبة')}</td><td class="secs"><table class="sectbl">${secCells}</table></td></tr>` : '';
+  const meta = (h.meta || []).filter(m => m[0]).map(m => `<tr><td class="k">${esc(m[0])}</td><td>${esc(fillVars(m[1]))}</td></tr>`).join('') + secRow + verRow;
   if (h.layout === 'minimal') {
     return `<div class="minimal-hdr">${logoHTML()}<h1>${esc(ASSESS[c.assess].title)}${courseName() ? ' — ' + esc(courseName()) : ''}</h1>
       <div>${(h.meta || []).filter(m => m[0] && !/المقرر|المادة/.test(m[0])).map(m => `${esc(m[0])}: ${esc(fillVars(m[1]))}`).join(' &nbsp;|&nbsp; ')}${vLabel ? ' &nbsp;|&nbsp; النموذج: ' + esc(vLabel) : ''}</div></div>
-      <table class="hdr"><tr><td class="student">${studentCells}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
+      <table class="hdr"><tr><td class="student">${studentCells}${secLine}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
   }
-  const sections = (h.sections || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const sections = secPos === 'below' ? secList : [];
   const leftCell = sections.length
     ? `<div class="sections">${sections.map(s => `<div><span class="box"></span>${esc(s)}</div>`).join('')}</div>`
-    : (h.trainerLabel ? `<div style="font-size:10.5pt"><b>${esc(h.trainerLabel)}</b><br>${esc(h.trainer || '........................')}</div>` : '');
-  let html = `<table class="hdr">
-    <tr><td class="h-right">${nl2br(h.right)}</td><td class="h-logo">${logoHTML()}</td><td class="h-meta"><table class="meta">${meta}</table></td></tr>`;
+    : (h.trainerLabel && h.showTrainer !== false ? `<div style="font-size:10.5pt"><b>${esc(h.trainerLabel)}</b><br>${esc(h.trainer || '........................')}</div>` : '');
+  const al = h.rightAlign === 'right' ? 'right' : 'center';
+  let html = `<table class="hdr"><colgroup><col style="width:41%"><col style="width:17%"><col style="width:42%"></colgroup>
+    <tr>${h.logo
+      ? `<td class="h-right" style="text-align:${al}"><div class="hr-in">${nl2br(h.right)}</div></td><td class="h-logo">${logoHTML()}</td>`
+      : `<td class="h-right" colspan="2" style="text-align:${al}"><div class="hr-in">${nl2br(h.right)}</div></td>`}<td class="h-meta"><table class="meta">${meta}</table></td></tr>`;
   if (h.layout === 'school') {
     html += `<tr class="row2"><td colspan="3" style="text-align:center;font-weight:700">${esc(fillVars(h.titleLine || ''))}</td></tr>
       <tr class="row2"><td colspan="3" style="padding:0"><table style="width:100%"><tr><td class="student">${studentCells}</td><td style="width:27mm;vertical-align:top">${gradeBox}</td></tr></table></td></tr></table>`;
   } else {
-    html += `<tr class="row2"><td>${leftCell}</td><td colspan="2" style="padding:0"><table style="width:100%"><tr><td class="student">${studentCells}</td><td style="width:27mm;vertical-align:top">${gradeBox}</td></tr></table></td></tr></table>`;
+    html += leftCell ? `<tr class="row2"><td>${leftCell}</td><td colspan="2" style="padding:0">` : `<tr class="row2"><td colspan="3" style="padding:0">`;
+    html += `<table style="width:100%"><tr><td class="student">${studentCells}</td><td style="width:27mm;vertical-align:top">${gradeBox}</td></tr></table></td></tr></table>`;
   }
   return html;
 }
@@ -201,7 +214,7 @@ function examPage(v) {
   const firstHdr = fh === 'none' ? '' : fh === 'mini' ? runHeaderHTML(1, total, vLabel, true) : headerHTML(vLabel);
   return `<div class="page flow">${firstHdr}${reviewTitle}${gradesTableHTML(groups)}${body}
     <div class="endnote">${esc(S.header.endnote || '')}</div>
-    ${S.header.trainerLabel && S.cfg.assess !== 'review' ? `<table class="sign-line"><tr><td></td><td style="text-align:left">${esc(S.header.trainerLabel)}: ${esc(S.header.trainer || '........................')}</td></tr></table>` : ''}
+    ${S.header.trainerLabel && S.header.showTrainer !== false && S.cfg.assess !== 'review' ? `<table class="sign-line"><tr><td></td><td style="text-align:left">${esc(S.header.trainerLabel)}: ${esc(S.header.trainer || '........................')}</td></tr></table>` : ''}
     ${f.pageNo && total > 1 ? `<div class="pnum">صفحة ${total} من ${total}</div>` : ''}
   </div>`;
 }

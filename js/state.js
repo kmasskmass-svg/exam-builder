@@ -86,7 +86,7 @@ const HEADER_PRESETS = {
 function defaultHeader(key = 'tvtc') {
   const p = JSON.parse(JSON.stringify(HEADER_PRESETS[key]));
   return Object.assign({
-    mode: 'preset', preset: key, logo: '', image: '', sections: '', trainer: '',
+    mode: 'preset', preset: key, logo: '', image: '', sections: '', sectionsPos: 'meta', sectionsLabel: 'الشعبة', rightAlign: 'center', trainer: '',
     building: '', room: '', ref: '', period: ''
   }, p);
 }

@@ -1,0 +1,24 @@
+{
+  "name": "مُعِدّ الاختبارات",
+  "short_name": "مُعِدّ الاختبارات",
+  "description": "من الحقيبة التدريبية إلى ورقة اختبار جاهزة: جدول مواصفات، ومستويات بلوم، وترويسة الكلية، وتصدير لمنصة تقني.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./index.html",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#f4f5f8",
+  "theme_color": "#0f6e5c",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "الدليل المصوّر", "url": "./guide.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "عن التطبيق", "url": "./about.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

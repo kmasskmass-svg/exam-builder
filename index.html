@@ -8,6 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Scheherazade+New:wght@400;700&family=Lateef:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f6e5c">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مُعِدّ الاختبارات">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -19,6 +25,10 @@
   <div class="brand">
     <span class="brand-mark">ق</span>
     <div><b>مُعِدّ الاختبارات</b><small>من الحقيبة التدريبية إلى ورقة الاختبار</small></div>
+    <button id="installBtn" class="install-btn" hidden title="ثبّت التطبيق على جهازك ليفتح في نافذة مستقلة من سطح المكتب">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1Zm-8 15a1 1 0 0 1 1 1v1h14v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>
+      تثبيت على الحاسب
+    </button>
   </div>
   <nav class="steps" id="steps">
     <button data-step="1" class="active"><i>1</i>الحقيبة</button>
@@ -29,6 +39,7 @@
     <button data-step="6"><i>6</i>الإخراج</button>
   </nav>
   <div class="top-actions">
+    <a class="btn ghost" href="about.html" target="_blank">عن التطبيق</a>
     <a class="btn ghost" href="guide.html" target="_blank">الدليل المصوّر</a>
     <button class="ghost" data-step="bank">بنك الأسئلة</button>
     <button class="ghost" data-step="settings">الإعدادات</button>
@@ -173,7 +184,12 @@
         <label class="btn ghost">رفع صورة الترويسة كاملة<input type="file" id="headerImgInput" accept="image/*" hidden></label>
       </div>
       <div class="form-grid" id="hdrForm"></div>
-      <label>الشعب (سطر لكل شعبة، تظهر بمربعات اختيار)<textarea id="h_sections" rows="3" placeholder="شعبة الأحد الساعة ثمانية (52881)"></textarea></label>
+      <div class="form-grid">
+        <label>عدد الشعب<input type="number" id="h_secCount" min="0" max="12" placeholder="0 = بلا شعب"></label>
+        <div class="span2"><label>رقم كل شعبة أو اسمها — تظهر في الورقة وأمام كل شعبة مربع فارغ يعلّم عليه المتدرب</label><div class="sec-inputs" id="h_secList"></div></div>
+        <label>مكان الشعب<select id="h_sectionsPos"><option value="meta">يسار الترويسة (صف في الجدول)</option><option value="below">أسفل يمين الترويسة (كل شعبة في سطر)</option></select></label>
+        <label>عنوان الحقل<input id="h_sectionsLabel" placeholder="الشعبة"></label>
+      </div>
       <label>عبارة التعليمات أعلى الأسئلة<input type="text" id="h_instruction"></label>
       <div class="row-actions"><button class="ghost" id="hdrSaveTpl">حفظ كقالب</button><select id="hdrTplList"><option value="">— القوالب المحفوظة —</option></select><button class="link" id="hdrTplDel">حذف القالب</button></div>
     </div>
@@ -207,6 +223,7 @@
       <button class="ghost" id="addManual">+ سؤال يدوي</button>
       <button id="aiReviewBtn">مراجعة ذكية للأسئلة</button>
       <button class="ghost" id="saveBankBtn">حفظ في بنك المقرر</button>
+      <button id="pickExamBtn">اختيار عشوائي</button>
     </div>
   </div>
   <div id="aiReviewOut" class="card" hidden></div>
@@ -295,6 +312,7 @@
   <div class="row-actions">
     <select id="bankCourse"></select>
     <button class="ghost" id="bankToExam">إضافة المحدد إلى الاختبار الحالي</button>
+    <button id="pickBankBtn">اختيار عشوائي من البنك</button>
     <button class="ghost" id="bankExport">تصدير البنك</button>
     <label class="btn ghost">استيراد بنك<input type="file" id="bankImport" accept=".json" hidden></label>
     <button class="link danger" id="bankDelete">حذف أسئلة المقرر</button>
@@ -332,6 +350,36 @@
   </div>
 </section>
 </main>
+
+<div id="installDlg" class="modal no-print" hidden>
+  <div class="modal-box">
+    <h3>تثبيت التطبيق على جهازك</h3>
+    <p class="hint">بعد التثبيت يظهر التطبيق بأيقونته في سطح المكتب وقائمة ابدأ (أو مجلد التطبيقات في ماك)، ويفتح في نافذة مستقلة، ويعمل أغلبه دون إنترنت. وبياناتك وبنك أسئلتك هي نفسها في المتصفح والتطبيق المثبّت.</p>
+    <div id="installHow"></div>
+    <div class="row-actions" style="justify-content:flex-end"><button class="primary" id="installClose">حسنًا</button></div>
+  </div>
+</div>
+
+<div id="pickDlg" class="modal no-print" hidden>
+  <div class="modal-box">
+    <h3 id="pickTitle">اختيار عشوائي</h3>
+    <p class="hint" id="pickInfo"></p>
+    <div class="form-grid">
+      <label>عدد الأسئلة المطلوب<input type="number" id="pickN" min="1"></label>
+      <label>طريقة الاختيار<select id="pickMode">
+        <option value="balanced">متوازن: يحافظ على نسب الوحدات والأنواع والصعوبة</option>
+        <option value="random">عشوائي تمامًا</option>
+      </select></label>
+    </div>
+    <div id="pickTypes"></div>
+    <label class="check" id="pickLockedLine"><input type="checkbox" id="pickLocked" checked> أبقِ الأسئلة المثبّتة دائمًا ضمن المختار</label>
+    <label class="check" id="pickSaveLine"><input type="checkbox" id="pickSaveRest" checked> احفظ الأسئلة غير المختارة في بنك المقرر لاستعمالها لاحقًا</label>
+    <label class="check" id="pickReplaceLine" hidden><input type="checkbox" id="pickReplace"> استبدل أسئلة الاختبار الحالية بالمختارة (بدل إضافتها إليها)</label>
+    <label class="check"><input type="checkbox" id="pickFresh" checked> قدّم الأسئلة التي لم تُستعمل في اختبار سابق</label>
+    <p class="hint" id="pickPreview"></p>
+    <div class="row-actions" style="justify-content:space-between"><button class="ghost" id="pickCancel">إلغاء</button><div class="row-actions"><button class="ghost" id="pickAgain">سحب آخر</button><button class="primary" id="pickOk">اعتماد الاختيار</button></div></div>
+  </div>
+</div>
 
 <div id="pasteDlg" class="modal no-print" hidden>
   <div class="modal-box">
