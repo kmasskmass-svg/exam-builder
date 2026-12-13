@@ -27,7 +27,8 @@ async function exportWord(which, v) {
       sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 620, bottom: 640, left: 680, right: 680 } } }, children }]
     });
     const blob = await D.Packer.toBlob(doc);
-    download(fileBase() + (which === 'key' ? ' - نموذج الإجابة' : '') + '.docx', blob);
+    const am = (S.cfg.ans || {}).mode;
+    download(fileBase() + (which === 'key' ? ' - نموذج الإجابة' : (which === 'exam' && am === 'mark') ? ' - مع الإجابات' : (which === 'exam' && am === 'only') ? ' - الأسئلة والإجابات' : '') + '.docx', blob);
   } catch (e) { console.error(e); toast('تعذّر إنشاء ملف Word: ' + e.message, 6000); }
   stage.remove();
 }
@@ -54,7 +55,11 @@ function runsOf(D, node, out = []) {
       const bold = parseInt(st.fontWeight) >= 600, und = /underline/.test(st.textDecorationLine);
       const fam = (st.fontFamily.split(',')[0] || '').replace(/["']/g, '').trim();
       const fnt = fam ? { ascii: fam, hAnsi: fam, cs: fam, eastAsia: fam } : undefined;
-      out.push(new D.TextRun({ text: t, bold, boldComplexScript: bold, underline: und ? {} : undefined, size: sz, sizeComplexScript: sz, color: rgbHex(st.color), rightToLeft: true, font: fnt }));
+      const mkEl = n.parentElement.closest('.mk');
+      const extra = {};
+      if (mkEl && mkEl.classList.contains('mk-circle')) extra.border = { style: D.BorderStyle.SINGLE, size: 10, color: 'C62828', space: 1 };
+      if (mkEl && mkEl.classList.contains('mk-highlight')) extra.highlight = 'yellow';
+      out.push(new D.TextRun(Object.assign({ text: t, bold, boldComplexScript: bold, underline: und ? {} : undefined, size: sz, sizeComplexScript: sz, color: rgbHex(st.color), rightToLeft: true, font: fnt }, extra)));
     } else if (n.nodeType === 1) {
       if (n.tagName === 'BR') out.push(new D.TextRun({ break: 1 }));
       else if (n.tagName === 'IMG') { if (n.src.startsWith('data:')) out.push(new D.ImageRun({ data: dataUrlBytes(n.src), transformation: { width: Math.max(10, n.width || 80), height: Math.max(10, n.height || 80) } })); }

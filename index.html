@@ -249,9 +249,25 @@
       </div>
     </div>
   </div>
+  <div class="card ans-card">
+    <h3>الإجابات في ورقة الأسئلة</h3>
+    <div class="chips" id="ansMode">
+      <button data-m="none">بدون إجابات (نسخة الطالب)</button>
+      <button data-m="mark">الأسئلة مع تمييز الإجابة الصحيحة</button>
+      <button data-m="only">السؤال والإجابة الصحيحة فقط</button>
+    </div>
+    <p class="hint" id="ansHint"></p>
+    <div class="row-actions" id="ansOpts">
+      <label>شكل تمييز الإجابة <select id="ansStyle"></select></label>
+      <span class="ans-demo" id="ansDemo"></span>
+      <label class="check"><input type="checkbox" id="ansExplain"> إظهار شرح الإجابة</label>
+    </div>
+  </div>
   <details class="card fmt-card" open>
     <summary><b>تنسيق الورقة</b> <span class="muted">الخط، المقاسات، الخيارات في السطر، الأسئلة في كل صفحة</span></summary>
     <div class="form-grid">
+      <label>ترويسة الصفحة الأولى<select id="f_firstHeader"><option value="full">كاملة (ترويسة الجهة)</option><option value="mini">مختصرة في سطر واحد</option><option value="none">بلا ترويسة</option></select></label>
+      <label>الأرقام<select id="f_digits"><option value="latin">إنجليزية 1 2 3</option><option value="arabic">عربية مشرقية ١ ٢ ٣</option></select></label>
       <label class="span2">نوع الخط<select id="f_font"></select></label>
       <label>مقاس خط الأسئلة<input type="number" id="f_qSize" min="8" max="24" step="0.5"></label>
       <label>مقاس خط الخيارات<input type="number" id="f_oSize" min="8" max="24" step="0.5"></label>
@@ -260,7 +276,7 @@
       <label>ترتيب الخيارات<select id="f_perRow"><option value="auto">تلقائي بحسب طولها</option><option value="one">كل الخيارات في سطر واحد</option><option value="two">الخيارات في سطرين فقط</option><option value="4">4 خيارات</option><option value="3">3 خيارات</option><option value="2">خياران</option><option value="1">كل خيار في سطر مستقل</option></select></label>
       <label>عدد الأسئلة في الصفحة الأولى (مع الترويسة)<input type="number" id="f_firstPage" min="0" max="60" placeholder="0 = تلقائي"></label>
       <label>عدد الأسئلة في كل صفحة بعدها (بلا ترويسة)<input type="number" id="f_perPage" min="0" max="80" placeholder="0 = تلقائي"></label>
-      <label class="check"><input type="checkbox" id="f_runHeader"> ترويسة مختصرة أعلى الصفحات التالية (المقرر، النموذج، اسم المتدرب)</label>
+      <label class="check"><input type="checkbox" id="f_runHeader"> ترويسة مختصرة أعلى الصفحة الثانية وما بعدها (تعمل مع تحديد عدد الأسئلة في الصفحات)</label>
       <label class="check"><input type="checkbox" id="f_pageNo"> ترقيم الصفحات «صفحة ١ من ٣»</label>
     </div>
     <p class="hint">الترويسة المختصرة وترقيم الصفحات يعملان حين تحدد عدد الأسئلة في الصفحات. الخطوط التي ليست من ويندوز تظهر في ملف Word إن كانت مثبتة على الجهاز، وإلا استبدلها Word بخط قريب.</p>

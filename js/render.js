@@ -69,52 +69,70 @@ function optsTable(texts) {
 }
 function lines(n) { return Array.from({ length: n }, () => '<div class="pline"></div>').join(''); }
 
-function questionHTML(item, n, showAns = false) {
+const MARK_STYLES = { color: 'تلوين الإجابة بالأخضر', circle: 'دائرة حول الإجابة', underline: 'خط تحت الإجابة', highlight: 'تظليل أصفر', check: 'علامة ✓ بجانبها' };
+function mk(html) { const st = (S.cfg.ans || {}).style || 'color'; return `<span class="mk mk-${st}">${html}</span>${st === 'check' ? ' <b class="mk-tick">✓</b>' : ''}`; }
+
+/* opt: false/'none' نسخة الطالب | true/'key' نموذج الإجابة | 'mark' تمييز الصحيح | 'only' السؤال والإجابة فقط */
+function questionHTML(item, n, opt = false) {
+  const mode = opt === true ? 'key' : (opt || 'none');
+  const show = mode !== 'none';
+  const explain = mode === 'key' || (show && (S.cfg.ans || {}).explain);
   const q = item.q, c = S.cfg;
   const num = `<span class="n">${n}.</span>`;
-  let body = '', ans = '';
+  let body = '', ansLine = '';
+  const A = (t) => `<div class="ansline">الإجابة: ${mode === 'key' ? `<span class="ans">${t}</span>` : mk(t)}</div>`;
   switch (q.type) {
     case 'mcq': {
-      body = optsTable(item.order.map((oi, k) => `${letter(k)}) ${md(q.options[oi])}`));
-      ans = `${letter(item.correct)}) ${esc(q.options[q.answer])}`;
+      const correctTxt = `${md(q.options[q.answer])}`;
+      if (mode === 'only') ansLine = A(correctTxt);
+      else {
+        body = optsTable(item.order.map((oi, k) => { const t = `${letter(k)}) ${md(q.options[oi])}`; return (mode === 'mark' && k === item.correct) ? mk(t) : t; }));
+        if (mode === 'key') ansLine = A(`${letter(item.correct)}) ${correctTxt}`);
+      }
       break;
     }
-    case 'tf':
-      if (c.tfStyle === 'ab') body = optsTable([`${letter(0)}) صح.`, `${letter(1)}) خطأ.`]);
-      ans = q.answer ? 'صح' : 'خطأ';
+    case 'tf': {
+      const word = q.answer ? 'صح' : 'خطأ';
+      if (mode === 'only') ansLine = A(word);
+      else if (c.tfStyle === 'ab') {
+        body = optsTable([`${letter(0)}) صح.`, `${letter(1)}) خطأ.`].map((t, k) => (mode === 'mark' && k === (q.answer ? 0 : 1)) ? mk(t) : t));
+        if (mode === 'key') ansLine = A(word);
+      }
       break;
-    case 'fill': ans = (q.answers || []).join('، '); break;
+    }
     case 'match': {
-      const rows = q.pairs.map((p, i) => {
-        const pi = item.bOrder[i];
-        const ansCell = showAns ? `<span class="ans">${q.pairs.findIndex((_, k) => k === pi) + 1}</span>` : '';
-        return `<tr><td style="width:6mm">${i + 1}</td><td>${md(p.a)}</td><td class="blank">${ansCell}</td><td>${md(q.pairs[pi].b)}</td></tr>`;
-      });
-      body = `<table class="match-tbl"><tr><th>#</th><th>العمود (أ)</th><th>الرقم</th><th>العمود (ب)</th></tr>${rows.join('')}</table>`;
+      if (mode === 'only') {
+        body = `<table class="match-tbl"><tr><th>العمود (أ)</th><th>ما يقابله</th></tr>${q.pairs.map(p => `<tr><td>${md(p.a)}</td><td>${mk(md(p.b))}</td></tr>`).join('')}</table>`;
+      } else {
+        const rows = q.pairs.map((p, i) => {
+          const pi = item.bOrder[i];
+          const cell = show ? (mode === 'key' ? `<span class="ans">${pi + 1}</span>` : mk(String(pi + 1))) : '';
+          return `<tr><td style="width:6mm">${i + 1}</td><td>${md(p.a)}</td><td class="blank">${cell}</td><td>${md(q.pairs[pi].b)}</td></tr>`;
+        });
+        body = `<table class="match-tbl"><tr><th>#</th><th>العمود (أ)</th><th>الرقم</th><th>العمود (ب)</th></tr>${rows.join('')}</table>`;
+      }
       break;
     }
     case 'order':
-      body = item.iOrder.map(ii => `<div>(${showAns ? `<span class="ans">${ii + 1}</span>` : '&nbsp;&nbsp;&nbsp;&nbsp;'}) ${md(q.items[ii])}</div>`).join('');
-      ans = q.items.map((t, i) => `${i + 1}- ${t}`).join(' ← ');
+      if (mode === 'only') body = q.items.map((t, i) => `<div>${mk(String(i + 1))} ${md(t)}</div>`).join('');
+      else body = item.iOrder.map(ii => `<div>(${show ? (mode === 'key' ? `<span class="ans">${ii + 1}</span>` : mk(String(ii + 1))) : '&nbsp;&nbsp;&nbsp;&nbsp;'}) ${md(q.items[ii])}</div>`).join('');
       break;
     case 'short': {
       const L = SHORT_LEN[(S.cfg.types.short || {}).len] || SHORT_LEN.word;
-      body = showAns ? '' : (L[1] === 1 ? '' : lines(L[1]));
-      ans = q.answerText; break;
+      if (show) ansLine = A(md(q.answerText)); else body = L[1] === 1 ? '' : lines(L[1]);
+      break;
     }
-    case 'calc': body = showAns ? '' : lines(6); ans = q.answerText; break;
-    case 'essay': body = showAns ? '' : lines(Math.max(3, Math.min(8, Math.round((q.marks || 2) * 1.5)))); ans = q.answerText; break;
+    case 'calc': if (show) ansLine = A(md(q.answerText)); else body = lines(6); break;
+    case 'essay': if (show) ansLine = A(md(q.answerText)); else body = lines(Math.max(3, Math.min(8, Math.round((q.marks || 2) * 1.5)))); break;
   }
   let stem = md(q.stem);
   if (q.type === 'fill') {
-    let k = 0; const A = q.answers || [];
-    stem = stem.replace(/_{3,}|\.{5,}/g, () => showAns ? `<span class="ans"> ${esc(A[k++] || '')} </span>` : '..............................');
+    let k = 0; const AA = q.answers || [];
+    stem = stem.replace(/_{3,}|\.{5,}/g, () => show ? (mode === 'key' ? `<span class="ans"> ${esc(AA[k++] || '')} </span>` : ' ' + mk(esc(AA[k++] || '')) + ' ') : '..............................');
   }
-  if (q.type === 'short' && !showAns && (SHORT_LEN[(S.cfg.types.short || {}).len] || SHORT_LEN.word)[1] === 1) stem += ` <span style="font-weight:400">${(S.cfg.types.short || {}).len === 'phrase' ? '..........................................................' : '.................................'}</span>`;
-  if (q.type === 'tf' && c.tfStyle === 'marks') stem += ` <span class="tfm">( ${showAns ? `<span class="ans">${q.answer ? '✓' : '✗'}</span>` : '&nbsp;&nbsp;&nbsp;'} )</span>`;
-  const ansLine = (showAns && !['match', 'order', 'fill'].includes(q.type) && !(q.type === 'tf' && c.tfStyle === 'marks'))
-    ? `<div><span class="ans">الإجابة: ${md(ans)}</span></div>` : '';
-  const expl = showAns && q.explanation ? `<div class="expl">${md(q.explanation)}</div>` : '';
+  if (q.type === 'short' && !show && (SHORT_LEN[(S.cfg.types.short || {}).len] || SHORT_LEN.word)[1] === 1) stem += ` <span style="font-weight:400">${(S.cfg.types.short || {}).len === 'phrase' ? '..........................................................' : '.................................'}</span>`;
+  if (q.type === 'tf' && c.tfStyle === 'marks' && mode !== 'only') stem += ` <span class="tfm">( ${show ? (mode === 'key' ? `<span class="ans">${q.answer ? '✓' : '✗'}</span>` : mk(q.answer ? '✓' : '✗')) : '&nbsp;&nbsp;&nbsp;'} )</span>`;
+  const expl = explain && q.explanation ? `<div class="expl">${md(q.explanation)}</div>` : '';
   return `<div class="pq"><div class="ps">${num}${stem}</div>${body}${ansLine}${expl}</div>`;
 }
 
@@ -128,15 +146,19 @@ function groupItems(items) {
 function sumMarks(items) { return Math.round(items.reduce((a, x) => a + (+x.q.marks || 0), 0) * 2) / 2; }
 function marksWord(m) { if (!m) return ''; return m === 1 ? 'درجة واحدة' : m === 2 ? 'درجتان' : (m <= 10 && Number.isInteger(m) ? `${m} درجات` : `${m} درجة`); }
 
-function runHeaderHTML(page, total, vLabel) {
+function runHeaderHTML(page, total, vLabel, first = false) {
   const f = S.cfg.fmt || {};
   const cells = [`<td><b>${esc(courseName() || ASSESS[S.cfg.assess].title)}</b></td>`, `<td>${esc(ASSESS[S.cfg.assess].title)}${vLabel ? ' — النموذج ' + esc(vLabel) : ''}</td>`];
-  if (S.cfg.assess !== 'review') cells.push(`<td style="width:45%">${esc((S.header.student || ['الاسم'])[0])}: ..............................</td>`);
+  const student = (S.cfg.ans || {}).mode && S.cfg.ans.mode !== 'none' ? false : true;
+  if (student) cells.push(`<td style="width:${first ? 34 : 45}%">${esc((S.header.student || ['الاسم'])[0])}: ..............................</td>`);
+  if (first && student && (S.header.student || [])[1]) cells.push(`<td style="width:22%">${esc(S.header.student[1])}: ................</td>`);
+  if (first && student && S.cfg.totalMarks) cells.push(`<td style="width:12%;text-align:center">${esc(S.header.gradeLabel || 'الدرجة')}: ..../${S.cfg.totalMarks}</td>`);
   if (f.pageNo && total) cells.push(`<td style="width:16%;text-align:center">صفحة ${page} من ${total}</td>`);
   return `<table class="runhdr"><tr>${cells.join('')}</tr></table>`;
 }
 
-function examPage(v, showAns = false) {
+function examPage(v) {
+  const showAns = (S.cfg.ans || {}).mode || 'none';
   const items = buildVersion(v);
   const vLabel = S.cfg.versions > 1 ? VERSION_NAMES[v] : '';
   const groups = groupItems(items);
@@ -174,8 +196,10 @@ function examPage(v, showAns = false) {
     out.push(x);
   });
   const body = out.map(x => x.html).join('');
-  const reviewTitle = S.cfg.assess === 'review' ? `<div class="endnote" style="margin:0 0 3mm">أسئلة مراجعة مع الإجابات${courseName() ? ' — ' + esc(courseName()) : ''}</div>` : '';
-  return `<div class="page flow">${headerHTML(vLabel)}${reviewTitle}${gradesTableHTML(groups)}${body}
+  const reviewTitle = (showAns !== 'none') ? `<div class="endnote" style="margin:0 0 3mm">${S.cfg.assess === 'review' ? 'أسئلة مراجعة' : 'الأسئلة'} مع الإجابات${courseName() ? ' — ' + esc(courseName()) : ''}</div>` : '';
+  const fh = f.firstHeader || 'full';
+  const firstHdr = fh === 'none' ? '' : fh === 'mini' ? runHeaderHTML(1, total, vLabel, true) : headerHTML(vLabel);
+  return `<div class="page flow">${firstHdr}${reviewTitle}${gradesTableHTML(groups)}${body}
     <div class="endnote">${esc(S.header.endnote || '')}</div>
     ${S.header.trainerLabel && S.cfg.assess !== 'review' ? `<table class="sign-line"><tr><td></td><td style="text-align:left">${esc(S.header.trainerLabel)}: ${esc(S.header.trainer || '........................')}</td></tr></table>` : ''}
     ${f.pageNo && total > 1 ? `<div class="pnum">صفحة ${total} من ${total}</div>` : ''}
@@ -298,7 +322,15 @@ function specPage() {
     <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المدرب')}: ${esc(S.header.trainer || '....................')}</td><td style="text-align:left">رئيس القسم: ....................</td></tr></table></div>`;
 }
 
-function renderDocs(which, v) {
+function convertDigits(html) {
+  const d = (S.cfg.fmt || {}).digits || 'latin';
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+  const conv = d === 'arabic' ? (t => t.replace(/[0-9]/g, x => AR[x])) : (t => t.replace(/[٠-٩]/g, x => AR.indexOf(x)));
+  // النصوص بين الوسوم فقط، لا الخصائص ولا الأنماط
+  return html.replace(/>([^<]+)</g, (m, t) => '>' + conv(t) + '<');
+}
+function renderDocs(which, v) { return convertDigits(renderDocsRaw(which, v)); }
+function renderDocsRaw(which, v) {
   const o = S.cfg.out;
   if (!S.questions.length && which !== 'envelope' && which !== 'cover') return '<div class="page"><p style="text-align:center;margin-top:40mm">لا توجد أسئلة بعد. ولّد الأسئلة من خطوة «المواصفات».</p></div>';
   const isReview = S.cfg.assess === 'review';
@@ -308,11 +340,11 @@ function renderDocs(which, v) {
     if (o.envelope && !isReview) parts.push(envelopePage());
     vs.forEach(x => {
       if (o.cover && !isReview) parts.push(coverPage(x));
-      parts.push(examPage(x, isReview));
+      parts.push(examPage(x));
       if (o.bubble && !isReview) parts.push(bubblePage(x));
     });
     if (o.key && !isReview) vs.forEach(x => { parts.push(keyPage(x)); });
-  } else if (which === 'exam') vs.forEach(x => parts.push(examPage(x, isReview)));
+  } else if (which === 'exam') vs.forEach(x => parts.push(examPage(x)));
   else if (which === 'key') vs.forEach(x => { parts.push(keyPage(x)); parts.push(bubblePage(x, true)); });
   else if (which === 'bubble') vs.forEach(x => parts.push(bubblePage(x)));
   else if (which === 'cover') vs.forEach(x => parts.push(coverPage(x)));

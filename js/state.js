@@ -103,11 +103,12 @@ function defaultCfg() {
     diff: [30, 50, 20], bloom: [25, 30, 25, 15, 5, 0],
     letters: 'en', tfStyle: 'ab', grouping: 'mixed', extraPrompt: '', avoidBank: true, withExplain: true, strongDistractors: true,
     out: { cover: false, envelope: false, bubble: true, key: true, grades: false },
-    fmt: defaultFmt()
+    fmt: defaultFmt(),
+    ans: { mode: 'none', style: 'color', explain: false }
   };
 }
 function defaultFmt() {
-  return { font: 'Noto Naskh Arabic', qSize: 12.5, oSize: 12, hSize: 10.5, lineH: 1.75, perRow: 'auto', firstPage: 0, perPage: 0, runHeader: true, pageNo: true };
+  return { font: 'Noto Naskh Arabic', qSize: 12.5, oSize: 12, hSize: 10.5, lineH: 1.75, perRow: 'auto', firstPage: 0, perPage: 0, runHeader: true, pageNo: true, firstHeader: 'full', digits: 'latin' };
 }
 const FONTS = [
   ['Noto Naskh Arabic', 'Noto Naskh — نسخ واضح (افتراضي)'],
@@ -151,6 +152,7 @@ function loadState() {
     S.cfg.types = Object.assign(defaultCfg().types, (p.cfg || {}).types || {});
     S.cfg.out = Object.assign(defaultCfg().out, (p.cfg || {}).out || {});
     S.cfg.fmt = Object.assign(defaultFmt(), (p.cfg || {}).fmt || {});
+    S.cfg.ans = Object.assign({ mode: S.cfg.assess === 'review' ? 'mark' : 'none', style: 'color', explain: S.cfg.assess === 'review' }, (p.cfg || {}).ans || {});
     S.header = Object.assign(defaultHeader(), p.header || {});
   }
   S.ai = Object.assign(S.ai, store.get('qgen.ai', {}));

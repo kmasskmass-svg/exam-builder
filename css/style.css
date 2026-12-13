@@ -280,3 +280,12 @@ details summary{cursor:pointer;margin-top:.4rem;font-size:.85rem}
 .help{font-size:.8rem;font-weight:500;color:var(--brand);margin-inline-start:.6rem;vertical-align:middle}
 a.btn{text-decoration:none;color:inherit;font-size:.95rem}
 .fmt-warn{background:#fde8e6;color:#8a1f17;border-radius:8px;padding:.4rem .7rem;margin:.4rem 0;font-size:.88rem}
+.mk-color{color:#0b7a3b;font-weight:700}
+.mk-circle{border:1.6px solid #c62828;border-radius:1.2em;padding:0 .45em;display:inline-block;line-height:1.5}
+.mk-underline{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}
+.mk-highlight{background:#fff176}
+.mk-check{font-weight:700}
+.mk-tick{color:#0b7a3b}
+.ansline{margin:.5mm 0}
+.ans-card .chips{margin-bottom:.3rem}
+.ans-demo{border:1px dashed var(--line);border-radius:8px;padding:.35rem .7rem;font-family:var(--paper);display:inline-block}

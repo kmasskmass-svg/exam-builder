@@ -147,6 +147,7 @@ function bindStep2() {
   $('#assessType').onclick = e => {
     const k = e.target.dataset.k; if (!k) return;
     const a = ASSESS[k]; Object.assign(S.cfg, { assess: k, totalMarks: a.marks, time: a.time, bloom: a.bloom.slice(), diff: a.diff.slice() });
+    S.cfg.ans = Object.assign(S.cfg.ans || {}, k === 'review' ? { mode: 'mark', explain: true } : { mode: 'none', explain: false });
     if (k === 'review') { S.cfg.versions = 1; S.cfg.withExplain = true; }
     save(); renderCfg();
   };
@@ -278,7 +279,7 @@ function renderHeaderForm() {
   $('#hdrTplList').innerHTML = '<option value="">— القوالب المحفوظة —</option>' + Object.keys(tpls).map(n => `<option>${esc(n)}</option>`).join('');
   renderHdrPreview();
 }
-function renderHdrPreview() { applyFmt($('#hdrPreview')); $('#hdrPreview').innerHTML = `<div class="page">${headerHTML(S.cfg.versions > 1 ? 'أ' : '') || '<p class="muted">بلا ترويسة</p>'}<div class="instr">${esc(S.header.instruction || '')}</div></div>`; }
+function renderHdrPreview() { applyFmt($('#hdrPreview')); $('#hdrPreview').innerHTML = convertDigits(`<div class="page">${headerHTML(S.cfg.versions > 1 ? 'أ' : '') || '<p class="muted">بلا ترويسة</p>'}<div class="instr">${esc(S.header.instruction || '')}</div></div>`); }
 function bindStep4() {
   $('#headerMode').onclick = e => {
     const k = e.target.dataset.k; if (!k) return;
@@ -474,7 +475,7 @@ function renderOutput() {
   const vs = $('#outVersion'), cur = vs.value;
   vs.innerHTML = (S.cfg.versions > 1 ? '<option value="all">كل النماذج</option>' : '') + Array.from({ length: S.cfg.versions }, (_, i) => `<option value="${i}">${S.cfg.versions > 1 ? 'النموذج ' + VERSION_NAMES[i] : 'النموذج الوحيد'}</option>`).join('');
   if ([...vs.options].some(o => o.value === cur)) vs.value = cur;
-  renderFmt();
+  renderFmt(); renderAns();
   applyFmt($('#paper'));
   $('#paper').innerHTML = renderDocs($('#outDoc').value, outV());
   setTimeout(checkOverflow, 80);
@@ -491,6 +492,20 @@ function checkOverflow() {
   w.hidden = !bad.length;
   if (bad.length) w.textContent = `تنبيه: الصفحة ${bad.join(' و')} أطول من ورقة A4، فستنقسم عند الطباعة. قلّل عدد أسئلتها أو مقاس الخط أو اجعل الخيارات أكثر في السطر.`;
 }
+const ANS_HINTS = {
+  none: 'ورقة الأسئلة بلا أي إجابة، للطباعة وتوزيعها على المتدربين. ونموذج الإجابة يخرج منفصلًا.',
+  mark: 'الأسئلة بخياراتها، مع تمييز الإجابة الصحيحة. وفي الأنواع الأخرى تُكتب الإجابة: تُملأ الفراغات، وتُرقّم أعمدة الربط والترتيب، وتُكتب الإجابة النموذجية للمقالي.',
+  only: 'السؤال ومعه الإجابة الصحيحة وحدها، بلا الخيارات الخاطئة. مناسب لملخص المراجعة والحفظ.'
+};
+function renderAns() {
+  const a = S.cfg.ans = Object.assign({ mode: 'none', style: 'color', explain: false }, S.cfg.ans || {});
+  $$('#ansMode button').forEach(b => b.classList.toggle('on', b.dataset.m === a.mode));
+  $('#ansHint').textContent = ANS_HINTS[a.mode];
+  $('#ansOpts').style.display = a.mode === 'none' ? 'none' : '';
+  const st = $('#ansStyle'); if (!st.options.length) st.innerHTML = Object.entries(MARK_STYLES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+  st.value = a.style; $('#ansExplain').checked = !!a.explain;
+  $('#ansDemo').innerHTML = `${letter(0)}) خيار خاطئ &nbsp; ${mk(letter(1) + ') الإجابة الصحيحة')} &nbsp; ${letter(2)}) خيار خاطئ`;
+}
 function renderFmt() {
   const f = S.cfg.fmt = Object.assign(defaultFmt(), S.cfg.fmt || {});
   const fs = $('#f_font');
@@ -498,6 +513,7 @@ function renderFmt() {
   fs.value = f.font;
   ['qSize', 'oSize', 'hSize', 'firstPage', 'perPage'].forEach(k => $('#f_' + k).value = f[k] || (k.endsWith('Page') ? '' : f[k]));
   $('#f_lineH').value = String(f.lineH); $('#f_perRow').value = String(f.perRow);
+  $('#f_firstHeader').value = f.firstHeader || 'full'; $('#f_digits').value = f.digits || 'latin';
   $('#f_runHeader').checked = !!f.runHeader; $('#f_pageNo').checked = !!f.pageNo;
 }
 const outV = () => { const v = $('#outVersion').value; return v === 'all' ? 'all' : (+v || 0); };
@@ -514,6 +530,9 @@ function bindStep6() {
     else f[k] = e.target.value;
     save(); clearTimeout(fmtT); fmtT = setTimeout(() => { applyFmt($('#paper')); $('#paper').innerHTML = renderDocs($('#outDoc').value, outV()); setTimeout(checkOverflow, 80); }, 250);
   });
+  $('#ansMode').onclick = e => { const m = e.target.dataset.m; if (!m) return; S.cfg.ans.mode = m; save(); renderOutput(); };
+  $('#ansStyle').onchange = e => { S.cfg.ans.style = e.target.value; save(); renderOutput(); };
+  $('#ansExplain').onchange = e => { S.cfg.ans.explain = e.target.checked; save(); renderOutput(); };
   $('#f_reset').onclick = () => { S.cfg.fmt = defaultFmt(); save(); renderOutput(); };
   $('#printBtn').onclick = () => { applyFmt($('#printArea')); $('#printArea').innerHTML = renderDocs($('#outDoc').value, outV()); setTimeout(() => window.print(), 150); };
   window.addEventListener('afterprint', () => $('#printArea').innerHTML = '');
