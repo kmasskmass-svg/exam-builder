@@ -503,7 +503,15 @@ function renderOutput() {
   applyFmt($('#paper'));
   $('#paper').innerHTML = renderDocs($('#outDoc').value, outV());
   setTimeout(checkOverflow, 80);
+  fitPaper();
 }
+function fitPaper() {
+  const wrap = $('.paper-wrap'), paper = $('#paper'); if (!wrap || !paper) return;
+  paper.style.zoom = '';
+  const avail = wrap.clientWidth - 16, pageW = 794; // عرض A4 بالبكسل
+  if (avail > 0 && avail < pageW) paper.style.zoom = (avail / pageW).toFixed(3);
+}
+window.addEventListener('resize', () => { if (S.step === '6') fitPaper(); });
 function checkOverflow() {
   const w = $('#fmtWarn'); if (!w) return;
   const pg = $('#paper .page.flow'); const brk = pg ? $$('.pbreak', pg) : [];

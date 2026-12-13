@@ -27,7 +27,7 @@
     <div><b>مُعِدّ الاختبارات</b><small>من الحقيبة التدريبية إلى ورقة الاختبار</small></div>
     <button id="installBtn" class="install-btn" hidden title="ثبّت التطبيق على جهازك ليفتح في نافذة مستقلة من سطح المكتب">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1Zm-8 15a1 1 0 0 1 1 1v1h14v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>
-      تثبيت على الحاسب
+      <span class="ib-desk">تثبيت على الحاسب</span><span class="ib-mob">تثبيت التطبيق</span>
     </button>
   </div>
   <nav class="steps" id="steps">
@@ -69,10 +69,10 @@
       </div>
     </div>
     <p class="hint">حدّد لكل وحدة صفحة البداية والنهاية (رقم الصفحة في الملف لا المطبوع عليها). علّم الوحدات التي يشملها الاختبار.</p>
-    <table class="grid-table" id="unitsTable">
+    <div class="hscroll"><table class="grid-table" id="unitsTable">
       <thead><tr><th>✓</th><th>اسم الوحدة</th><th>من صفحة</th><th>إلى صفحة</th><th>عدد الأسئلة</th><th></th></tr></thead>
       <tbody></tbody>
-    </table>
+    </table></div>
     <div class="unit-tools">
       <button id="selAll" class="link">تحديد الكل (كامل المنهج)</button>
       <button id="selNone" class="link">إلغاء التحديد</button>
