@@ -710,7 +710,8 @@ async function downloadStudyFile() {
   if (/[\u0600-\u06FF]/.test(clean)) toast('الاسم بحروف عربية سيجعل الرابط طويلًا عند المشاركة؛ الأفضل حروف إنجليزية.', 6000);
 }
 /* ===== الرابط الثابت: البنك محفوظ على خدمة صاحب التطبيق ويتحدث بضغطة ===== */
-function bankSvc() { return String((window.QGEN_CONFIG || {}).bankService || '').trim().replace(/\/+$/, ''); }
+const DEFAULT_BANK_SERVICE = 'https://restless-block-c77e.kmasskmass.workers.dev';   // خدمة الروابط الثابتة (يمكن تغييرها من config.js)
+function bankSvc() { return String((window.QGEN_CONFIG || {}).bankService || DEFAULT_BANK_SERVICE).trim().replace(/\/+$/, ''); }
 function pubList() { return store.get('qgen.published', []); }
 function pubSaveList(l) { store.set('qgen.published', l); }
 function pubSrcKey() { const v = $('#stSource').value; return v === 'exam' ? 'exam:' + (courseName() || '') : 'bank:' + v; }
