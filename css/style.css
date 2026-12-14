@@ -113,7 +113,7 @@ textarea{resize:vertical}
 .review-bar{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center;position:sticky;top:62px;z-index:5}
 .stats{display:flex;gap:1rem;flex-wrap:wrap;font-size:.88rem}
 .stats b{color:var(--brand)}
-.filters{display:flex;gap:.5rem;margin:.6rem 0}.filters select{width:auto}
+.filters{display:flex;gap:.5rem;margin:.6rem 0;flex-wrap:wrap}.filters select{width:auto;max-width:100%;min-width:0;flex:1 1 130px}
 .q{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.8rem 1rem;margin:.6rem 0}
 .q.locked{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
 .q.flag{border-color:var(--danger)}
@@ -265,7 +265,7 @@ textarea{resize:vertical}
 #specTable td:nth-child(2) select{min-width:10rem}
 @media(max-width:860px){#step-3 .cols{grid-template-columns:minmax(0,1fr)}}
 
-.modal{position:fixed;inset:0;background:rgba(20,25,35,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:4vh 1rem}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(20,25,35,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:4vh 1rem}
 .modal[hidden]{display:none}
 .modal-box{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:1.2rem 1.3rem;box-shadow:0 20px 50px rgba(0,0,0,.2)}
 .modal-box h3{margin:0 0 .2rem;font-size:1.2rem}
@@ -354,3 +354,10 @@ main{overflow-x:clip}
 .fixed-card{border:2px solid var(--brand);background:var(--brand-soft);margin:.6rem 0;padding:.8rem 1rem}
 .fixed-card #stPubUrl{font-weight:600}
 button.danger{border-color:currentColor}
+
+/* بديل المسافات للمتصفحات القديمة (iOS 14.0–14.4 وChrome أقدم من 84) */
+.no-fgap .row-actions>*,.no-fgap .chips>*,.no-fgap .steps>*,.no-fgap .top-actions>*,.no-fgap .brand>*,.no-fgap .card-head>*,.no-fgap .filters>*,.no-fgap .badges>*,.no-fgap .q-tools>*,.no-fgap .stats>*,.no-fgap .review-bar>*,.no-fgap .out-bar>*,.no-fgap label.check>*,.no-fgap label.inline>*,.no-fgap .radio-line label>*,.no-fgap .type-top label>*,.no-fgap .type .sub>*,.no-fgap .q-meta>*,.no-fgap .q-head>*,.no-fgap .unit-tools>*,.no-fgap .logo-line>*,.no-fgap .gen-box>*,.no-fgap .topbar>*,.no-fgap .bank-item>*{margin-left:.45rem;margin-bottom:.25rem}
+
+select{max-width:100%}
+
+.app-credit{text-align:center;color:var(--muted);font-size:.85rem;padding:1.2rem 1rem 2rem}

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طريقة استخدام صفحة بنك الأسئلة — دليل الطالب</title>
+<meta name="description" content="دليل مصوّر للطالب: كيف تتدرب على الأسئلة، وتقرأ الحل التفصيلي، وتبحث وتحدد، وتطبع أو تحفظ PDF أو تنزّل Word، وتشارك سؤالًا مع زملائك.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مُعِدّ الاختبارات">
+<meta property="og:title" content="طريقة استخدام صفحة بنك الأسئلة">
+<meta property="og:description" content="دليل مصوّر للطالب: التدرّب، والحل التفصيلي، والطباعة وPDF وWord، والمشاركة.">
+<meta property="og:url" content="https://kmasskmass-svg.github.io/exam-builder/study-guide.html">
+<meta property="og:image" content="https://kmasskmass-svg.github.io/exam-builder/og-study.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f6e5c">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2433;--muted:#5d6577;--line:#dfe3ea;--bg:#f4f5f8;--brand:#0f6e5c;--soft:#e5f2ef;--warn:#fff8e6;--warnb:#f0d9a0;--red:#e53935}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.85;-webkit-text-size-adjust:100%}
+header{background:var(--brand);color:#fff;padding:1.8rem 1.1rem 1.6rem;text-align:center}
+header h1{margin:0;font-size:clamp(1.45rem,4.5vw,2rem);line-height:1.4}
+header p{margin:.4rem auto 0;opacity:.92;max-width:640px}
+.back{display:inline-block;margin-top:.9rem;background:#fff;color:var(--brand);padding:.35rem 1rem;border-radius:20px;text-decoration:none;font-weight:700;border:0;font:inherit;font-weight:700;cursor:pointer}
+.wrap{max-width:1020px;margin:0 auto;padding:0 1rem 4rem;display:grid;grid-template-columns:220px minmax(0,1fr);gap:1.5rem}
+nav.toc{position:sticky;top:1rem;align-self:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin-top:1.4rem;font-size:.93rem;max-height:calc(100vh - 2rem);overflow:auto}
+nav.toc b{display:block;margin-bottom:.3rem}
+nav.toc a{display:block;color:var(--ink);text-decoration:none;padding:.2rem 0}
+nav.toc a:hover{color:var(--brand)}
+main{min-width:0}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.4rem;margin-top:1.4rem;scroll-margin-top:1rem}
+h2{margin:.1rem 0 .6rem;font-size:1.4rem;color:var(--brand);display:flex;align-items:center;gap:.6rem;line-height:1.4}
+h2 .no{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:1rem;flex:none}
+h3{font-size:1.12rem;margin:1.2rem 0 .3rem}
+figure{margin:1rem auto;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc;max-width:420px}
+figure.wide{max-width:none}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+figcaption{padding:.55rem .9rem;font-size:.92rem;color:var(--muted);border-top:1px solid var(--line);background:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;align-items:start}
+.two figure{margin:0 auto;width:100%}
+ol.marks{counter-reset:m;list-style:none;padding:0;margin:.5rem 0}
+ol.marks li{counter-increment:m;position:relative;padding-inline-start:2.3rem;margin:.5rem 0}
+ol.marks li::before{content:counter(m);position:absolute;right:0;top:.2rem;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:.85rem;display:grid;place-items:center}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding-inline-start:2.8rem;margin:.9rem 0}
+.steps>li::before{content:counter(s);position:absolute;right:0;top:0;width:32px;height:32px;border-radius:10px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center}
+.tip,.warn,.ok{border-radius:10px;padding:.7rem 1rem;margin:.9rem 0;font-size:.95rem}
+.tip{background:var(--soft);border:1px solid #bfe0d8}
+.warn{background:var(--warn);border:1px solid var(--warnb)}
+.ok{background:#eef6ff;border:1px solid #c9ddf5}
+.tip b:first-child,.warn b:first-child,.ok b:first-child{display:block}
+table{width:100%;border-collapse:collapse;font-size:.93rem;margin:.6rem 0}
+td,th{border:1px solid var(--line);padding:.45rem .6rem;text-align:right;vertical-align:top}
+th{background:#f3f5f8}
+td,th{overflow-wrap:anywhere;word-break:break-word}
+.tbl{overflow-x:auto}
+kbd{background:#eef0f4;border:1px solid #cfd5df;border-radius:5px;padding:0 .35rem;font-family:inherit;font-size:.9em}
+.btn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:0 .45rem;background:#fff;font-size:.92em;white-space:nowrap}
+.btn.p{background:var(--brand);color:#fff;border-color:var(--brand)}
+details{border:1px solid var(--line);border-radius:10px;padding:.5rem .9rem;margin:.6rem 0;background:#fcfcfd}
+details summary{cursor:pointer;font-weight:700}
+#zoom{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(10,14,22,.88);display:none;align-items:center;justify-content:center;z-index:9;padding:2vh 2vw;cursor:zoom-out}
+#zoom img{max-width:100%;max-height:96vh;border-radius:8px;background:#fff}
+footer{text-align:center;color:var(--muted);font-size:.9rem;padding:1rem}
+header .by{font-weight:700;margin-top:.5rem;font-size:.98rem}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}nav.toc{position:static;max-height:none}section{padding:1rem 1rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>طريقة استخدام صفحة بنك الأسئلة</h1>
+  <p>دليل مصوّر للطالب: كيف تتدرّب، وتقرأ الحل التفصيلي، وتبحث وتحدّد، وتطبع أو تحفظ PDF أو تنزّل Word، وتشارك سؤالًا مع زملائك.</p>
+  <p class="by">إعداد: كليب بن أحمد الزهراني — المدرب بالكلية التقنية بأبها</p>
+  <button class="back" id="backBtn">→ الرجوع إلى بنك الأسئلة</button>
+</header>
+
+<div class="wrap">
+<nav class="toc">
+  <b>المحتويات</b>
+  <a href="#overview">١. نظرة سريعة على الصفحة</a>
+  <a href="#practice">٢. التدرّب والإجابات مخفية</a>
+  <a href="#detail">٣. الحل التفصيلي</a>
+  <a href="#modes">٤. طرق العرض الأخرى</a>
+  <a href="#filter">٥. البحث والتصفية</a>
+  <a href="#select">٦. تحديد أسئلة بعينها</a>
+  <a href="#print">٧. الطباعة والحفظ PDF</a>
+  <a href="#word">٨. تنزيل ملف Word</a>
+  <a href="#share">٩. مشاركة سؤال</a>
+  <a href="#open">١٠. فتح الرابط من واتساب</a>
+  <a href="#devices">١١. على الجوال والحاسب</a>
+  <a href="#faq">١٢. أسئلة شائعة</a>
+</nav>
+
+<main>
+
+<section id="overview">
+  <h2><span class="no">١</span>نظرة سريعة على الصفحة</h2>
+  <p>يرسل لك معلمك رابطًا. عند فتحه تظهر في أعلى الصفحة: عنوان البنك، واسم المادة والمعلم، وعدد الأسئلة. تحتها لوحة الأدوات، ثم الأسئلة واحدًا تحت الآخر.</p>
+  <figure><img src="study-guide/img/01-top.jpg" alt="أعلى صفحة البنك ولوحة الأدوات" loading="lazy"><figcaption>أعلى الصفحة ولوحة الأدوات على الجوال</figcaption></figure>
+  <ol class="marks">
+    <li><b>طريقة استخدام الصفحة</b>: يفتح هذا الدليل.</li>
+    <li><b>طريقة العرض</b>: «تدرّب» (الإجابات مخفية)، أو «الأسئلة مع تحديد الإجابة»، أو «السؤال والإجابة فقط».</li>
+    <li><b>الوحدة</b>: اعرض أسئلة وحدة واحدة.</li>
+    <li><b>نوع السؤال</b>: اختيار من متعدد، صح وخطأ، أكمل، مسائل…</li>
+    <li><b>البحث</b>: اكتب كلمة فتظهر الأسئلة التي تحويها.</li>
+    <li><b>تحديد الظاهر</b> و<b>إلغاء التحديد</b>: لاختيار أسئلة تطبعها وحدها.</li>
+    <li><b>إظهار كل الحلول</b>: يفتح الحل التفصيلي لكل الأسئلة الظاهرة دفعة واحدة.</li>
+    <li><b>طباعة / PDF</b>: تطبع الأسئلة أو تحفظها ملف PDF.</li>
+    <li><b>تنزيل Word</b>: تنزّل الأسئلة ملفًا تفتحه في Word وتعدّل عليه.</li>
+  </ol>
+  <div class="tip"><b>لا تحتاج حسابًا ولا تثبيت تطبيق</b>الصفحة تعمل في المتصفح مباشرة، على الجوال أو الحاسب، ولا تطلب منك اسمًا ولا كلمة مرور.</div>
+</section>
+
+<section id="practice">
+  <h2><span class="no">٢</span>التدرّب والإجابات مخفية</h2>
+  <p>هذا هو الوضع الذي تبدأ به الصفحة. تقرأ السؤال وتحاول حلّه بنفسك أولًا، ثم تكشف الإجابة لتتأكد.</p>
+  <figure><img src="study-guide/img/02b-card-parts.jpg" alt="أجزاء بطاقة السؤال" loading="lazy"><figcaption>أزرار بطاقة السؤال</figcaption></figure>
+  <ol class="marks">
+    <li><span class="btn">أظهر الإجابة</span>: يلوّن الإجابة الصحيحة بالأخضر. اضغطه مرة أخرى («إخفاء الإجابة») لتخفيها وتعيد المحاولة.</li>
+    <li><span class="btn">الحل التفصيلي</span>: يشرح لماذا هذه الإجابة صحيحة ولماذا البقية خاطئة.</li>
+    <li><b>مربع التحديد</b>: لاختيار السؤال للطباعة أو التنزيل.</li>
+    <li><span class="btn">مشاركة صورة</span> و<span class="btn">مشاركة نص</span>: لإرسال السؤال لزميل.</li>
+  </ol>
+  <div class="two">
+    <figure><img src="study-guide/img/02-practice.jpg" alt="سؤال والإجابة مخفية" loading="lazy"><figcaption>قبل: الإجابة مخفية، فكّر أولًا</figcaption></figure>
+    <figure><img src="study-guide/img/03-revealed.jpg" alt="سؤال بعد إظهار الإجابة" loading="lazy"><figcaption>بعد «أظهر الإجابة»: الصحيحة بالأخضر</figcaption></figure>
+  </div>
+  <div class="tip"><b>طريقة مذاكرة مجرّبة</b>اكتب إجابتك في ورقة لكل سؤال قبل كشفها. وضع علامة ✓ أو ✗ بجانبها. ثم ارجع إلى أسئلة ✗ واقرأ حلها التفصيلي، وأعد حلها في اليوم التالي.</div>
+</section>
+
+<section id="detail">
+  <h2><span class="no">٣</span>الحل التفصيلي</h2>
+  <p>اضغط <span class="btn">الحل التفصيلي</span> تحت السؤال فيظهر صندوق أخضر فيه الإجابة الصحيحة وسببها، وسبب خطأ كل خيار آخر، وسطر «تذكّر» يلخص القاعدة. وفي المسائل تظهر خطوات الحل مرقّمة.</p>
+  <div class="two">
+    <figure><img src="study-guide/img/04-detail.jpg" alt="الحل التفصيلي لسؤال اختيار من متعدد" loading="lazy"><figcaption>حل سؤال اختيار من متعدد</figcaption></figure>
+    <figure><img src="study-guide/img/04b-calc.jpg" alt="الحل التفصيلي لمسألة" loading="lazy"><figcaption>حل مسألة بخطوات مرقّمة</figcaption></figure>
+  </div>
+  <p>ولقراءة كل الحلول مرة واحدة اضغط <span class="btn">إظهار كل الحلول</span> في لوحة الأدوات، واضغطه مرة أخرى لإخفائها.</p>
+  <div class="ok"><b>إن لم تجد زر «الحل التفصيلي»</b>فمعلمك لم يضف حلًا لهذا السؤال. قد يظهر بدلًا منه زر «الشرح» فيه توضيح مختصر.</div>
+</section>
+
+<section id="modes">
+  <h2><span class="no">٤</span>طرق العرض الأخرى</h2>
+  <h3>الأسئلة مع تحديد الإجابة</h3>
+  <p>تظهر كل الأسئلة بخياراتها والإجابة الصحيحة ملوّنة. مناسب للمراجعة السريعة قبل الاختبار.</p>
+  <figure><img src="study-guide/img/05-mark.jpg" alt="عرض الأسئلة مع تحديد الإجابة" loading="lazy"><figcaption>«الأسئلة مع تحديد الإجابة»</figcaption></figure>
+  <h3>السؤال والإجابة فقط</h3>
+  <p>يظهر نص السؤال وتحته الإجابة الصحيحة وحدها بلا خيارات. مناسب للحفظ وللمراجعة في وقت قصير.</p>
+  <figure><img src="study-guide/img/06-only.jpg" alt="عرض السؤال والإجابة فقط" loading="lazy"><figcaption>«السؤال والإجابة فقط»</figcaption></figure>
+  <div class="tip"><b>للرجوع إلى التدرّب</b>اضغط «تدرّب (الإجابات مخفية)» أعلى الصفحة.</div>
+</section>
+
+<section id="filter">
+  <h2><span class="no">٥</span>البحث والتصفية</h2>
+  <p>إن كان البنك كبيرًا فاعرض ما تحتاجه فقط:</p>
+  <figure><img src="study-guide/img/07-filter.jpg" alt="تصفية الأسئلة حسب الوحدة والبحث" loading="lazy"><figcaption>عرض أسئلة الوحدة الثالثة التي فيها كلمة «التعادل»</figcaption></figure>
+  <ol class="marks">
+    <li><b>الوحدة</b>: اختر وحدة لتذاكرها وحدها، وارجع إلى «كل الوحدات» لعرض الجميع.</li>
+    <li><b>البحث</b>: اكتب كلمة من السؤال أو الإجابة. ولمسح البحث اضغط ✕ داخل الخانة.</li>
+  </ol>
+  <p>ويمكنك أيضًا اختيار <b>نوع السؤال</b>، مثل «صح وخطأ» وحدها. ويظهر تحت الأدوات عدد الأسئلة الظاهرة الآن.</p>
+  <div class="ok"><b>تظهر خانة الوحدة فقط</b>إن كان البنك فيه أكثر من وحدة.</div>
+</section>
+
+<section id="select">
+  <h2><span class="no">٦</span>تحديد أسئلة بعينها</h2>
+  <p>إن أردت طباعة أسئلة معينة (مثل التي أخطأت فيها) فضع علامة في المربع بجانب رقم كل سؤال منها. يظهر إطار أخضر حول السؤال المحدد، ويظهر في الأعلى «المحدد 3 سؤالًا».</p>
+  <figure><img src="study-guide/img/08-select.jpg" alt="تحديد أسئلة" loading="lazy"><figcaption>سؤال محدد، وعداد الأسئلة المحددة في لوحة الأدوات</figcaption></figure>
+  <ul>
+    <li><span class="btn">تحديد الظاهر</span>: يحدد كل الأسئلة الظاهرة الآن (بعد التصفية).</li>
+    <li><span class="btn">إلغاء التحديد</span>: يلغي كل التحديد.</li>
+  </ul>
+  <div class="tip"><b>قاعدة الطباعة</b>إن حدّدت أسئلة طُبعت المحددة وحدها. وإن لم تحدد شيئًا طُبعت كل الأسئلة الظاهرة.</div>
+</section>
+
+<section id="print">
+  <h2><span class="no">٧</span>الطباعة والحفظ PDF</h2>
+  <ol class="steps">
+    <li>حدّد الأسئلة إن أردت (أو اترك التحديد ليطبع الظاهر كله)، ثم اضغط <span class="btn p">طباعة / PDF</span>.</li>
+    <li>اختر شكل الورقة:
+      <ul>
+        <li><b>مع تحديد الإجابة الصحيحة</b>: للمراجعة.</li>
+        <li><b>بدون إجابات</b>: لتختبر نفسك على الورق. وإن اخترت معها الحل التفصيلي وُضعت الحلول في آخر الورقة حتى لا تراها أثناء الحل.</li>
+        <li><b>السؤال والإجابة فقط</b>: ملخص للحفظ.</li>
+      </ul>
+      واختر شكل تحديد الإجابة (تلوين، دائرة، خط تحت، تظليل)، ثم اضغط <span class="btn p">متابعة</span>.</li>
+    <li>تفتح نافذة الطباعة. اختر الطابعة، أو احفظ الورقة PDF كما في الجدول.</li>
+  </ol>
+  <div class="two">
+    <figure><img src="study-guide/img/09-print-dlg.jpg" alt="نافذة اختيار شكل الورقة" loading="lazy"><figcaption>نافذة اختيار شكل الورقة</figcaption></figure>
+    <figure><img src="study-guide/img/15-paper.jpg" alt="الورقة المطبوعة" loading="lazy"><figcaption>الورقة: الإجابة في دائرة، والحل تحت كل سؤال</figcaption></figure>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>الجهاز</th><th>لحفظ PDF بدل الطباعة</th></tr>
+    <tr><td>جوال أندرويد (Chrome)</td><td>في نافذة الطباعة اضغط اسم الطابعة في الأعلى، واختر <b>«حفظ بتنسيق PDF»</b>، ثم زر PDF الأزرق.</td></tr>
+    <tr><td>iPhone وiPad (Safari)</td><td>في نافذة «خيارات الطباعة» اضغط زر المشاركة <b>⬆︎</b> في الأعلى، ثم <b>«حفظ في الملفات»</b>. (أو كبّر صورة الصفحة المصغرة بإصبعين ثم شاركها.)</td></tr>
+    <tr><td>لابتوب أو حاسب (Windows/Mac)</td><td>في نافذة الطباعة اختر من «الوجهة/الطابعة»: <b>«حفظ بتنسيق PDF»</b> أو «Microsoft Print to PDF»، ثم «حفظ».</td></tr>
+  </table></div>
+</section>
+
+<section id="word">
+  <h2><span class="no">٨</span>تنزيل ملف Word</h2>
+  <p>اضغط <span class="btn p">تنزيل Word</span>، واختر شكل الورقة كما في الطباعة، ثم <span class="btn p">متابعة</span>. ينزل ملف <code>.docx</code> تفتحه في Word أو Google Docs أو WPS، وتعدّل عليه أو تضيف ملاحظاتك.</p>
+  <figure><img src="study-guide/img/10-word-dlg.jpg" alt="نافذة تنزيل Word" loading="lazy"><figcaption>نافذة تنزيل ملف Word</figcaption></figure>
+  <div class="tbl"><table>
+    <tr><th>الجهاز</th><th>أين أجد الملف؟</th></tr>
+    <tr><td>أندرويد</td><td>يظهر إشعار «تم التنزيل» فاضغطه، أو افتح تطبيق <b>الملفات ← التنزيلات (Download)</b>.</td></tr>
+    <tr><td>iPhone وiPad</td><td>اضغط سهم التنزيل ⬇︎ بجانب شريط العنوان في Safari، أو افتح تطبيق <b>الملفات ← التنزيلات</b>. ولفتحه تحتاج تطبيق Word أو Pages.</td></tr>
+    <tr><td>الحاسب</td><td>مجلد <b>التنزيلات (Downloads)</b>.</td></tr>
+  </table></div>
+</section>
+
+<section id="share">
+  <h2><span class="no">٩</span>مشاركة سؤال مع زملائك</h2>
+  <p>تحت كل سؤال زرّان:</p>
+  <ul>
+    <li><span class="btn">مشاركة صورة</span>: يصنع بطاقة جميلة فيها السؤال، ترسلها في واتساب أو تضعها في الحالة.</li>
+    <li><span class="btn">مشاركة نص</span>: يرسل السؤال نصًا يمكن نسخه.</li>
+  </ul>
+  <p>وفي النافذة تختار: <b>بدون إجابة</b> (ليحله زميلك)، أو <b>مع الإجابة</b>، أو <b>مع الحل التفصيلي</b>. ثم اضغط «مشاركة»، فتفتح قائمة جوالك لتختار واتساب أو غيره. وعلى الحاسب تنزل الصورة أو يُنسخ النص لتلصقه حيث تريد.</p>
+  <div class="two">
+    <figure><img src="study-guide/img/11-share-img.jpg" alt="نافذة مشاركة صورة" loading="lazy"><figcaption>نافذة «مشاركة صورة»</figcaption></figure>
+    <figure><img src="study-guide/img/12-share-card.jpg" alt="بطاقة السؤال" loading="lazy"><figcaption>البطاقة التي تصل لزميلك</figcaption></figure>
+  </div>
+  <figure><img src="study-guide/img/13-share-text.jpg" alt="مشاركة نص مع الحل" loading="lazy"><figcaption>«مشاركة نص» مع الحل التفصيلي لمسألة</figcaption></figure>
+</section>
+
+<section id="open">
+  <h2><span class="no">١٠</span>فتح الرابط من واتساب أو تيليجرام</h2>
+  <p>إذا ضغطت الرابط داخل واتساب أو إنستغرام أو تيليجرام فتح في متصفح صغير داخل التطبيق. <b>المذاكرة والحلول تعمل فيه كاملة</b>، لكن الطباعة وتنزيل Word قد لا تعمل، فتظهر لك هذه الرسالة:</p>
+  <figure><img src="study-guide/img/14-inapp.jpg" alt="تنبيه الفتح داخل تطبيق" loading="lazy"><figcaption>تنبيه يظهر عند فتح الرابط داخل تطبيق</figcaption></figure>
+  <ul>
+    <li><b>أندرويد</b>: اضغط النقاط الثلاث ⋮ أعلى الشاشة ← <b>«فتح في Chrome»</b> أو «فتح في المتصفح».</li>
+    <li><b>iPhone</b>: اضغط زر المشاركة أو بوصلة Safari أسفل الشاشة ← <b>«فتح في Safari»</b>. أو انسخ الرابط والصقه في Safari.</li>
+  </ul>
+  <div class="tip"><b>احفظ الرابط ليسهل الرجوع إليه</b>في المتصفح أضف الصفحة للمفضلة ☆، أو من القائمة اختر «إضافة إلى الشاشة الرئيسية» لتظهر أيقونة على جوالك كأنها تطبيق.</div>
+</section>
+
+<section id="devices">
+  <h2><span class="no">١١</span>على الجوال والحاسب</h2>
+  <p>الصفحة تتكيف مع حجم الشاشة. على الحاسب تظهر الأدوات في سطور أقل والخيارات في عمودين.</p>
+  <figure class="wide"><img src="study-guide/img/16-desktop.jpg" alt="الصفحة على شاشة الحاسب" loading="lazy"><figcaption>الصفحة على لابتوب: سؤال وإجابته وحله التفصيلي</figcaption></figure>
+  <div class="tbl"><table>
+    <tr><th>الجهاز</th><th>المتصفح المناسب</th></tr>
+    <tr><td>جوال أندرويد</td><td>Chrome أو Samsung Internet أو Edge</td></tr>
+    <tr><td>iPhone وiPad</td><td>Safari (أو Chrome)</td></tr>
+    <tr><td>لابتوب وحاسب</td><td>Chrome أو Edge أو Firefox أو Safari</td></tr>
+  </table></div>
+  <div class="ok"><b>بلا إنترنت؟</b>إذا فتحت الرابط مرة وأنت متصل، يحفظ جوالك آخر نسخة من البنك، فتستطيع المذاكرة منها بلا إنترنت، ويظهر لك تنبيه بأنها النسخة المحفوظة. وإذا حدّث معلمك الأسئلة تراها عند اتصالك التالي.</div>
+</section>
+
+<section id="faq">
+  <h2><span class="no">١٢</span>أسئلة شائعة</h2>
+  <details><summary>ظهرت رسالة «لم يُعثر على بنك أسئلة»</summary><p>الرابط ناقص (انقطع عند النسخ)، أو حذفه المعلم، أو لا يوجد إنترنت. انسخ الرابط كاملًا من رسالة المعلم وافتحه مرة أخرى، أو اطلب منه الرابط من جديد.</p></details>
+  <details><summary>هل يرى المعلم إجاباتي أو كم سؤالًا حللت؟</summary><p>لا. الصفحة للمذاكرة فقط، ولا ترسل أي شيء عنك إلى أحد، ولا تحفظ اسمك.</p></details>
+  <details><summary>غيّر المعلم الأسئلة، هل أحتاج رابطًا جديدًا؟</summary><p>غالبًا لا: إن كان الرابط قصيرًا وفيه <code>?b=</code> فهو يتحدث تلقائيًا، فقط أعد فتحه أو حدّث الصفحة. أما الرابط الطويل جدًا فهو نسخة ثابتة، فاطلب من معلمك الجديد.</p></details>
+  <details><summary>زر الطباعة أو Word لا يعمل</summary><p>غالبًا أنت تفتح الصفحة داخل واتساب أو تطبيق آخر. افتحها في المتصفح كما في <a href="#open">القسم ١٠</a>. وعلى iPhone تحتاج تطبيق Word أو Pages لفتح ملف Word بعد تنزيله.</p></details>
+  <details><summary>الخط صغير على جوالي</summary><p>كبّر الصفحة بإصبعين، أو اقلب الجوال أفقيًا. وفي إعدادات المتصفح يمكنك تكبير حجم النص.</p></details>
+  <details><summary>هل تبقى الإجابات التي أظهرتها عند إعادة فتح الصفحة؟</summary><p>لا، تبدأ الصفحة كل مرة والإجابات مخفية لتتدرب من جديد.</p></details>
+  <details><summary>هل أستطيع مشاركة رابط البنك مع زملائي؟</summary><p>نعم، أرسل لهم الرابط نفسه الذي أرسله المعلم، فيفتح عندهم البنك كاملًا.</p></details>
+</section>
+
+<footer>دليل صفحة بنك الأسئلة — مُعِدّ الاختبارات<br><b>إعداد: كليب بن أحمد الزهراني — المدرب بالكلية التقنية بأبها</b></footer>
+</main>
+</div>
+<div id="zoom"><img alt=""></div>
+<script>
+document.querySelectorAll('figure img').forEach(function (im) {
+  im.addEventListener('click', function () { var z = document.getElementById('zoom'); z.querySelector('img').src = im.src; z.style.display = 'flex'; });
+});
+document.getElementById('zoom').addEventListener('click', function () { this.style.display = 'none'; });
+(function () {
+  var b = document.getElementById('backBtn');
+  var fromBank = /study\.html|\.html\?b=|bank-data/.test(document.referrer) || (document.referrer && history.length > 1);
+  if (!fromBank) { b.hidden = true; return; }
+  b.addEventListener('click', function () { history.back(); });
+})();
+</script>
+</body>
+</html>

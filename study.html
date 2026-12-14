@@ -40,9 +40,13 @@ header.top{background:var(--brand);color:#fff;padding:1.6rem 1rem 1.3rem}
 header.top .in{max-width:980px;margin:0 auto}
 header.top h1{margin:0;font-size:clamp(1.4rem,3.5vw,2rem);line-height:1.4}
 header.top p{margin:.3rem 0 0;color:#d6ece6}
+header.top .help{display:inline-block;margin-top:.7rem;background:#fff;color:var(--brand);font-weight:700;padding:.3rem .9rem;border-radius:20px;text-decoration:none;font-size:.95rem}
+header.top .help:hover{background:var(--soft)}
 .wrap{max-width:980px;margin:0 auto;padding:0 1rem 4rem}
 .bar{position:sticky;top:0;z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;margin:-1rem 0 1rem;box-shadow:0 6px 18px rgba(0,0,0,.06)}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.row select{min-width:0;max-width:100%;flex:1 1 150px}
+select{max-width:100%}
 .row+.row{margin-top:.55rem}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem}
 .chips button{border-radius:999px;padding:.32rem .8rem;font-size:.92rem}
@@ -82,7 +86,7 @@ header.top p{margin:.3rem 0 0;color:#d6ece6}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:2rem;text-align:center;color:var(--muted)}
 #toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:.55rem 1rem;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 #toast.show{opacity:1}
-.modal{position:fixed;inset:0;background:rgba(20,25,35,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 1rem;z-index:20}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(20,25,35,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 1rem;z-index:20}
 .modal .box{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:1.1rem 1.2rem}
 .modal h3{margin:0 0 .5rem}
 .modal label{display:flex;gap:.5rem;align-items:center;margin:.35rem 0}
@@ -104,10 +108,11 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:1rem}
 @page{size:A4;margin:12mm}
 @media print{body{background:#fff}.screen{display:none!important}#printArea{display:block}}
 @media(max-width:640px){.opts{grid-template-columns:1fr}.bar{position:static;margin-top:-.6rem}header.top{padding:1.2rem .9rem 1.4rem}}
+.no-fgap .row>*,.no-fgap .chips>*,.no-fgap .qh>*,.no-fgap .qa>*,.no-fgap .modal label>*{margin-left:.4rem;margin-bottom:.25rem}
 </style>
 </head>
 <body>
-<header class="top screen"><div class="in"><h1 id="title">بنك أسئلة للمذاكرة</h1><p id="meta"></p></div></header>
+<header class="top screen"><div class="in"><h1 id="title">بنك أسئلة للمذاكرة</h1><p id="meta"></p><a class="help" id="helpLink" href="study-guide.html">؟ طريقة استخدام الصفحة</a></div></header>
 <div class="wrap screen">
   <div class="bar">
     <div class="row">
@@ -170,6 +175,8 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:1rem}
 </div>
 <div id="toast"></div>
 
+<script>(function(){try{var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.documentElement.appendChild(d);var ok=d.scrollHeight===1;d.parentNode.removeChild(d);if(!ok)document.documentElement.className+=' no-fgap'}catch(e){}})();
+</script>
 <script src="config.js"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -604,6 +611,7 @@ async function loadFixed(id) {
   }
 }
 let LOAD_ERR = '', OFFLINE = false;
+if (location.protocol === 'file:') { const h = document.getElementById('helpLink'); if (h) h.href = 'https://kmasskmass-svg.github.io/exam-builder/study-guide.html'; }
 function letter(i) { const L = B.letters || 'en'; return L === 'ar' ? 'أبجدهوزح'[i] : L === 'num' ? String(i + 1) : 'abcdefgh'[i]; }
 function seeded(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 function shuffledIdx(n, seed) { const r = seeded(seed), a = [...Array(n).keys()]; for (let k = 0; k < 6; k++) { for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } if (n < 2 || a.some((x, i) => x !== i)) break; } return a; }
@@ -965,7 +973,7 @@ async function shareGo(primary) {
   $('#meta').textContent = [B.course, B.teacher ? 'إعداد: ' + B.teacher : '', `${B.q.length} سؤالًا`].filter(Boolean).join(' — ');
   if (B.note) { $('#note').hidden = false; $('#note').textContent = B.note; }
   if (OFFLINE) { $('#note').hidden = false; $('#note').textContent = (B.note ? B.note + ' — ' : '') + 'أنت دون اتصال: هذه آخر نسخة حُفظت عندك، وقد يكون معلمك حدّثها.'; }
-  $('#foot').textContent = 'أُعدّ هذا البنك بمُعِدّ الاختبارات' + (B.created ? ' — ' + B.created : '');
+  $('#foot').innerHTML = esc('أُعدّ هذا البنك بمُعِدّ الاختبارات' + (B.created ? ' — ' + B.created : '')) + '<br><small>التطبيق من إعداد: كليب بن أحمد الزهراني — المدرب بالكلية التقنية بأبها</small>';
   const us = Object.entries(B.units).filter(([id]) => B.q.some(q => q.u === id));
   $('#fUnit').innerHTML = '<option value="">كل الوحدات</option>' + us.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
   $('#fUnit').hidden = us.length < 2;

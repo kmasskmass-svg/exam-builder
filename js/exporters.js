@@ -162,6 +162,7 @@ function exportBlackboard() {
   download(fileBase() + ' - Blackboard.txt', '\ufeff' + out, 'text/plain;charset=utf-8');
 }
 
+// ملاحظة: في Moodle درجة سؤال الفراغات (Cloze) = مجموع أوزان فراغاته، وهي أعداد صحيحة؛ فتوزَّع درجة السؤال عليها
 function exportMoodle() {
   const rtl = S.cfg.lang !== 'en';
   const wrapP = h => rtl ? `<p dir="rtl" style="text-align:right">${h}</p>` : `<p>${h}</p>`;
@@ -175,7 +176,7 @@ function exportMoodle() {
       case 'mcq': return `<question type="multichoice">${name}${qt(q.stem)}${fb}${mark}<single>true</single><shuffleanswers>1</shuffleanswers><answernumbering>abc</answernumbering>
 ${q.options.map((o, k) => `<answer fraction="${k === q.answer ? 100 : 0}" format="html"><text>${x(o)}</text></answer>`).join('\n')}</question>`;
       case 'tf': return `<question type="truefalse">${name}${qt(q.stem)}${fb}${mark}<answer fraction="${q.answer ? 100 : 0}"><text>true</text></answer><answer fraction="${q.answer ? 0 : 100}"><text>false</text></answer></question>`;
-      case 'fill': { let k = 0; const A = q.answers || []; const t = esc(clean1(q.stem)).replace(/_{3,}|\.{5,}/g, () => `{1:SHORTANSWER:~%100%${(A[k++] || '').replace(/[{}#~=\/%:]/g, ' ').trim()}}`); return `<question type="cloze">${name}<questiontext format="html"><text><![CDATA[${wrapP(t)}]]></text></questiontext>${fb}</question>`; }
+      case 'fill': { let k = 0; const A = q.answers || []; const nB = Math.max(1, (clean1(q.stem).match(/_{3,}|\.{5,}/g) || []).length), mk = +q.marks || 1; const W = apportion(Math.max(nB, Math.round(mk)), Array(nB).fill(1)); const t = esc(clean1(q.stem)).replace(/_{3,}|\.{5,}/g, () => `{${W[k] || 1}:SHORTANSWER:~%100%${(A[k++] || '').replace(/[{}#~=\/%:]/g, ' ').trim()}}`); return `<question type="cloze">${name}<questiontext format="html"><text><![CDATA[${wrapP(t)}]]></text></questiontext>${fb}</question>`; }
       case 'match': return `<question type="matching">${name}${qt(q.stem || 'صِل كل عبارة بما يناسبها')}${fb}${mark}<shuffleanswers>true</shuffleanswers>
 ${q.pairs.map(p => `<subquestion format="html"><text>${x(p.a)}</text><answer><text>${esc(clean1(p.b))}</text></answer></subquestion>`).join('\n')}</question>`;
       case 'order': return `<question type="matching">${name}${qt((q.stem || 'رتّب ما يأتي') + ' (اختر رقم الترتيب لكل عنصر)')}${fb}${mark}<shuffleanswers>true</shuffleanswers>
