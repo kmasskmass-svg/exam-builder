@@ -1,5 +1,5 @@
 /* خدمة العمل دون اتصال: تحفظ ملفات التطبيق ومكتباته بعد أول فتح */
-const VERSION = 'qgen-v11';
+const VERSION = 'qgen-v13';
 const CORE = [
   './', './index.html', './app.html', './guide.html', './study.html', './study-guide.html', './lms-guide.html', './manifest.webmanifest', './config.js',
   './css/style.css',
@@ -20,6 +20,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (AI.test(url.hostname)) return;                      // طلبات الذكاء الاصطناعي لا تُحفظ
+  if (/\.(mp4|webm)$/i.test(url.pathname)) return;             // الفيديو لا يُحفظ في ذاكرة التطبيق
   if (url.origin === self.location.origin) {
     // الشبكة أولًا ليصل كل تحديث فورًا، والمحفوظ عند انقطاع الاتصال
     e.respondWith(fetch(req).then(res => {
