@@ -361,3 +361,5 @@ button.danger{border-color:currentColor}
 select{max-width:100%}
 
 .app-credit{text-align:center;color:var(--muted);font-size:.85rem;padding:1.2rem 1rem 2rem}
+.brand small.by-line{display:block;color:var(--brand-2);font-weight:700;font-size:.72rem}
+@media(max-width:640px){.brand small.by-line{font-size:.66rem}}
