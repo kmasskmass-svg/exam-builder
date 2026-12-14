@@ -16,10 +16,22 @@ function splitToPages(text) {
 
 async function readDocument(file, onProgress = () => { }) {
   const name = file.name, ext = name.split('.').pop().toLowerCase();
-  const buf = new Uint8Array(await file.arrayBuffer());
+  if (ext === 'doc') throw new Error('صيغة Word القديمة (.doc) غير مدعومة. افتح الملف في Word واحفظه بصيغة .docx أو PDF ثم ارفعه.');
+  if (ext === 'ppt') throw new Error('صيغة PowerPoint القديمة (.ppt) غير مدعومة. احفظ العرض بصيغة .pptx أو PDF ثم ارفعه.');
+  if (!['pdf', 'docx', 'pptx', 'txt', 'md'].includes(ext)) throw new Error(`صيغة «.${ext}» غير مدعومة. الصيغ المقبولة: PDF و Word (.docx) و PowerPoint (.pptx) والنص.`);
+  if (!file.size) throw new Error('الملف فارغ، أو لم يكتمل تنزيله على جهازك (إن كان من OneDrive أو Google Drive فنزّله أولًا).');
+  let buf;
+  try { buf = new Uint8Array(await file.arrayBuffer()); }
+  catch (e) { throw new Error('تعذّر فتح الملف من جهازك. إن كان في OneDrive أو Google Drive فنزّله إلى الجهاز أولًا، أو انسخه إلى سطح المكتب ثم ارفعه.'); }
   if (ext === 'pdf') {
-    if (!window.pdfjsLib) throw new Error('لم تُحمّل مكتبة قراءة PDF. تحقق من الاتصال بالإنترنت.');
-    const pdf = await pdfjsLib.getDocument({ data: buf.slice() }).promise;
+    if (!window.pdfjsLib) throw new Error('لم تُحمّل مكتبة قراءة PDF من الإنترنت. قد تكون شبكة جهة العمل تحجب cdnjs.cloudflare.com: جرّب شبكة أخرى (مثل الجوال) ثم حدّث الصفحة.');
+    let pdf;
+    try { pdf = await pdfjsLib.getDocument({ data: buf.slice() }).promise; }
+    catch (e) {
+      if (e && e.name === 'PasswordException') throw new Error('ملف PDF محمي بكلمة مرور. أزل الحماية (أو اطبعه إلى PDF جديد) ثم ارفعه.');
+      if (e && /Invalid PDF|InvalidPDF/i.test(e.name + e.message)) throw new Error('ملف PDF تالف أو غير مكتمل. جرّب تنزيله مرة أخرى أو حفظه من جديد.');
+      throw new Error('تعذّرت قراءة ملف PDF: ' + (e && e.message || e));
+    }
     const pages = [];
     for (let i = 1; i <= pdf.numPages; i++) {
       const pg = await pdf.getPage(i);
@@ -39,14 +51,17 @@ async function readDocument(file, onProgress = () => { }) {
   }
   let text = '';
   if (ext === 'docx') {
-    if (!window.mammoth) throw new Error('لم تُحمّل مكتبة قراءة Word.');
-    text = (await mammoth.extractRawText({ arrayBuffer: buf.buffer })).value;
+    if (!window.mammoth) throw new Error('لم تُحمّل مكتبة قراءة Word من الإنترنت. قد تكون الشبكة تحجبها: جرّب شبكة أخرى ثم حدّث الصفحة.');
+    try { text = (await mammoth.extractRawText({ arrayBuffer: buf.buffer })).value; }
+    catch (e) { throw new Error('تعذّرت قراءة ملف Word. إن كان محميًا أو مفتوحًا في وضع القراءة فقط، احفظه بصيغة PDF ثم ارفعه.'); }
     const pages = splitToPages(text);
     return { doc: { name, kind: 'text', pageCount: pages.length, pages }, bytes: null };
   }
   if (ext === 'pptx') {
-    if (!window.JSZip) throw new Error('لم تُحمّل مكتبة قراءة PowerPoint.');
-    const zip = await JSZip.loadAsync(buf);
+    if (!window.JSZip) throw new Error('لم تُحمّل مكتبة قراءة PowerPoint من الإنترنت. قد تكون الشبكة تحجبها: جرّب شبكة أخرى ثم حدّث الصفحة.');
+    let zip;
+    try { zip = await JSZip.loadAsync(buf); }
+    catch (e) { throw new Error('تعذّرت قراءة ملف PowerPoint. احفظه بصيغة PDF ثم ارفعه.'); }
     const slides = Object.keys(zip.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f))
       .sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
     const pages = [];

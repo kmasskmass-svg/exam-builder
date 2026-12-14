@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مُعِدّ الاختبارات — للمعلمين والمدربين وأساتذة الجامعات</title>
 <meta name="description" content="ارفع المنهج أو الحقيبة التدريبية وأنشئ واجبات واختبارات بجدول مواصفات ومستويات بلوم وترويسة جهتك">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مُعِدّ الاختبارات">
+<meta property="og:title" content="مُعِدّ الاختبارات">
+<meta property="og:description" content="ارفع المنهج أو الحقيبة التدريبية وأنشئ واجبات واختبارات بجدول مواصفات ومستويات بلوم وترويسة جهتك.">
+<meta property="og:url" content="https://kmasskmass-svg.github.io/exam-builder/app.html">
+<meta property="og:image" content="https://kmasskmass-svg.github.io/exam-builder/og-app.jpg">
+<meta property="og:image:secure_url" content="https://kmasskmass-svg.github.io/exam-builder/og-app.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="مُعِدّ الاختبارات">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kmasskmass-svg.github.io/exam-builder/og-app.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Scheherazade+New:wght@400;700&family=Lateef:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -53,7 +67,7 @@
   <h2>١. ارفع المنهج أو الحقيبة التدريبية</h2>
   <p class="hint">يقبل PDF وWord ‏(docx) وPowerPoint ‏(pptx) والنص. يُقرأ الملف داخل متصفحك، ولا يُرسل منه إلا الصفحات المختارة إلى خدمة الذكاء الاصطناعي عند التوليد.</p>
   <label class="drop" id="drop">
-    <input type="file" id="fileInput" accept=".pdf,.docx,.pptx,.txt,.md" hidden>
+    <input type="file" id="fileInput" accept=".pdf,.docx,.pptx,.txt,.md,.doc,.ppt" hidden>
     <div class="drop-ico">⬆</div>
     <b>اسحب الملف هنا أو اضغط للاختيار</b>
     <span id="fileInfo" class="muted">لم يُرفع ملف بعد</span>
@@ -377,18 +391,48 @@
     <label class="check"><input type="checkbox" id="stDetail" checked> تضمين الحل التفصيلي</label>
     <label class="check"><input type="checkbox" id="stExplain" checked> تضمين الشرح المختصر (حين لا يوجد حل تفصيلي)</label>
     <div id="stStatus" class="paste-note" hidden></div>
+
+    <div id="stFixed" class="card fixed-card" hidden>
+      <b>الرابط الثابت</b>
+      <p class="hint" style="margin:.2rem 0 .5rem">رابط قصير لا يتغير. ترسله للطلاب مرة واحدة، وكلما عدّلت الأسئلة ضغطت «تحديث» فيرون التعديل في الرابط نفسه.</p>
+      <div class="form-grid">
+        <label class="span2">الرابط<select id="stPub"></select></label>
+      </div>
+      <div class="row-actions" style="margin:.5rem 0">
+        <button class="primary" id="stPublish">نشر رابط ثابت</button>
+        <button class="ghost danger" id="stUnpub" hidden>حذف الرابط</button>
+      </div>
+      <div id="stPubOut" hidden>
+        <div class="row-actions"><input id="stPubUrl" readonly dir="ltr" style="flex:1;min-width:220px"><button class="primary" id="stPubCopy">نسخ</button><button class="ghost" id="stPubOpen">فتح</button></div>
+        <p class="muted" id="stPubInfo" style="margin:.3rem 0 0"></p>
+        <p class="hint" style="margin:.3rem 0 0">⚠️ صلاحية التحديث محفوظة في هذا المتصفح فقط: انسخ «رمز التعديل» من الأسفل واحفظه عندك. ولا تنشر هنا أسئلة اختبار قادم، فالإجابات تصل للطلاب. <a href="guide.html#fixed" target="_blank">كل التنبيهات</a></p>
+      </div>
+      <details class="hint" style="margin-top:.5rem"><summary>التحديث من جهاز آخر</summary>
+        <p>صلاحية تحديث الرابط محفوظة في هذا المتصفح فقط. لتحدّثه من جهاز آخر انسخ «رمز التعديل» هنا والصقه في التطبيق على الجهاز الآخر. احتفظ به لنفسك ولا ترسله للطلاب، فمن يملكه يستطيع تعديل البنك.</p>
+        <div class="row-actions"><button id="stKeyCopy">نسخ رمز التعديل للرابط المختار</button></div>
+        <div class="row-actions" style="margin-top:.4rem"><input id="stKeyIn" dir="ltr" placeholder="الصق رمز التعديل هنا" style="flex:1;min-width:200px"><button id="stKeyAdd">إضافة</button></div>
+      </details>
+    </div>
+
     <div class="row-actions" style="margin:.6rem 0">
       <button class="primary" id="stLink">إنشاء الرابط المباشر</button>
-      <button id="stFile">تنزيل صفحة الطلاب (ملف)</button>
+      <button id="stFile">رابط قصير (صفحة ترفعها إلى GitHub)</button>
       <button class="ghost" id="stPreview">معاينة</button>
+    </div>
+    <div id="stShort" class="card" hidden style="margin:.4rem 0">
+      <b>الرابط القصير بعد الرفع</b>
+      <p class="hint" style="margin:.2rem 0">ارفع الملف الذي نزل الآن إلى مستودعك على GitHub، بجانب ملفات التطبيق: <b>Add file ← Upload files</b> ← اسحب الملف ← <b>Commit changes</b>. وبعد دقيقة يعمل هذا الرابط، فأرسله للطلاب:</p>
+      <div class="row-actions"><input id="stShortUrl" readonly dir="ltr" style="flex:1;min-width:220px"><button class="primary" id="stShortCopy">نسخ</button></div>
+      <p class="hint" style="margin:.3rem 0 0">لتحديث البنك لاحقًا: نزّل الصفحة بالاسم نفسه وارفعها مكان القديمة، فيتحدّث عند الطلاب والرابط كما هو.</p>
     </div>
     <div id="stOut" hidden>
       <label>الرابط<textarea id="stUrl" rows="3" readonly dir="ltr"></textarea></label>
       <div class="row-actions"><button class="primary" id="stCopy">نسخ الرابط</button><span class="muted" id="stSize"></span></div>
     </div>
-    <details class="hint" style="margin-top:.6rem"><summary>أيهما أستعمل: الرابط أم الملف؟</summary>
-      <p><b>الرابط المباشر</b> يحمل الأسئلة داخله، فتنسخه وترسله في واتساب أو منصة التعليم الإلكتروني دون رفع أي شيء. يناسب البنوك المتوسطة، فإن طال كثيرًا فبعض التطبيقات تقطعه.</p>
-      <p><b>ملف الصفحة</b> يحمل البنك كاملًا مع الحلول. ارفعه إلى مجلد <code>study</code> في مستودعك على GitHub، فيصير رابطه: <code>.../exam-builder/study/اسم-الملف.html</code>. اجعل اسم الملف بحروف إنجليزية ليكون الرابط قصيرًا. ولا ترسل الملف نفسه لطلاب يذاكرون من الجوال، لأن iPhone يعرض ملفات HTML المرسلة دون أن يشغّلها؛ أرسل لهم رابطه بعد رفعه.</p>
+    <details class="hint" style="margin-top:.6rem"><summary>ما الفرق بين الروابط؟</summary>
+      <p id="stFixedHelp" hidden><b>الرابط الثابت</b> (الأفضل): قصير، يُحفظ البنك فيه على خادم التطبيق، ويتحدث بضغطة زر دون رفع أي ملف. يحتاج اتصالًا بالإنترنت عند فتحه أول مرة.</p>
+      <p><b>الرابط المباشر</b> يحمل الأسئلة داخله، فتنسخه وترسله دون رفع أي شيء ودون خادم. لكنه طويل بطبيعته، وكل تعديل يعني رابطًا جديدًا. يناسب البنوك الصغيرة والمتوسطة.</p>
+      <p><b>رابط GitHub</b>: ينزّل التطبيق صفحة فيها البنك كاملًا، فترفعها إلى مستودع لك على GitHub، فيصير رابطها قصيرًا مثل <code>.../bank-cost.html</code>. يناسب من لديه مستودع خاص به. اجعل اسم الملف بحروف إنجليزية.</p>
     </details>
     <div class="row-actions" style="justify-content:flex-end;margin-top:.6rem"><button class="ghost" id="stClose">إغلاق</button></div>
   </div>
@@ -433,6 +477,7 @@
 <div id="printArea" class="print-only"></div>
 <div id="toast"></div>
 
+<script src="config.js"></script>
 <script src="js/util.js"></script>
 <script src="js/state.js"></script>
 <script src="js/extract.js"></script>

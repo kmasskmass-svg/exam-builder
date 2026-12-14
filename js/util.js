@@ -71,17 +71,31 @@ const idb = {
   open() {
     if (this._db) return Promise.resolve(this._db);
     return new Promise((res, rej) => {
+      const t = setTimeout(() => rej(new Error('idb timeout')), 4000);
       try {
         const r = indexedDB.open('qgen', 1);
         r.onupgradeneeded = () => r.result.createObjectStore('files');
-        r.onsuccess = () => { this._db = r.result; res(r.result); };
-        r.onerror = () => rej(r.error);
-      } catch (e) { rej(e); }
+        r.onsuccess = () => { clearTimeout(t); this._db = r.result; res(r.result); };
+        r.onerror = r.onblocked = () => { clearTimeout(t); rej(r.error || new Error('blocked')); };
+      } catch (e) { clearTimeout(t); rej(e); }
     });
   },
-  async put(k, v) { try { const db = await this.open(); return new Promise(res => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => res(false); }); } catch (e) { return false; } },
-  async get(k) { try { const db = await this.open(); return new Promise(res => { const rq = db.transaction('files').objectStore('files').get(k); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); }); } catch (e) { return null; } },
-  async del(k) { try { const db = await this.open(); db.transaction('files', 'readwrite').objectStore('files').delete(k); } catch (e) { } }
+  // الحفظ اختياري: إن امتلأت المساحة أو منعها المتصفح لا يتعطل الرفع
+  _tx(fn) {
+    return new Promise(res => {
+      const t = setTimeout(() => res(false), 6000);
+      this.open().then(db => {
+        try {
+          const tx = db.transaction('files', fn.mode || 'readonly'), rq = fn(tx.objectStore('files'));
+          tx.oncomplete = () => { clearTimeout(t); res(fn.get ? rq.result : true); };
+          tx.onerror = tx.onabort = () => { clearTimeout(t); res(fn.get ? null : false); };
+        } catch (e) { clearTimeout(t); res(fn.get ? null : false); }
+      }, () => { clearTimeout(t); res(fn.get ? null : false); });
+    });
+  },
+  put(k, v) { const f = st => st.put(v, k); f.mode = 'readwrite'; return this._tx(f); },
+  get(k) { const f = st => st.get(k); f.get = true; return this._tx(f); },
+  del(k) { const f = st => st.delete(k); f.mode = 'readwrite'; return this._tx(f); }
 };
 /* تحليل JSON من رد النموذج حتى لو أحاطه بنص */
 function parseJSONLoose(text) {

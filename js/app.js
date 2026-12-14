@@ -37,7 +37,8 @@ async function handleFile(file) {
     S.spec = []; save(); renderDoc();
     const weak = doc.kind === 'pdf' && doc.pages.join('').replace(/\s/g, '').length < doc.pageCount * 80;
     toast(weak ? 'الملف مصوّر أو نصه قليل: استخدم Claude أو Gemini ليقرأ الصفحات بصورها، واضبط الوحدات يدويًا أو بالذكاء الاصطناعي.' : `قُرئ الملف: ${doc.pageCount} ${doc.slides ? 'شريحة' : 'صفحة'}، واكتُشفت ${S.units.length} وحدة.`, 5000);
-  } catch (e) { console.error(e); $('#fileInfo').textContent = 'تعذّرت القراءة: ' + e.message; }
+  } catch (e) { console.error(e); $('#fileInfo').innerHTML = '<span class="danger">تعذّرت القراءة: ' + esc(e.message) + '</span>'; toast('تعذّرت القراءة: ' + e.message, 9000); }
+  finally { $('#fileInput').value = ''; }
 }
 
 function renderDoc() {
@@ -697,7 +698,7 @@ async function downloadStudyFile() {
   let tpl;
   try { tpl = await (await fetch('study.html', { cache: 'no-cache' })).text(); } catch (e) { return toast('تعذّر تجهيز الصفحة. افتح التطبيق من رابطه على الإنترنت.'); }
   const json = JSON.stringify(d).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-  const html = tpl.replace('<!--BANK_DATA-->', `<script id="bank-data" type="application/json">${json}</script>`).replace(/<title>[^<]*<\/title>/, `<title>${esc(d.title)}</title><meta property="og:title" content="${esc(d.title)}">`).replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc([d.course, d.q.length + ' سؤالًا مع الإجابات والحلول'].filter(Boolean).join(' — '))}">`);
+  const html = tpl.replace('<!--BANK_DATA-->', `<script id="bank-data" type="application/json">${json}</script>`).replace(/<title>[^<]*<\/title>/, `<title>${esc(d.title)}</title>`).replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(d.title)}">`).replace(/<meta property="og:url"[^>]*>\n?/, '').replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc([d.course, d.q.length + ' سؤالًا مع الإجابات والحلول'].filter(Boolean).join(' — '))}">`);
   const def = S.cfg.studyFile || ('bank-' + new Date().toISOString().slice(0, 10));
   const name = (prompt('اسم الملف بحروف إنجليزية (يصير جزءًا من الرابط). لتحديث بنك سبق رفعه اكتب الاسم نفسه:', def) || '').trim();
   if (!name) return;

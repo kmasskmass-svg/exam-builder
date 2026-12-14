@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بنك أسئلة للمذاكرة</title>
 <meta name="description" content="بنك أسئلة للمذاكرة مع الإجابات والحلول التفصيلية، وطباعة وتصدير Word.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="مُعِدّ الاختبارات">
+<meta property="og:title" content="بنك أسئلة للمذاكرة">
+<meta property="og:description" content="تدرّب والإجابات مخفية، واقرأ الحل التفصيلي لكل سؤال، واطبع أو نزّل Word.">
+<meta property="og:url" content="https://kmasskmass-svg.github.io/exam-builder/study.html">
+<meta property="og:image" content="https://kmasskmass-svg.github.io/exam-builder/og-study.jpg">
+<meta property="og:image:secure_url" content="https://kmasskmass-svg.github.io/exam-builder/og-study.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="بنك أسئلة للمذاكرة">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kmasskmass-svg.github.io/exam-builder/og-study.jpg">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -57,6 +71,12 @@ header.top p{margin:.3rem 0 0;color:#d6ece6}
 .mt th{background:#f3f5f8;font-family:var(--ui);font-weight:600;font-size:.9rem}
 .qa{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
 .qa button{font-size:.88rem;padding:.3rem .75rem}
+.qa .sp{flex:1}
+.qa button.share{border-color:#cfe3dd;color:var(--brand)}
+.sh-prev{margin-top:.7rem;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#f6f7f9}
+.sh-prev img{width:100%;display:block}
+.sh-prev pre{margin:0;padding:.7rem .9rem;white-space:pre-wrap;font-family:var(--paper);font-size:.98rem;line-height:1.9;direction:rtl;text-align:right}
+.modal .box{max-height:92vh;overflow:auto}
 .detail{margin-top:.6rem;border-inline-start:4px solid var(--brand);background:#f6fbf9;border-radius:8px;padding:.6rem .9rem;font-family:var(--paper);font-size:1rem;line-height:1.95}
 .detail h4{margin:0 0 .2rem;font-family:var(--ui);color:var(--brand);font-size:.95rem}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:2rem;text-align:center;color:var(--muted)}
@@ -133,8 +153,24 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:1rem}
     <div class="row" style="justify-content:space-between;margin-top:.8rem"><button id="outCancel">إلغاء</button><button class="primary" id="outGo">متابعة</button></div>
   </div>
 </div>
+<div class="modal screen" id="shareDlg" hidden>
+  <div class="box">
+    <h3 id="shTitle">مشاركة السؤال</h3>
+    <div class="chips" id="shMode">
+      <button data-m="none">بدون إجابة</button>
+      <button data-m="answer">مع الإجابة</button>
+      <button data-m="detail">مع الحل التفصيلي</button>
+    </div>
+    <div id="shPrev" class="sh-prev"></div>
+    <div class="row" style="justify-content:space-between;margin-top:.7rem">
+      <button id="shClose">إغلاق</button>
+      <div class="row"><button id="shAlt"></button><button class="primary" id="shGo"></button></div>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 
+<script src="config.js"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -543,8 +579,31 @@ async function loadBank() {
   if (el) return JSON.parse(el.textContent);
   const m = location.hash.match(/[#&]d=([^&]+)/), nn = location.hash.match(/[#&]n=(\d+)/);
   if (m) return await inflate(m[1], nn && nn[1]);
+  const b = (location.search.match(/[?&]b=([A-Za-z0-9]{6,16})/) || [])[1];
+  if (b) return await loadFixed(b);
   return null;
 }
+/* الرابط الثابت: يُجلب البنك من خدمة صاحب التطبيق، ويُحفظ آخر نسخة للفتح دون إنترنت */
+async function loadFixed(id) {
+  const svc = String((window.QGEN_CONFIG || {}).bankService || '').trim().replace(/\/+$/, '');
+  const ck = 'qgen.study.' + id;
+  const cached = () => { try { return JSON.parse(localStorage.getItem(ck)); } catch (e) { return null; } };
+  if (!svc) { LOAD_ERR = 'خدمة الروابط غير مهيأة في هذا الموقع.'; return cached(); }
+  try {
+    const res = await fetch(svc + '/b/' + id, { cache: 'no-cache' });
+    if (res.status === 404) { try { localStorage.removeItem(ck); } catch (e) {} LOAD_ERR = 'هذا البنك حذفه معلمك أو لم يعد متاحًا.'; return null; }
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    try { localStorage.setItem(ck, JSON.stringify(data)); } catch (e) {}
+    return data;
+  } catch (e) {
+    const c = cached();
+    if (c) { OFFLINE = true; return c; }
+    LOAD_ERR = 'تعذّر تحميل البنك. تأكد من اتصالك بالإنترنت ثم أعد فتح الرابط.';
+    return null;
+  }
+}
+let LOAD_ERR = '', OFFLINE = false;
 function letter(i) { const L = B.letters || 'en'; return L === 'ar' ? 'أبجدهوزح'[i] : L === 'num' ? String(i + 1) : 'abcdefgh'[i]; }
 function seeded(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 function shuffledIdx(n, seed) { const r = seeded(seed), a = [...Array(n).keys()]; for (let k = 0; k < 6; k++) { for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } if (n < 2 || a.some((x, i) => x !== i)) break; } return a; }
@@ -605,7 +664,8 @@ function render() {
       <div class="qh"><input type="checkbox" class="pick" ${picked.has(i) ? 'checked' : ''} aria-label="تحديد السؤال ${i + 1}"><span class="qn">${i + 1}</span>
         <span class="tag t">${TYPES[q.t] || ''}</span>${q.u && B.units[q.u] ? `<span class="tag">${esc(B.units[q.u])}</span>` : ''}<span class="sp"></span></div>
       <div class="stem">${stem}</div>${body}
-      <div class="qa">${view === 'practice' ? `<button data-act="reveal">${revealed.has(i) ? 'إخفاء الإجابة' : 'أظهر الإجابة'}</button>` : ''}${hasDet ? `<button data-act="detail">${opened.has(i) ? 'إخفاء الحل' : (q.d ? 'الحل التفصيلي' : 'الشرح')}</button>` : ''}</div>
+      <div class="qa">${view === 'practice' ? `<button data-act="reveal">${revealed.has(i) ? 'إخفاء الإجابة' : 'أظهر الإجابة'}</button>` : ''}${hasDet ? `<button data-act="detail">${opened.has(i) ? 'إخفاء الحل' : (q.d ? 'الحل التفصيلي' : 'الشرح')}</button>` : ''}
+        <span class="sp"></span><button data-act="stext" class="share">مشاركة نص</button><button data-act="simg" class="share">مشاركة صورة</button></div>
       ${opened.has(i) ? detailHTML(q) : ''}
     </div>`;
   }).join('') : '<div class="empty">لا توجد أسئلة مطابقة للبحث.</div>';
@@ -768,12 +828,134 @@ async function exportDocx(html, mode) {
   stage.remove();
 }
 
+/* ===== مشاركة سؤال: نص أو صورة ===== */
+let shareI = -1, shareKind = 'img', shareMode = 'none', shareBlob = null;
+function answerLines(q) {
+  switch (q.t) {
+    case 'mcq': return [`${letter(q.a)}) ${q.o[q.a]}`];
+    case 'tf': return [q.a ? 'صح' : 'خطأ'];
+    case 'fill': return [(q.as || []).join('، ')];
+    case 'match': return q.p.map(p => `${p.a} ← ${p.b}`);
+    case 'order': return q.i.map((t, k) => `${k + 1}) ${t}`);
+    default: return [q.x || ''];
+  }
+}
+function questionLines(q, i) {
+  const out = [];
+  if (q.t === 'mcq') q.o.forEach((o, k) => out.push({ t: `${letter(k)}) ${o}`, ok: k === q.a }));
+  else if (q.t === 'tf') ['صح', 'خطأ'].forEach((o, k) => out.push({ t: `${letter(k)}) ${o}`, ok: (k === 0) === !!q.a }));
+  else if (q.t === 'match') { const ord = shuffledIdx(q.p.length, i * 31 + 7); q.p.forEach((p, r) => out.push({ t: `${r + 1}) ${p.a}    —    ${q.p[ord[r]].b}` })); }
+  else if (q.t === 'order') { const ord = shuffledIdx(q.i.length, i * 17 + 3); ord.forEach(k => out.push({ t: `(   ) ${q.i[k]}` })); }
+  return out;
+}
+const plain = s => String(s || '').replace(/\*\*/g, '');
+function shareText(i, mode) {
+  const q = B.q[i];
+  let stem = plain(q.s);
+  if (q.t === 'fill' && mode === 'none') stem = stem.replace(/_{3,}|\.{5,}/g, '..........');
+  const L = [`📘 ${B.title}`, '', `السؤال ${i + 1}: ${stem}`];
+  if (mode === 'none' || q.t === 'mcq' || q.t === 'tf') questionLines(q, i).forEach(o => L.push(o.t));
+  if (mode !== 'none') { L.push(''); const a = answerLines(q); L.push(`✅ الإجابة: ${a.length === 1 ? plain(a[0]) : ''}`); if (a.length > 1) a.forEach(x => L.push(plain(x))); }
+  if (mode === 'detail' && (q.d || q.e)) { L.push(''); L.push('💡 الحل التفصيلي:'); L.push(plain(q.d || q.e)); }
+  const page = /[#&]d=/.test(location.hash) || location.protocol === 'file:' ? '' : location.href.split('#')[0];
+  if (page) { L.push(''); L.push(page); }
+  return L.join('\n');
+}
+/* رسم البطاقة على لوحة: العربية تُشكَّل تلقائيًا في المتصفح */
+function wrapLines(ctx, text, maxW) {
+  const out = [];
+  String(text).split('\n').forEach(par => {
+    const words = par.split(/\s+/).filter(Boolean); let line = '';
+    if (!words.length) { out.push(''); return; }
+    words.forEach(w => { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+    out.push(line);
+  });
+  return out;
+}
+async function cardBlob(i, mode) {
+  const q = B.q[i], W = 1080, P = 64, inner = W - 2 * P;
+  try { await Promise.all([document.fonts.load('700 40px "Noto Naskh Arabic"'), document.fonts.load('400 34px "Noto Naskh Arabic"'), document.fonts.load('700 30px Tajawal')]); } catch (e) { }
+  const F = { title: '700 34px Tajawal', tag: '700 26px Tajawal', stem: '700 42px "Noto Naskh Arabic", serif', opt: '400 36px "Noto Naskh Arabic", serif', small: '700 30px Tajawal', det: '400 32px "Noto Naskh Arabic", serif', foot: '500 24px Tajawal' };
+  // تجهيز الكتل وحساب الارتفاع
+  const c = document.createElement('canvas'), ctx = c.getContext('2d');
+  const blocks = []; let h = 0;
+  const add = (font, text, opts = {}) => { ctx.font = font; const lines = wrapLines(ctx, text, (opts.w || inner) - (opts.pad || 0) * 2); const lh = opts.lh || parseInt(font.match(/(\d+)px/)[1]) * 1.75; const bh = lines.length * lh + (opts.pad || 0) * 2; blocks.push(Object.assign({ font, lines, lh, bh, y: h }, opts)); h += bh + (opts.gap ?? 18); };
+  h = 150;   // الشريط العلوي
+  add(F.tag, `السؤال ${i + 1}  •  ${TYPES[q.t] || ''}`, { color: '#0f6e5c', gap: 14 });
+  let stem = plain(q.s); if (q.t === 'fill') { let k = 0; stem = stem.replace(/_{3,}|\.{5,}/g, () => mode === 'none' ? '..........' : `«${(q.as || [])[k++] || ''}»`); }
+  add(F.stem, stem, { color: '#16202a', gap: 26 });
+  const showOpts = !(mode !== 'none' && (q.t === 'match' || q.t === 'order'));
+  if (showOpts) questionLines(q, i).forEach(o => add(F.opt, o.t, { color: '#16202a', pad: 16, box: mode !== 'none' && o.ok, gap: 10 }));
+  if (mode !== 'none') {
+    h += 14; const a = answerLines(q);
+    add(F.small, 'الإجابة', { color: '#0b7a3b', gap: 6 });
+    add(F.opt, a.map(plain).join('\n'), { color: '#0b5c2f', pad: 20, ansbox: true, gap: 20 });
+  }
+  if (mode === 'detail' && (q.d || q.e)) { add(F.small, 'الحل التفصيلي', { color: '#0f6e5c', gap: 6 }); add(F.det, plain(q.d || q.e), { color: '#2b3440', pad: 22, detbox: true, gap: 20 }); }
+  h += 70;
+  const scale = 1; c.width = W * scale; c.height = Math.ceil(h) * scale; ctx.scale(scale, scale);
+  ctx.direction = 'rtl'; ctx.textBaseline = 'top';
+  // الخلفية والشريط
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, h);
+  ctx.fillStyle = '#0f6e5c'; ctx.fillRect(0, 0, W, 120);
+  ctx.fillStyle = '#ffffff'; ctx.font = F.title; ctx.textAlign = 'right';
+  ctx.fillText(plain(B.title).slice(0, 60), W - P, 26);
+  ctx.font = '500 24px Tajawal'; ctx.fillStyle = '#cfe9e2'; ctx.fillText([B.course, B.teacher].filter(Boolean).join(' — ').slice(0, 80), W - P, 74);
+  const rr = (x, y, w, hh, r, fill, stroke) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke(); } };
+  blocks.forEach(bk => {
+    if (bk.box) rr(P - 8, bk.y - 4, inner + 16, bk.bh + 8, 14, '#e7f5ec', '#0b7a3b');
+    else if (bk.pad && !bk.ansbox && !bk.detbox) rr(P - 8, bk.y - 4, inner + 16, bk.bh + 8, 14, '#f5f7f9', null);
+    if (bk.ansbox) rr(P, bk.y, inner, bk.bh, 16, '#eaf7ef', '#9fd3b4');
+    if (bk.detbox) { rr(P, bk.y, inner, bk.bh, 16, '#f3f8f7', null); ctx.fillStyle = '#0f6e5c'; ctx.fillRect(W - P - 6, bk.y, 6, bk.bh); }
+    ctx.font = bk.font; ctx.fillStyle = bk.color || '#16202a'; ctx.textAlign = 'right';
+    bk.lines.forEach((ln, k) => ctx.fillText(ln, W - P - (bk.pad || 0) - (bk.detbox ? 10 : 0), bk.y + (bk.pad || 0) + k * bk.lh + (bk.lh - parseInt(bk.font.match(/(\d+)px/)[1])) / 2));
+    if (bk.box) { ctx.font = '700 34px Tajawal'; ctx.fillStyle = '#0b7a3b'; ctx.textAlign = 'left'; ctx.fillText('✓', P + 10, bk.y + 14); }
+  });
+  ctx.fillStyle = '#eef2f1'; ctx.fillRect(0, h - 56, W, 56);
+  ctx.font = F.foot; ctx.fillStyle = '#5b6574'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
+  ctx.fillText('بنك أسئلة للمذاكرة — مُعِدّ الاختبارات', W / 2, h - 42);
+  return await new Promise(r => c.toBlob(r, 'image/png'));
+}
+async function refreshShare() {
+  $$('#shMode button').forEach(b => b.classList.toggle('on', b.dataset.m === shareMode));
+  const q = B.q[shareI];
+  $('#shMode [data-m=detail]').disabled = !(q.d || q.e);
+  if (shareKind === 'text') { $('#shPrev').innerHTML = `<pre>${esc(shareText(shareI, shareMode))}</pre>`; return; }
+  $('#shPrev').innerHTML = '<p style="padding:1rem;text-align:center" class="lbl">جارٍ تجهيز الصورة...</p>';
+  shareBlob = await cardBlob(shareI, shareMode);
+  const u = URL.createObjectURL(shareBlob); $('#shPrev').innerHTML = `<img src="${u}" alt="بطاقة السؤال ${shareI + 1}">`;
+}
+function openShare(i, kind) {
+  shareI = i; shareKind = kind;
+  shareMode = view === 'mark' || view === 'only' ? 'answer' : (revealed.has(i) ? 'answer' : 'none');
+  $('#shTitle').textContent = kind === 'img' ? `صورة السؤال ${i + 1}` : `نص السؤال ${i + 1}`;
+  const canFile = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }));
+  if (kind === 'img') { $('#shGo').textContent = canFile ? 'مشاركة الصورة' : 'تنزيل الصورة'; $('#shAlt').textContent = 'تنزيل'; $('#shAlt').hidden = !canFile; }
+  else { $('#shGo').textContent = navigator.share ? 'مشاركة النص' : 'نسخ النص'; $('#shAlt').textContent = 'نسخ'; $('#shAlt').hidden = !navigator.share; }
+  $('#shareDlg').hidden = false; refreshShare();
+}
+function fileName(ext) { return `سؤال ${shareI + 1} - ${(B.title || 'بنك أسئلة').replace(/[\\/:*?"<>|#&']/g, ' ').trim()}.${ext}`; }
+function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('نُسخ النص، والصقه حيث تريد.'); } catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('نُسخ النص.'); } }
+async function shareGo(primary) {
+  if (shareKind === 'img') {
+    if (!shareBlob) return;
+    const file = new File([shareBlob], fileName('png'), { type: 'image/png' });
+    if (primary && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: B.title }); } catch (e) { if (e.name !== 'AbortError') downloadBlob(shareBlob, file.name); } }
+    else downloadBlob(shareBlob, file.name);
+  } else {
+    const t = shareText(shareI, shareMode);
+    if (primary && navigator.share) { try { await navigator.share({ text: t, title: B.title }); } catch (e) { if (e.name !== 'AbortError') copyText(t); } }
+    else copyText(t);
+  }
+}
+
 /* ===== البدء ===== */
 (async function init() {
   try { B = await loadBank(); } catch (e) { console.error(e); }
   if (!B || !Array.isArray(B.q)) {
     $('#title').textContent = 'لم يُعثر على بنك أسئلة';
-    $('#list').innerHTML = '<div class="empty">الرابط ناقص أو تالف. اطلب من معلمك الرابط كاملًا، أو افتح ملف صفحة البنك الذي أرسله.</div>';
+    $('#list').innerHTML = '<div class="empty">' + esc(LOAD_ERR || 'الرابط ناقص أو تالف. اطلب من معلمك الرابط كاملًا، أو افتح ملف صفحة البنك الذي أرسله.') + '</div>';
     $('.bar').hidden = true; return;
   }
   B.units = B.units || {};
@@ -782,6 +964,7 @@ async function exportDocx(html, mode) {
   $('#title').textContent = B.title;
   $('#meta').textContent = [B.course, B.teacher ? 'إعداد: ' + B.teacher : '', `${B.q.length} سؤالًا`].filter(Boolean).join(' — ');
   if (B.note) { $('#note').hidden = false; $('#note').textContent = B.note; }
+  if (OFFLINE) { $('#note').hidden = false; $('#note').textContent = (B.note ? B.note + ' — ' : '') + 'أنت دون اتصال: هذه آخر نسخة حُفظت عندك، وقد يكون معلمك حدّثها.'; }
   $('#foot').textContent = 'أُعدّ هذا البنك بمُعِدّ الاختبارات' + (B.created ? ' — ' + B.created : '');
   const us = Object.entries(B.units).filter(([id]) => B.q.some(q => q.u === id));
   $('#fUnit').innerHTML = '<option value="">كل الوحدات</option>' + us.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
@@ -798,12 +981,16 @@ async function exportDocx(html, mode) {
     const act = e.target.dataset.act;
     if (act === 'reveal') { revealed.has(i) ? revealed.delete(i) : revealed.add(i); render(); }
     if (act === 'detail') { opened.has(i) ? opened.delete(i) : opened.add(i); render(); }
+    if (act === 'stext' || act === 'simg') openShare(i, act === 'simg' ? 'img' : 'text');
   });
   $('#selAll').onclick = () => { visible().forEach(([, i]) => picked.add(i)); render(); };
   $('#selNone').onclick = () => { picked.clear(); render(); };
   $('#detAll').onclick = () => { const all = visible().filter(([q]) => q.d || q.e); const allOpen = all.every(([, i]) => opened.has(i)); all.forEach(([, i]) => allOpen ? opened.delete(i) : opened.add(i)); $('#detAll').textContent = allOpen ? 'إظهار كل الحلول' : 'إخفاء كل الحلول'; render(); };
   $('#printBtn').onclick = () => openOut('print'); $('#wordBtn').onclick = () => openOut('word');
   $('#outCancel').onclick = () => $('#outDlg').hidden = true; $('#outGo').onclick = doOut;
+  $('#shMode').onclick = e => { const m = e.target.dataset.m; if (!m || e.target.disabled) return; shareMode = m; refreshShare(); };
+  $('#shClose').onclick = () => $('#shareDlg').hidden = true;
+  $('#shGo').onclick = () => shareGo(true); $('#shAlt').onclick = () => shareGo(false);
 })();
 </script>
 </body>
