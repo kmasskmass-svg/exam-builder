@@ -208,9 +208,9 @@ function bindStep3() {
 }
 
 async function generateAll(onlyMissing = false) {
-  if (!S.doc) return toast('ارفع الحقيبة أولًا.');
+  if (!S.doc) return toast('ارفع المنهج أولًا.');
   if (!S.spec.length) return toast('جدول المواصفات فارغ.');
-  if (S.doc.kind === 'pdf' && !S.docBytes && !S.doc.pages.some(p => p.trim())) return toast('أعد رفع ملف الحقيبة.');
+  if (S.doc.kind === 'pdf' && !S.docBytes && !S.doc.pages.some(p => p.trim())) return toast('أعد رفع ملف المنهج.');
   const keepLocked = $('#keepLocked').checked;
   const kept = S.questions.filter(q => onlyMissing ? S.spec.some(s => s.id === q.slot) : (keepLocked && q.locked));
   const covered = new Set(kept.map(q => q.slot));
@@ -275,9 +275,9 @@ function renderHeaderForm() {
     ${h.layout === 'school' && h.mode !== 'image' ? `<label class="span2">سطر عنوان الاختبار<input data-h="titleLine" value="${esc(h.titleLine || '')}"></label>` : ''}
     <label>حقول بيانات ${esc(h.personWord || 'المتدرب')} (افصل بفاصلة)<input data-h="student" value="${esc((h.student || []).join('، '))}"></label>
     <label>عنوان خانة الدرجة<input data-h="gradeLabel" value="${esc(h.gradeLabel || '')}"></label>
-    <label class="check span2"><input type="checkbox" data-h="showTrainer" ${h.showTrainer !== false ? 'checked' : ''}> إظهار المدرب في الترويسة (إن أخفيته امتدت بيانات المتدرب إلى بداية السطر)</label>
-    <label>صفة المدرب<input data-h="trainerLabel" value="${esc(h.trainerLabel || '')}"></label>
-    <label>اسم المدرب<input data-h="trainer" value="${esc(h.trainer || '')}"></label>
+    <label class="check span2"><input type="checkbox" data-h="showTrainer" ${h.showTrainer !== false ? 'checked' : ''}> إظهار المعلم في الترويسة (إن أخفيته امتدت بيانات الطالب إلى بداية السطر)</label>
+    <label>صفة المعلم<input data-h="trainerLabel" value="${esc(h.trainerLabel || '')}"></label>
+    <label>اسم المعلم<input data-h="trainer" value="${esc(h.trainer || '')}"></label>
     <label class="span2">عبارة الختام<input data-h="endnote" value="${esc(h.endnote || '')}"></label>`;
   renderSecInputs(); $('#h_instruction').value = h.instruction || '';
   $('#h_sectionsPos').value = h.sectionsPos || 'meta'; $('#h_sectionsLabel').value = h.sectionsLabel || 'الشعبة';
@@ -367,13 +367,14 @@ function renderReview() {
   const msum = Math.round(qs.reduce((a, q) => a + (+q.marks || 0), 0) * 2) / 2;
   const mfix = (qs.length && S.cfg.totalMarks && msum !== +S.cfg.totalMarks) ? ` <button class="link danger" id="fixMarks">وزّع ${S.cfg.totalMarks} درجة على الأسئلة</button>` : '';
   $('#reviewStats').innerHTML = `<span>الأسئلة: <b>${qs.length}</b></span><span>الدرجات: <b>${msum}</b> / ${S.cfg.totalMarks}${mfix}</span>
-    <span>المثبّتة: <b>${cnt(q => q.locked)}</b></span><span>مواضع الإجابات: ${Object.keys(dist).sort().map(k => `${k}=<b>${dist[k]}</b>`).join(' ') || '—'}</span>`;
+    <span>المثبّتة: <b>${cnt(q => q.locked)}</b></span>${cnt(q => q.detail) ? `<span>الحلول التفصيلية: <b>${cnt(q => q.detail)}</b>${cnt(q => q.detail && !q.detailOk) ? ` (لم يُراجَع <b class="danger">${cnt(q => q.detail && !q.detailOk)}</b>)` : ''}</span>` : ''}<span>مواضع الإجابات: ${Object.keys(dist).sort().map(k => `${k}=<b>${dist[k]}</b>`).join(' ') || '—'}</span>`;
   const fill = (id, opts, first) => { const el = $(id), v = el.value; el.innerHTML = `<option value="">${first}</option>` + opts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join(''); el.value = v; };
   fill('#fUnit', S.units.filter(u => qs.some(q => q.unit === u.id)).map(u => [u.id, u.name.slice(0, 40)]), 'كل الوحدات');
   fill('#fType', Object.keys(QTYPES).filter(t => cnt(q => q.type === t)).map(t => [t, QTYPES[t].name]), 'كل الأنواع');
   fill('#fBloom', BLOOM.map(b => [b.k, b.n]), 'كل مستويات بلوم');
-  const fu = $('#fUnit').value, ft = $('#fType').value, fb = $('#fBloom').value;
-  const list = qs.map((q, i) => [q, i]).filter(([q]) => (!fu || q.unit === fu) && (!ft || q.type === ft) && (!fb || q.bloom === fb));
+  const fu = $('#fUnit').value, ft = $('#fType').value, fb = $('#fBloom').value, fd = $('#fDetail').value;
+  const dOk = q => fd === '' || (fd === 'none' && !q.detail) || (fd === 'todo' && q.detail && !q.detailOk) || (fd === 'ok' && q.detail && q.detailOk);
+  const list = qs.map((q, i) => [q, i]).filter(([q]) => (!fu || q.unit === fu) && (!ft || q.type === ft) && (!fb || q.bloom === fb) && dOk(q));
   $('#qList').innerHTML = list.map(([q, i]) => qCard(q, i)).join('') || '<div class="card muted">لا توجد أسئلة. ولّدها من خطوة «المواصفات» أو أضف سؤالًا يدويًا.</div>';
 }
 function ce(path, val, tag = 'span', cls = '') { return `<${tag} contenteditable="true" class="${cls}" data-p="${path}">${esc(val)}</${tag}>`; }
@@ -388,7 +389,7 @@ function qCard(q, i) {
   const sel = (f, opts, v) => `<select data-meta="${f}">${opts.map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   return `<div class="q ${q.locked ? 'locked' : ''} ${q.flag ? 'flag' : ''}" data-id="${q.id}">
     <div class="q-head"><span class="q-num">${i + 1}</span>
-      <div class="badges"><span class="badge t">${QTYPES[q.type].name}</span><span class="badge d${diffIdx(q.diff) + 1}">${diffName(q.diff)}</span><span class="badge">${bloomName(q.bloom)}</span>${q.ref ? `<span class="badge">${esc(q.ref)}</span>` : ''}${q.flag ? `<span class="badge d3" title="${esc(q.flag)}">ملاحظة المراجعة</span>` : ''}</div>
+      <div class="badges">${q.detail ? `<span class="badge ${q.detailOk ? 'd1' : 'd2'}" title="الحل التفصيلي">${q.detailOk ? 'حل ✓' : 'حل ✎'}</span>` : ''}<span class="badge t">${QTYPES[q.type].name}</span><span class="badge d${diffIdx(q.diff) + 1}">${diffName(q.diff)}</span><span class="badge">${bloomName(q.bloom)}</span>${q.ref ? `<span class="badge">${esc(q.ref)}</span>` : ''}${q.flag ? `<span class="badge d3" title="${esc(q.flag)}">ملاحظة المراجعة</span>` : ''}</div>
       <div class="q-tools">
         <button data-act="lock" title="تثبيت: لا يتغير عند إعادة التوليد">${q.locked ? '🔒 مثبّت' : 'تثبيت'}</button>
         <button data-act="regen" title="توليد سؤال بديل بالمواصفات نفسها">↻ بديل</button>
@@ -396,7 +397,10 @@ function qCard(q, i) {
         <button data-act="del" class="danger" title="حذف">حذف</button></div></div>
     <div class="q-body">${ce('stem', q.stem, 'div', 'stem')}${body}
       ${q.explanation || S.cfg.withExplain ? `<div class="q-explain">الشرح: ${ce('explanation', q.explanation || '')}</div>` : ''}
-      ${q.flag ? `<div class="q-explain danger">${esc(q.flag)}</div>` : ''}</div>
+      ${q.flag ? `<div class="q-explain danger">${esc(q.flag)}</div>` : ''}
+      ${q.detail != null && q.detail !== '' ? `<details class="q-detail" ${q.detailOk ? '' : 'open'}><summary>الحل التفصيلي ${q.detailOk ? '<span class="badge d1">مراجَع</span>' : '<span class="badge d2">لم يُراجَع</span>'}</summary>
+        ${ce('detail', q.detail, 'div', 'detail-box')}
+        <label class="check detail-ok"><input type="checkbox" data-detailok ${q.detailOk ? 'checked' : ''}> راجعتُ الحل وأعتمده للطلاب</label></details>` : ''}</div>
     <div class="q-meta">
       <label>الوحدة ${sel('unit', S.units.map(u => [u.id, u.name.slice(0, 30)]), q.unit)}</label>
       <label>بلوم ${sel('bloom', BLOOM.map(b => [b.k, b.n]), q.bloom)}</label>
@@ -420,6 +424,7 @@ function bindStep5() {
     else if (t.dataset.meta) q[t.dataset.meta] = t.dataset.meta === 'marks' ? (+t.value || 0) : t.value;
     else if (t.dataset.ans !== undefined) { q.answer = +t.dataset.ans; $$('.opt', t.closest('.q')).forEach((o, k) => o.classList.toggle('correct', k === q.answer)); }
     else if (t.dataset.tf !== undefined) q.answer = t.dataset.tf === '1';
+    else if (t.hasAttribute('data-detailok')) { q.detailOk = t.checked; save(); renderReview(); return; }
     save();
   });
   list.addEventListener('change', e => { if (e.target.dataset.meta && e.target.tagName === 'SELECT') renderReview(); });
@@ -442,7 +447,9 @@ function bindStep5() {
     }
     save(); renderReview();
   });
-  ['#fUnit', '#fType', '#fBloom'].forEach(id => $(id).onchange = renderReview);
+  ['#fUnit', '#fType', '#fBloom', '#fDetail'].forEach(id => $(id).onchange = renderReview);
+  $('#detailsBtn').onclick = runDetails;
+  $('#studyBtn').onclick = () => openStudy('exam');
   $('#reviewStats').addEventListener('click', e => { if (e.target.id === 'fixMarks') { assignMarks(S.questions); syncSpecFromQuestions(); save(); renderReview(); toast(`وُزّعت ${S.cfg.totalMarks} درجة على ${S.questions.length} سؤالًا بحسب نوع كل سؤال.`); } });
   $('#balanceBtn').onclick = () => { const c = balanceAnswers(); save(); renderReview(); toast('وُزّعت مواضع الإجابات الصحيحة بالتساوي'); };
   $('#addManual').onclick = () => {
@@ -458,7 +465,7 @@ function bindStep5() {
   $('#aiReviewBtn').onclick = runAIReview;
   $('#pickExamBtn').onclick = () => openPick('exam');
   $('#pickN').oninput = () => { $$('#pickTypes [data-pt]').forEach(i => i.value = ''); doPick(); };
-  $('#pickDlg').addEventListener('input', e => { if (e.target.dataset.pt !== undefined || ['pickMode', 'pickLocked', 'pickFresh'].includes(e.target.id)) doPick(); });
+  $('#pickDlg').addEventListener('input', e => { if (e.target.dataset.pt !== undefined || ['pickMode', 'pickLocked', 'pickFresh', 'pickReplace'].includes(e.target.id)) doPick(); });
   $('#pickAgain').onclick = doPick; $('#pickCancel').onclick = closePick; $('#pickOk').onclick = applyPick;
   $('#saveBankBtn').onclick = () => {
     const bank = store.get('qgen.bank', {}), key = courseKey();
@@ -533,7 +540,7 @@ function checkOverflow() {
   if (bad.length) w.textContent = `تنبيه: الصفحة ${bad.join(' و')} أطول من ورقة A4، فستنقسم عند الطباعة. قلّل عدد أسئلتها أو مقاس الخط أو اجعل الخيارات أكثر في السطر.`;
 }
 const ANS_HINTS = {
-  none: 'ورقة الأسئلة بلا أي إجابة، للطباعة وتوزيعها على المتدربين. ونموذج الإجابة يخرج منفصلًا.',
+  none: 'ورقة الأسئلة بلا أي إجابة، للطباعة وتوزيعها على الطلاب. ونموذج الإجابة يخرج منفصلًا.',
   mark: 'الأسئلة بخياراتها، مع تمييز الإجابة الصحيحة. وفي الأنواع الأخرى تُكتب الإجابة: تُملأ الفراغات، وتُرقّم أعمدة الربط والترتيب، وتُكتب الإجابة النموذجية للمقالي.',
   only: 'السؤال ومعه الإجابة الصحيحة وحدها، بلا الخيارات الخاطئة. مناسب لملخص المراجعة والحفظ.'
 };
@@ -591,6 +598,120 @@ function renderBank() {
   const qs = bank[sel.value] || [];
   $('#bankList').innerHTML = qs.length ? `<p class="muted">${qs.length} سؤالًا</p>` + qs.map((q, i) => `<label class="bank-item"><input type="checkbox" data-i="${i}"><div class="txt"><b>${esc(q.stem)}</b><div class="badges" style="font-family:var(--ui)"><span class="badge t">${QTYPES[q.type].name}</span><span class="badge">${bloomName(q.bloom)}</span><span class="badge d${diffIdx(q.diff) + 1}">${diffName(q.diff)}</span>${q.usedIn ? `<span class="badge">${esc(q.usedIn)}</span>` : ''}</div></div></label>`).join('') : '<div class="card muted">لا أسئلة محفوظة لهذا المقرر. احفظها من خطوة المراجعة.</div>';
 }
+/* ===== الحل التفصيلي ===== */
+async function runDetails() {
+  if (!S.questions.length) return toast('لا توجد أسئلة.');
+  if (S.ai.provider === 'mock') return toast('الحل التفصيلي يحتاج «نسخ ولصق» أو مفتاحًا من الإعدادات.');
+  let targets = S.questions.filter(q => !q.detail);
+  if (!targets.length) {
+    if (!confirm('كل الأسئلة لها حلول تفصيلية. أتريد إعادة توليد الحلول للأسئلة الظاهرة حسب التصفية الحالية؟ ستُستبدل الحلول الحالية.')) return;
+    const fu = $('#fUnit').value, ft = $('#fType').value;
+    targets = S.questions.filter(q => (!fu || q.unit === fu) && (!ft || q.type === ft));
+  }
+  const size = S.ai.provider === 'paste' ? 20 : 12;
+  const batches = []; for (let i = 0; i < targets.length; i += size) batches.push(targets.slice(i, i + size));
+  if (S.ai.provider === 'paste' && batches.length > 1) toast(`سيُطلب الحل على ${batches.length} دفعات، في كل دفعة ${size} سؤالًا حتى لا ينقطع رد المساعد.`, 5000);
+  const b = $('#detailsBtn'); b.disabled = true;
+  let done = 0;
+  try {
+    for (let k = 0; k < batches.length; k++) {
+      b.textContent = `جارٍ الحل ${k + 1}/${batches.length}...`;
+      const items = await aiDetails(batches[k]);
+      items.forEach(it => { const q = S.questions.find(x => x.id === it.id); if (q && it.detail) { q.detail = String(it.detail).trim(); q.detailOk = false; done++; } });
+      save();
+    }
+  } catch (e) { toast(e.message, 6000); }
+  b.disabled = false; b.textContent = 'توليد الحل التفصيلي';
+  if (done) { $('#fDetail').value = 'todo'; toast(`أُضيف ${done} حلًا تفصيليًا. راجع كل حل وعلّم «راجعتُ الحل» قبل إرساله للطلاب.`, 6000); }
+  renderReview();
+}
+
+/* ===== رابط الطلاب ===== */
+let studySrc = 'exam';
+function studyQuestions() {
+  if ($('#stSource').value === 'exam') return S.questions;
+  const bank = store.get('qgen.bank', {}); return bank[$('#stSource').value] || [];
+}
+function openStudy(from) {
+  const bank = store.get('qgen.bank', {});
+  const opts = [];
+  if (S.questions.length) opts.push(['exam', `الأسئلة الحالية (${S.questions.length})`]);
+  Object.keys(bank).forEach(k => opts.push([k, `بنك «${k}» (${bank[k].length})`]));
+  if (!opts.length) return toast('لا توجد أسئلة ولا بنك محفوظ بعد.');
+  $('#stSource').innerHTML = opts.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
+  if (from === 'bank' && $('#bankCourse').value) $('#stSource').value = $('#bankCourse').value;
+  const cn = courseName() || (from === 'bank' ? ($('#bankCourse').value || '').split(' — ')[0] : '');
+  $('#stTitle').value = S.cfg.studyTitle && S.cfg.studyTitleFor === cn ? S.cfg.studyTitle : `بنك أسئلة لمذاكرة مادة ${cn || '..........'}`;
+  $('#stTeacher').value = S.header.trainer || '';
+  $('#stOut').hidden = true;
+  studyStatus();
+  $('#studyDlg').hidden = false; document.body.style.overflow = 'hidden';
+}
+function studyStatus() {
+  const qs = studyQuestions(), none = qs.filter(q => !q.detail).length, todo = qs.filter(q => q.detail && !q.detailOk).length;
+  const el = $('#stStatus');
+  const parts = [];
+  if (todo) parts.push(`<b>${todo} حلًا تفصيليًا لم تراجعه بعد.</b> راجعها في مرحلة المراجعة (تصفية «حل لم يُراجَع») قبل الإرسال.`);
+  if (none) parts.push(`${none} سؤالًا بلا حل تفصيلي${$('#stSource').value === 'exam' ? '؛ أنشئها بزر «توليد الحل التفصيلي» في المراجعة' : ''}.`);
+  el.hidden = !parts.length; el.innerHTML = parts.join('<br>');
+}
+function studyData() {
+  const qs = studyQuestions(), withD = $('#stDetail').checked, withE = $('#stExplain').checked;
+  const units = {}; S.units.forEach(u => { if (qs.some(q => q.unit === u.id)) units[u.id] = u.name; });
+  const title = $('#stTitle').value.trim() || 'بنك أسئلة للمذاكرة';
+  S.cfg.studyTitle = title; S.cfg.studyTitleFor = courseName(); save();
+  return {
+    v: 1, title, course: [courseName(), courseCode()].filter(Boolean).join(' — '), teacher: $('#stTeacher').value.trim(), note: $('#stNote').value.trim(),
+    created: hijriToday(), letters: S.cfg.letters, units,
+    q: qs.map(q => {
+      const o = { t: q.type, s: q.stem, u: q.unit || undefined };
+      if (q.type === 'mcq') { o.o = q.options; o.a = q.answer; }
+      else if (q.type === 'tf') o.a = !!q.answer;
+      else if (q.type === 'fill') o.as = q.answers;
+      else if (q.type === 'match') o.p = q.pairs;
+      else if (q.type === 'order') o.i = q.items;
+      else o.x = q.answerText;
+      if (withD && q.detail) o.d = q.detail;
+      if (withE && q.explanation) o.e = q.explanation;
+      return o;
+    })
+  };
+}
+async function deflateB64(obj) {
+  const stream = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  return bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function makeStudyLink() {
+  if (!('CompressionStream' in window)) { toast('متصفحك قديم لا يدعم إنشاء الرابط المضغوط. استعمل «تنزيل صفحة الطلاب».'); return null; }
+  const d = studyData(); if (!d.q.length) { toast('المصدر لا يحوي أسئلة.'); return null; }
+  const raw = new TextEncoder().encode(JSON.stringify(d)).length;   // الحجم الأصلي يُرسل لفك الضغط في الجوالات الأقدم
+  const url = new URL('study.html', location.href).href + '#n=' + raw + '&d=' + await deflateB64(d);
+  $('#stUrl').value = url; $('#stOut').hidden = false;
+  const kb = Math.round(url.length / 1024);
+  $('#stSize').innerHTML = url.length > 60000 ? `<span class="danger">طول الرابط ${kb} ك.ب: قد تقطعه بعض التطبيقات. الأفضل «تنزيل صفحة الطلاب».</span>` : `طول الرابط ${kb} ك.ب — ${d.q.length} سؤالًا.`;
+  return url;
+}
+async function downloadStudyFile() {
+  const d = studyData(); if (!d.q.length) return toast('المصدر لا يحوي أسئلة.');
+  let tpl;
+  try { tpl = await (await fetch('study.html', { cache: 'no-cache' })).text(); } catch (e) { return toast('تعذّر تجهيز الصفحة. افتح التطبيق من رابطه على الإنترنت.'); }
+  const json = JSON.stringify(d).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const html = tpl.replace('<!--BANK_DATA-->', `<script id="bank-data" type="application/json">${json}</script>`).replace(/<title>[^<]*<\/title>/, `<title>${esc(d.title)}</title>`);
+  const name = (prompt('اسم الملف (يُفضّل بحروف إنجليزية ليكون الرابط قصيرًا):', 'bank-' + new Date().toISOString().slice(0, 10)) || '').trim();
+  if (!name) return;
+  download(name.replace(/\.html?$/i, '').replace(/[\\/:*?"<>|#&'\s]+/g, '-') + '.html', html, 'text/html;charset=utf-8');
+  toast('نُزّل الملف. ارفعه إلى مجلد study في مستودعك، أو أرسله للطلاب مباشرة.', 6000);
+}
+function bindStudy() {
+  $('#stSource').onchange = studyStatus;
+  $('#stLink').onclick = makeStudyLink;
+  $('#stFile').onclick = downloadStudyFile;
+  $('#stPreview').onclick = async () => { const u = $('#stUrl').value && !$('#stOut').hidden ? $('#stUrl').value : await makeStudyLink(); if (u) window.open(u, '_blank'); };
+  $('#stCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#stUrl').value); } catch (e) { $('#stUrl').select(); document.execCommand('copy'); } $('#stCopy').textContent = '✓ نُسخ'; setTimeout(() => $('#stCopy').textContent = 'نسخ الرابط', 1800); };
+  $('#stClose').onclick = () => { $('#studyDlg').hidden = true; document.body.style.overflow = ''; };
+}
+
 /* ===== الاختيار العشوائي ===== */
 function stratifiedPick(pool, n, mode, mustKeep = [], preferFresh = true) {
   const rnd = Math.random;
@@ -623,16 +744,17 @@ function syncSpecFromQuestions() {
 let pickState = null;
 function openPick(source) {
   const bank = store.get('qgen.bank', {});
-  const pool = source === 'exam' ? S.questions.slice() : (bank[$('#bankCourse').value] || []).filter(b => !S.questions.some(q => q.stem === b.stem));
-  if (!pool.length) return toast(source === 'exam' ? 'لا توجد أسئلة. ولّدها أولًا.' : 'لا توجد في هذا البنك أسئلة غير موجودة في الاختبار الحالي.');
-  pickState = { source, pool, result: [] };
+  const bankAll = source === 'exam' ? [] : (bank[$('#bankCourse').value] || []);
+  const pool = source === 'exam' ? S.questions.slice() : bankAll.filter(b => !S.questions.some(q => q.stem === b.stem));
+  if (!pool.length && !(source === 'bank' && bankAll.length)) return toast(source === 'exam' ? 'لا توجد أسئلة. ولّدها أولًا.' : 'هذا البنك فارغ.');
+  pickState = { source, pool, poolNew: pool, bankAll, result: [] };
   $('#pickTitle').textContent = source === 'exam' ? 'اختيار عشوائي من الأسئلة المولّدة' : 'اختيار عشوائي من بنك الأسئلة';
   const cnt = t => pool.filter(q => q.type === t).length;
   $('#pickInfo').textContent = `المتاح ${pool.length} سؤالًا: ` + Object.keys(QTYPES).filter(t => cnt(t)).map(t => `${QTYPES[t].name} ${cnt(t)}`).join('، ') + '.';
   $('#pickN').max = pool.length;
   $('#pickN').value = Math.min(pool.length, source === 'exam' ? Math.max(1, Math.round(pool.length / 2)) : Math.max(1, (S.cfg.totalQ | 0) - S.questions.length) || Math.min(20, pool.length));
   $('#pickLockedLine').hidden = source !== 'exam'; $('#pickSaveLine').hidden = source !== 'exam'; $('#pickReplaceLine').hidden = source === 'exam' || !S.questions.length;
-  $('#pickReplace').checked = false;
+  $('#pickReplace').checked = source === 'bank' && !pool.length && bankAll.length > 0;
   // عدد لكل نوع (اختياري)
   $('#pickTypes').innerHTML = `<details><summary class="muted">تحديد عدد لكل نوع (اختياري)</summary><div class="form-grid">${Object.keys(QTYPES).filter(t => cnt(t)).map(t => `<label>${QTYPES[t].name} (من ${cnt(t)})<input type="number" min="0" max="${cnt(t)}" data-pt="${t}" placeholder="تلقائي"></label>`).join('')}</div><p class="hint">إن حددت أعدادًا للأنواع فمجموعها هو عدد الأسئلة المطلوب.</p></details>`;
   $('#pickDlg').hidden = false; document.body.style.overflow = 'hidden';
@@ -640,6 +762,14 @@ function openPick(source) {
 }
 function doPick() {
   const st = pickState; if (!st) return;
+  if (st.source === 'bank') {
+    // عند الاستبدال يُسحب من البنك كله، وعند الإضافة مما ليس في الاختبار
+    st.pool = $('#pickReplace').checked ? st.bankAll : st.poolNew;
+    $('#pickN').max = st.pool.length;
+    const cnt = t => st.pool.filter(q => q.type === t).length;
+    $('#pickInfo').textContent = `المتاح ${st.pool.length} سؤالًا${$('#pickReplace').checked ? ' (البنك كله)' : ' غير موجود في الاختبار الحالي'}: ` + Object.keys(QTYPES).filter(t => cnt(t)).map(t => `${QTYPES[t].name} ${cnt(t)}`).join('، ') + '.';
+    if (!st.pool.length) { st.result = []; $('#pickPreview').innerHTML = '<b>لا أسئلة متاحة.</b> فعّل «استبدل أسئلة الاختبار الحالية» للسحب من البنك كله.'; return; }
+  }
   const typeN = {}; let typed = 0;
   $$('#pickTypes [data-pt]').forEach(i => { const v = parseInt(i.value); if (!isNaN(v) && i.value !== '') { typeN[i.dataset.pt] = clamp(v, 0, +i.max); typed += typeN[i.dataset.pt]; } });
   const mode = $('#pickMode').value, fresh = $('#pickFresh').checked;
@@ -683,6 +813,7 @@ function applyPick() {
 
 function bindBank() {
   $('#pickBankBtn').onclick = () => openPick('bank');
+  $('#studyBankBtn').onclick = () => openStudy('bank');
   $('#bankCourse').onchange = renderBank;
   $('#bankToExam').onclick = () => {
     const bank = store.get('qgen.bank', {}), qs = bank[$('#bankCourse').value] || [];
@@ -771,7 +902,7 @@ function renderAll() { renderDoc(); renderCfg(); }
 async function init() {
   loadState();
   if (S.doc && S.doc.kind === 'pdf') { const f = await idb.get('doc'); if (f && f.name === S.doc.name) S.docBytes = f.bytes; }
-  initInstall();
+  initInstall(); bindStudy();
   bindStep1(); bindStep2(); bindStep3(); bindStep4(); bindStep5(); bindStep6(); bindBank(); bindSettings();
   $$('[data-step]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.step)));
   $$('[data-go]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.go)));

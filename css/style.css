@@ -346,3 +346,7 @@ main{overflow-x:clip}
   .q-head{gap:.4rem}
   .q-tools{flex-wrap:wrap}
 }
+.q-detail{margin-top:.5rem;border:1px solid var(--line);border-radius:8px;padding:.4rem .7rem;background:#f8fbfa;font-family:var(--ui)}
+.q-detail summary{cursor:pointer;font-weight:700;color:var(--brand);font-size:.9rem}
+.q-detail .detail-box{font-family:var(--paper);font-size:1rem;line-height:1.9;white-space:pre-wrap;margin:.4rem 0;min-height:2rem}
+.detail-ok{font-size:.88rem}

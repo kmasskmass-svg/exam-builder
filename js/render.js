@@ -23,7 +23,7 @@ function headerHTML(vLabel = '') {
   const studentCells = (h.student || []).map(l => `<div style="white-space:nowrap">${esc(l)}: ${h.showTrainer !== false && h.trainerLabel ? '.......................................' : '..........................................................'}</div>`).join('');
   const verRow = vLabel ? `<tr><td class="k">النموذج</td><td><b>${esc(vLabel)}</b></td></tr>` : '';
   const gradeBox = (c.assess !== 'review' && h.gradeLabel) ? `<table class="meta" style="width:24mm;margin-inline-start:auto"><tr><td class="k" style="text-align:center">${esc(h.gradeLabel)}</td></tr><tr><td style="height:12mm;text-align:center;vertical-align:bottom;font-size:9pt">${c.totalMarks ? '/ ' + c.totalMarks : ''}</td></tr></table>` : '';
-  // الشعب: مربعات يعلّم عليها المتدرب
+  // الشعب: مربعات يعلّم عليها الطالب
   const secList = h._secN != null ? (h.sections || '').split('\n').slice(0, h._secN).map(s => s.trim() || '..........') : (h.sections || '').split(/[\n،,]+/).map(s => s.trim()).filter(Boolean);
   const secPos = h.sectionsPos || 'meta';
   const secBoxes = secList.map(s => `<span class="secitem">&#x200F;<span class="box"></span> ${esc(s)}&#x200F;</span>`).join(' &#x200F; ');
@@ -263,7 +263,7 @@ function keyPage(v) {
   });
   return `<div class="page flow"><div class="minimal-hdr"><h1>نموذج الإجابة${vLabel}</h1><div>${esc(courseName())}${courseCode() ? ' — ' + esc(courseCode()) : ''} | ${esc(ASSESS[S.cfg.assess].title)} | الدرجة الكلية: ${S.cfg.totalMarks}</div></div>
     ${grid}<div class="key-full">${full}</div>
-    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المدرب')}: ${esc(S.header.trainer || '....................')}</td><td style="text-align:left">التوقيع: ....................</td></tr></table></div>`;
+    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المعلم')}: ${esc(S.header.trainer || '....................')}</td><td style="text-align:left">التوقيع: ....................</td></tr></table></div>`;
 }
 
 function coverPage(v) {
@@ -272,7 +272,7 @@ function coverPage(v) {
   const sem = metaVal(/الفصل/) || '............';
   const rightTop = (h.right || '').split('\n').filter(Boolean);
   const vLabel = c.versions > 1 ? ` — النموذج (${VERSION_NAMES[v]})` : '';
-  const pw = h.personWord || 'المتدرب';
+  const pw = h.personWord || 'الطالب';
   return `<div class="page"><div class="cover">
     <table class="ctop-t"><tr><td style="text-align:right;width:38%">${rightTop.slice(0, 2).map(esc).join('<br>')}</td><td style="text-align:center">${logoHTML()}</td><td style="text-align:left;width:38%">${rightTop.slice(2, 4).map(esc).join('<br>')}</td></tr></table>
     <h1>${esc(ASSESS[c.assess].title)} للفصل ${/التدريبي|الدراسي/.test(sem) ? '' : (h.personWord === 'الطالب' ? 'الدراسي ' : 'التدريبي ')}${esc(sem)} لعام ${toArDigits(year)}هـ${vLabel}</h1>
@@ -285,7 +285,7 @@ function coverPage(v) {
       <tr><td class="k">التاريخ</td><td style="text-align:center">${esc(metaVal(/التاريخ/)) || ' /  / ' + year + 'هـ'}</td></tr>
       <tr><td class="k">زمن الاختبار</td><td>${esc(c.time || '')}</td></tr>
       <tr><td class="k">الرقم المرجعي</td><td>${esc(h.ref || '')}</td></tr>
-      <tr><td class="k">${esc(h.trainerLabel || 'المدرب')}</td><td>${esc(h.trainer || '')}</td></tr>
+      <tr><td class="k">${esc(h.trainerLabel || 'المعلم')}</td><td>${esc(h.trainer || '')}</td></tr>
     </table>
     <div class="gcircle"><span>${esc(h.gradeLabel || 'الدرجة')}</span><hr><span>${toArDigits(c.totalMarks || '')}</span></div>
     <div class="wish">مع أصدق الدعاء للجميع بالتوفيق والنجاح</div>
@@ -314,7 +314,7 @@ function envelopePage() {
       <tr><th>عدد أوراق الاختبار</th><td colspan="3"></td></tr>
       <tr><th>عدد الأوراق الإضافية</th><td colspan="3"></td></tr>
       <tr><th>المجموع</th><td colspan="3"></td></tr></table>
-    <table><tr><th style="width:38%">${esc(h.trainerLabel || 'المدرب')}</th><td>${esc(h.trainer || '')}</td></tr></table>
+    <table><tr><th style="width:38%">${esc(h.trainerLabel || 'المعلم')}</th><td>${esc(h.trainer || '')}</td></tr></table>
   </div>`;
 }
 
@@ -332,7 +332,7 @@ function specPage() {
     <table class="key-tbl">${head}${rows}${tot}</table>
     <div style="display:flex;gap:6mm"><table class="key-tbl"><tr><th>نوع السؤال</th><th>العدد</th><th>الدرجة</th></tr>${types}</table>
     <table class="key-tbl"><tr><th>الصعوبة</th><th>العدد</th><th>النسبة</th></tr>${diffs}</table></div>
-    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المدرب')}: ${esc(S.header.trainer || '....................')}</td><td style="text-align:left">رئيس القسم: ....................</td></tr></table></div>`;
+    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المعلم')}: ${esc(S.header.trainer || '....................')}</td><td style="text-align:left">رئيس القسم: ....................</td></tr></table></div>`;
 }
 
 function convertDigits(html) {

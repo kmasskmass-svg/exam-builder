@@ -1,7 +1,7 @@
 /* خدمة العمل دون اتصال: تحفظ ملفات التطبيق ومكتباته بعد أول فتح */
-const VERSION = 'qgen-v2';
+const VERSION = 'qgen-v5';
 const CORE = [
-  './', './index.html', './app.html', './guide.html', './manifest.webmanifest',
+  './', './index.html', './app.html', './guide.html', './study.html', './manifest.webmanifest',
   './css/style.css',
   './js/util.js', './js/state.js', './js/extract.js', './js/ai.js', './js/blueprint.js', './js/render.js', './js/exporters.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-32.png', './icons/apple-touch-icon.png'

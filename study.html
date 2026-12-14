@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بنك أسئلة للمذاكرة</title>
+<meta name="description" content="بنك أسئلة للمذاكرة مع الإجابات والحلول التفصيلية، وطباعة وتصدير Word.">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
+<!--BANK_DATA-->
+<style>
+:root{--ink:#16202a;--muted:#5b6574;--line:#dfe3ea;--bg:#f4f5f8;--brand:#0f6e5c;--brand-2:#0b5346;--soft:#e5f2ef;--ok:#0b7a3b;--pen:#c62828;--ui:"Tajawal",system-ui,sans-serif;--paper:"Noto Naskh Arabic","Traditional Arabic",serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:var(--ui);color:var(--ink);background:var(--bg);font-size:16px;line-height:1.7}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:9px;padding:.42rem .85rem}
+button:hover{border-color:var(--brand)}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+button.primary:hover{background:var(--brand-2)}
+button.link{border:0;background:none;color:var(--brand);padding:.15rem .3rem;text-decoration:underline}
+select,input[type=search]{border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;background:#fff}
+input[type=checkbox]{accent-color:var(--brand);width:1.05rem;height:1.05rem}
+header.top{background:var(--brand);color:#fff;padding:1.6rem 1rem 1.3rem}
+header.top .in{max-width:980px;margin:0 auto}
+header.top h1{margin:0;font-size:clamp(1.4rem,3.5vw,2rem);line-height:1.4}
+header.top p{margin:.3rem 0 0;color:#d6ece6}
+.wrap{max-width:980px;margin:0 auto;padding:0 1rem 4rem}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;margin:-1rem 0 1rem;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.row+.row{margin-top:.55rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chips button{border-radius:999px;padding:.32rem .8rem;font-size:.92rem}
+.chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.lbl{color:var(--muted);font-size:.88rem}
+.grow{flex:1}
+.sel-count{font-size:.9rem;color:var(--muted)}
+.note{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem .9rem;margin-bottom:1rem;color:var(--muted)}
+.q{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;margin:.6rem 0}
+.q.picked{border-color:var(--brand);box-shadow:inset 3px 0 0 var(--brand)}
+.qh{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.qn{font-weight:800;color:var(--brand)}
+.tag{font-size:.75rem;border-radius:99px;padding:.05rem .55rem;background:#eef0f4;color:#3d4556}
+.tag.t{background:var(--soft);color:var(--brand)}
+.qh .sp{flex:1}
+.stem{font-family:var(--paper);font-size:1.08rem;font-weight:700;margin:.45rem 0 .3rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.25rem 1rem;font-family:var(--paper);font-size:1.03rem}
+.opt{padding:.1rem .3rem;border-radius:6px}
+.ansl{font-family:var(--paper);margin:.3rem 0;font-size:1.03rem}
+.mk{color:var(--ok);font-weight:700}
+.mk-circle{color:inherit;border:1.6px solid var(--pen);border-radius:1.2em;padding:0 .45em;display:inline-block;font-weight:700}
+.mk-underline{color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.mk-highlight{color:inherit;background:#fff176}
+.mt{width:100%;border-collapse:collapse;font-family:var(--paper);margin-top:.3rem}
+.mt td,.mt th{border:1px solid var(--line);padding:.3rem .5rem}
+.mt th{background:#f3f5f8;font-family:var(--ui);font-weight:600;font-size:.9rem}
+.qa{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
+.qa button{font-size:.88rem;padding:.3rem .75rem}
+.detail{margin-top:.6rem;border-inline-start:4px solid var(--brand);background:#f6fbf9;border-radius:8px;padding:.6rem .9rem;font-family:var(--paper);font-size:1rem;line-height:1.95}
+.detail h4{margin:0 0 .2rem;font-family:var(--ui);color:var(--brand);font-size:.95rem}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:2rem;text-align:center;color:var(--muted)}
+#toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:.55rem 1rem;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(20,25,35,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 1rem;z-index:20}
+.modal .box{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:1.1rem 1.2rem}
+.modal h3{margin:0 0 .5rem}
+.modal label{display:flex;gap:.5rem;align-items:center;margin:.35rem 0}
+footer{color:var(--muted);font-size:.85rem;text-align:center;padding:1rem}
+
+/* ورقة الطباعة */
+#printArea{display:none}
+.pp{font-family:var(--paper);color:#000;font-size:12.5pt;line-height:1.75}
+.pp h1{font-family:var(--ui);text-align:center;font-size:16pt;margin:0 0 1mm}
+.pp .sub{text-align:center;font-family:var(--ui);font-size:10.5pt;border-bottom:2px solid #000;padding-bottom:2mm;margin-bottom:3mm}
+.pp .pq{margin:0 0 2.2mm;break-inside:avoid}
+.pp .ps{font-weight:700}
+.pp table.po{width:100%;border-collapse:collapse}
+.pp table.po td{padding:0 1mm 0 3mm;vertical-align:top}
+.pp .mt td,.pp .mt th{border:1px solid #000}
+.pp .detail{border:0;border-inline-start:3px solid #555;background:none;padding:.5mm 3mm;font-size:11pt;margin-top:1mm}
+.pp .detail h4{color:#000}
+.pp .pline{border-bottom:1px dotted #555;height:8mm}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff}.screen{display:none!important}#printArea{display:block}}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.bar{position:static;margin-top:-.6rem}header.top{padding:1.2rem .9rem 1.4rem}}
+</style>
+</head>
+<body>
+<header class="top screen"><div class="in"><h1 id="title">بنك أسئلة للمذاكرة</h1><p id="meta"></p></div></header>
+<div class="wrap screen">
+  <div class="bar">
+    <div class="row">
+      <span class="lbl">العرض:</span>
+      <div class="chips" id="modes">
+        <button data-m="practice" class="on">تدرّب (الإجابات مخفية)</button>
+        <button data-m="mark">الأسئلة مع تحديد الإجابة</button>
+        <button data-m="only">السؤال والإجابة فقط</button>
+      </div>
+    </div>
+    <div class="row">
+      <select id="fUnit"><option value="">كل الوحدات</option></select>
+      <select id="fType"><option value="">كل الأنواع</option></select>
+      <input type="search" id="fText" placeholder="ابحث في الأسئلة" class="grow">
+    </div>
+    <div class="row">
+      <button id="selAll">تحديد الظاهر</button>
+      <button id="selNone">إلغاء التحديد</button>
+      <span class="sel-count" id="selCount"></span>
+      <span class="grow"></span>
+      <button id="detAll">إظهار كل الحلول</button>
+      <button class="primary" id="printBtn">طباعة / PDF</button>
+      <button class="primary" id="wordBtn">تنزيل Word</button>
+    </div>
+  </div>
+  <div class="note" id="inapp" hidden>تفتح الصفحة الآن داخل تطبيق (مثل واتساب أو إنستغرام). للمذاكرة لا بأس، أما <b>الطباعة وتنزيل Word</b> فافتح الصفحة في المتصفح: من قائمة ⋮ أو زر المشاركة اختر «فتح في المتصفح» أو «فتح في Safari/Chrome».</div>
+  <div class="note" id="note" hidden></div>
+  <div id="list"></div>
+</div>
+<footer class="screen" id="foot"></footer>
+<div id="printArea"></div>
+
+<div class="modal screen" id="outDlg" hidden>
+  <div class="box">
+    <h3 id="outTitle">الطباعة</h3>
+    <p class="lbl" id="outWhat"></p>
+    <label><input type="radio" name="om" value="mark" checked> الأسئلة بخياراتها مع تحديد الإجابة الصحيحة</label>
+    <label><input type="radio" name="om" value="none"> الأسئلة بخياراتها بدون إجابات</label>
+    <label><input type="radio" name="om" value="only"> السؤال والإجابة الصحيحة فقط</label>
+    <hr style="border:0;border-top:1px solid var(--line)">
+    <label><input type="checkbox" id="oDetail"> مع الحل التفصيلي (تحت كل سؤال، أو في ملحق آخر الورقة إن كانت بدون إجابات)</label>
+    <label>شكل تحديد الإجابة <select id="oStyle"><option value="color">تلوين</option><option value="circle">دائرة</option><option value="underline">خط تحت</option><option value="highlight">تظليل</option></select></label>
+    <div class="row" style="justify-content:space-between;margin-top:.8rem"><button id="outCancel">إلغاء</button><button class="primary" id="outGo">متابعة</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b><u>$1</u></b>').replace(/\n/g, '<br>');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+const TYPES = { mcq: 'اختيار من متعدد', tf: 'صح وخطأ', fill: 'ملء الفراغ', match: 'ربط', order: 'ترتيب', short: 'إجابة قصيرة', calc: 'مسألة', essay: 'مقالي' };
+let B = null, view = 'practice', picked = new Set(), opened = new Set(), revealed = new Set();
+
+/* ===== قراءة البنك: من داخل الملف أو من الرابط ===== */
+/* tiny-inflate 1.0.3 — MIT License, (c) Devon Govett, based on tinf by Joergen Ibsen */
+const tinyInflate = (function(){
+var TINF_OK = 0;
+var TINF_DATA_ERROR = -3;
+
+function Tree() {
+  this.table = new Uint16Array(16);   /* table of code length counts */
+  this.trans = new Uint16Array(288);  /* code -> symbol translation table */
+}
+
+function Data(source, dest) {
+  this.source = source;
+  this.sourceIndex = 0;
+  this.tag = 0;
+  this.bitcount = 0;
+  
+  this.dest = dest;
+  this.destLen = 0;
+  
+  this.ltree = new Tree();  /* dynamic length/symbol tree */
+  this.dtree = new Tree();  /* dynamic distance tree */
+}
+
+/* --------------------------------------------------- *
+ * -- uninitialized global data (static structures) -- *
+ * --------------------------------------------------- */
+
+var sltree = new Tree();
+var sdtree = new Tree();
+
+/* extra bits and base tables for length codes */
+var length_bits = new Uint8Array(30);
+var length_base = new Uint16Array(30);
+
+/* extra bits and base tables for distance codes */
+var dist_bits = new Uint8Array(30);
+var dist_base = new Uint16Array(30);
+
+/* special ordering of code length codes */
+var clcidx = new Uint8Array([
+  16, 17, 18, 0, 8, 7, 9, 6,
+  10, 5, 11, 4, 12, 3, 13, 2,
+  14, 1, 15
+]);
+
+/* used by tinf_decode_trees, avoids allocations every call */
+var code_tree = new Tree();
+var lengths = new Uint8Array(288 + 32);
+
+/* ----------------------- *
+ * -- utility functions -- *
+ * ----------------------- */
+
+/* build extra bits and base tables */
+function tinf_build_bits_base(bits, base, delta, first) {
+  var i, sum;
+
+  /* build bits table */
+  for (i = 0; i < delta; ++i) bits[i] = 0;
+  for (i = 0; i < 30 - delta; ++i) bits[i + delta] = i / delta | 0;
+
+  /* build base table */
+  for (sum = first, i = 0; i < 30; ++i) {
+    base[i] = sum;
+    sum += 1 << bits[i];
+  }
+}
+
+/* build the fixed huffman trees */
+function tinf_build_fixed_trees(lt, dt) {
+  var i;
+
+  /* build fixed length tree */
+  for (i = 0; i < 7; ++i) lt.table[i] = 0;
+
+  lt.table[7] = 24;
+  lt.table[8] = 152;
+  lt.table[9] = 112;
+
+  for (i = 0; i < 24; ++i) lt.trans[i] = 256 + i;
+  for (i = 0; i < 144; ++i) lt.trans[24 + i] = i;
+  for (i = 0; i < 8; ++i) lt.trans[24 + 144 + i] = 280 + i;
+  for (i = 0; i < 112; ++i) lt.trans[24 + 144 + 8 + i] = 144 + i;
+
+  /* build fixed distance tree */
+  for (i = 0; i < 5; ++i) dt.table[i] = 0;
+
+  dt.table[5] = 32;
+
+  for (i = 0; i < 32; ++i) dt.trans[i] = i;
+}
+
+/* given an array of code lengths, build a tree */
+var offs = new Uint16Array(16);
+
+function tinf_build_tree(t, lengths, off, num) {
+  var i, sum;
+
+  /* clear code length count table */
+  for (i = 0; i < 16; ++i) t.table[i] = 0;
+
+  /* scan symbol lengths, and sum code length counts */
+  for (i = 0; i < num; ++i) t.table[lengths[off + i]]++;
+
+  t.table[0] = 0;
+
+  /* compute offset table for distribution sort */
+  for (sum = 0, i = 0; i < 16; ++i) {
+    offs[i] = sum;
+    sum += t.table[i];
+  }
+
+  /* create code->symbol translation table (symbols sorted by code) */
+  for (i = 0; i < num; ++i) {
+    if (lengths[off + i]) t.trans[offs[lengths[off + i]]++] = i;
+  }
+}
+
+/* ---------------------- *
+ * -- decode functions -- *
+ * ---------------------- */
+
+/* get one bit from source stream */
+function tinf_getbit(d) {
+  /* check if tag is empty */
+  if (!d.bitcount--) {
+    /* load next tag */
+    d.tag = d.source[d.sourceIndex++];
+    d.bitcount = 7;
+  }
+
+  /* shift bit out of tag */
+  var bit = d.tag & 1;
+  d.tag >>>= 1;
+
+  return bit;
+}
+
+/* read a num bit value from a stream and add base */
+function tinf_read_bits(d, num, base) {
+  if (!num)
+    return base;
+
+  while (d.bitcount < 24) {
+    d.tag |= d.source[d.sourceIndex++] << d.bitcount;
+    d.bitcount += 8;
+  }
+
+  var val = d.tag & (0xffff >>> (16 - num));
+  d.tag >>>= num;
+  d.bitcount -= num;
+  return val + base;
+}
+
+/* given a data stream and a tree, decode a symbol */
+function tinf_decode_symbol(d, t) {
+  while (d.bitcount < 24) {
+    d.tag |= d.source[d.sourceIndex++] << d.bitcount;
+    d.bitcount += 8;
+  }
+  
+  var sum = 0, cur = 0, len = 0;
+  var tag = d.tag;
+
+  /* get more bits while code value is above sum */
+  do {
+    cur = 2 * cur + (tag & 1);
+    tag >>>= 1;
+    ++len;
+
+    sum += t.table[len];
+    cur -= t.table[len];
+  } while (cur >= 0);
+  
+  d.tag = tag;
+  d.bitcount -= len;
+
+  return t.trans[sum + cur];
+}
+
+/* given a data stream, decode dynamic trees from it */
+function tinf_decode_trees(d, lt, dt) {
+  var hlit, hdist, hclen;
+  var i, num, length;
+
+  /* get 5 bits HLIT (257-286) */
+  hlit = tinf_read_bits(d, 5, 257);
+
+  /* get 5 bits HDIST (1-32) */
+  hdist = tinf_read_bits(d, 5, 1);
+
+  /* get 4 bits HCLEN (4-19) */
+  hclen = tinf_read_bits(d, 4, 4);
+
+  for (i = 0; i < 19; ++i) lengths[i] = 0;
+
+  /* read code lengths for code length alphabet */
+  for (i = 0; i < hclen; ++i) {
+    /* get 3 bits code length (0-7) */
+    var clen = tinf_read_bits(d, 3, 0);
+    lengths[clcidx[i]] = clen;
+  }
+
+  /* build code length tree */
+  tinf_build_tree(code_tree, lengths, 0, 19);
+
+  /* decode code lengths for the dynamic trees */
+  for (num = 0; num < hlit + hdist;) {
+    var sym = tinf_decode_symbol(d, code_tree);
+
+    switch (sym) {
+      case 16:
+        /* copy previous code length 3-6 times (read 2 bits) */
+        var prev = lengths[num - 1];
+        for (length = tinf_read_bits(d, 2, 3); length; --length) {
+          lengths[num++] = prev;
+        }
+        break;
+      case 17:
+        /* repeat code length 0 for 3-10 times (read 3 bits) */
+        for (length = tinf_read_bits(d, 3, 3); length; --length) {
+          lengths[num++] = 0;
+        }
+        break;
+      case 18:
+        /* repeat code length 0 for 11-138 times (read 7 bits) */
+        for (length = tinf_read_bits(d, 7, 11); length; --length) {
+          lengths[num++] = 0;
+        }
+        break;
+      default:
+        /* values 0-15 represent the actual code lengths */
+        lengths[num++] = sym;
+        break;
+    }
+  }
+
+  /* build dynamic trees */
+  tinf_build_tree(lt, lengths, 0, hlit);
+  tinf_build_tree(dt, lengths, hlit, hdist);
+}
+
+/* ----------------------------- *
+ * -- block inflate functions -- *
+ * ----------------------------- */
+
+/* given a stream and two trees, inflate a block of data */
+function tinf_inflate_block_data(d, lt, dt) {
+  while (1) {
+    var sym = tinf_decode_symbol(d, lt);
+
+    /* check for end of block */
+    if (sym === 256) {
+      return TINF_OK;
+    }
+
+    if (sym < 256) {
+      d.dest[d.destLen++] = sym;
+    } else {
+      var length, dist, offs;
+      var i;
+
+      sym -= 257;
+
+      /* possibly get more bits from length code */
+      length = tinf_read_bits(d, length_bits[sym], length_base[sym]);
+
+      dist = tinf_decode_symbol(d, dt);
+
+      /* possibly get more bits from distance code */
+      offs = d.destLen - tinf_read_bits(d, dist_bits[dist], dist_base[dist]);
+
+      /* copy match */
+      for (i = offs; i < offs + length; ++i) {
+        d.dest[d.destLen++] = d.dest[i];
+      }
+    }
+  }
+}
+
+/* inflate an uncompressed block of data */
+function tinf_inflate_uncompressed_block(d) {
+  var length, invlength;
+  var i;
+  
+  /* unread from bitbuffer */
+  while (d.bitcount > 8) {
+    d.sourceIndex--;
+    d.bitcount -= 8;
+  }
+
+  /* get length */
+  length = d.source[d.sourceIndex + 1];
+  length = 256 * length + d.source[d.sourceIndex];
+
+  /* get one's complement of length */
+  invlength = d.source[d.sourceIndex + 3];
+  invlength = 256 * invlength + d.source[d.sourceIndex + 2];
+
+  /* check length */
+  if (length !== (~invlength & 0x0000ffff))
+    return TINF_DATA_ERROR;
+
+  d.sourceIndex += 4;
+
+  /* copy block */
+  for (i = length; i; --i)
+    d.dest[d.destLen++] = d.source[d.sourceIndex++];
+
+  /* make sure we start next block on a byte boundary */
+  d.bitcount = 0;
+
+  return TINF_OK;
+}
+
+/* inflate stream from source to dest */
+function tinf_uncompress(source, dest) {
+  var d = new Data(source, dest);
+  var bfinal, btype, res;
+
+  do {
+    /* read final block flag */
+    bfinal = tinf_getbit(d);
+
+    /* read block type (2 bits) */
+    btype = tinf_read_bits(d, 2, 0);
+
+    /* decompress block */
+    switch (btype) {
+      case 0:
+        /* decompress uncompressed block */
+        res = tinf_inflate_uncompressed_block(d);
+        break;
+      case 1:
+        /* decompress block with fixed huffman trees */
+        res = tinf_inflate_block_data(d, sltree, sdtree);
+        break;
+      case 2:
+        /* decompress block with dynamic huffman trees */
+        tinf_decode_trees(d, d.ltree, d.dtree);
+        res = tinf_inflate_block_data(d, d.ltree, d.dtree);
+        break;
+      default:
+        res = TINF_DATA_ERROR;
+    }
+
+    if (res !== TINF_OK)
+      throw new Error('Data error');
+
+  } while (!bfinal);
+
+  if (d.destLen < d.dest.length) {
+    if (typeof d.dest.slice === 'function')
+      return d.dest.slice(0, d.destLen);
+    else
+      return d.dest.subarray(0, d.destLen);
+  }
+  
+  return d.dest;
+}
+
+/* -------------------- *
+ * -- initialization -- *
+ * -------------------- */
+
+/* build fixed huffman trees */
+tinf_build_fixed_trees(sltree, sdtree);
+
+/* build extra bits and base tables */
+tinf_build_bits_base(length_bits, length_base, 4, 3);
+tinf_build_bits_base(dist_bits, dist_base, 2, 1);
+
+/* fix a special case */
+length_bits[28] = 0;
+length_base[28] = 258;
+
+return tinf_uncompress;
+
+})();
+async function inflate(b64, n) {
+  const bin = atob(b64.replace(/-/g, '+').replace(/_/g, '/'));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  if (window.DecompressionStream) {
+    try {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return JSON.parse(await new Response(stream).text());
+    } catch (e) { if (!n) throw e; }
+  }
+  // الجوالات الأقدم: فك الضغط بمكتبة صغيرة مضمّنة
+  const out = new Uint8Array(+n || bytes.length * 12);
+  const res = tinyInflate(bytes, out);
+  return JSON.parse(new TextDecoder('utf-8').decode(res));
+}
+async function loadBank() {
+  const el = document.getElementById('bank-data');
+  if (el) return JSON.parse(el.textContent);
+  const m = location.hash.match(/[#&]d=([^&]+)/), nn = location.hash.match(/[#&]n=(\d+)/);
+  if (m) return await inflate(m[1], nn && nn[1]);
+  return null;
+}
+function letter(i) { const L = B.letters || 'en'; return L === 'ar' ? 'أبجدهوزح'[i] : L === 'num' ? String(i + 1) : 'abcdefgh'[i]; }
+function seeded(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function shuffledIdx(n, seed) { const r = seeded(seed), a = [...Array(n).keys()]; for (let k = 0; k < 6; k++) { for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } if (n < 2 || a.some((x, i) => x !== i)) break; } return a; }
+
+/* ===== رسم سؤال: mode = none | mark | only ===== */
+function mk(h, style) { const st = style || 'color'; return `<span class="mk mk-${st}">${h}</span>`; }
+function qBody(q, i, mode, style, forPrint) {
+  const show = mode !== 'none';
+  let stem = md(q.s), body = '';
+  const A = t => `<div class="ansl">الإجابة: ${mk(t, style)}</div>`;
+  const optsHTML = (arr, correct) => forPrint
+    ? `<table class="po"><tr>${arr.map((t, k) => `<td style="width:${Math.floor(100 / Math.min(2, arr.length))}%">${(show && k === correct) ? mk(t, style) : t}</td>${k % 2 === 1 && k < arr.length - 1 ? '</tr><tr>' : ''}`).join('')}</tr></table>`
+    : `<div class="opts">${arr.map((t, k) => `<div class="opt">${(show && k === correct) ? mk(t, style) : t}</div>`).join('')}</div>`;
+  switch (q.t) {
+    case 'mcq': {
+      const arr = q.o.map((o, k) => `${letter(k)}) ${md(o)}`);
+      body = mode === 'only' ? A(md(q.o[q.a])) : optsHTML(arr, q.a); break;
+    }
+    case 'tf': {
+      const w = q.a ? 'صح' : 'خطأ';
+      body = mode === 'only' ? A(w) : optsHTML([`${letter(0)}) صح`, `${letter(1)}) خطأ`], q.a ? 0 : 1); break;
+    }
+    case 'fill': { let k = 0; stem = stem.replace(/_{3,}|\.{5,}/g, () => show ? ' ' + mk(esc((q.as || [])[k++] || ''), style) + ' ' : '..........................'); break; }
+    case 'match': {
+      if (show) body = `<table class="mt"><tr><th>العمود (أ)</th><th>ما يقابله</th></tr>${q.p.map(p => `<tr><td>${md(p.a)}</td><td>${mk(md(p.b), style)}</td></tr>`).join('')}</table>`;
+      else { const ord = shuffledIdx(q.p.length, i * 31 + 7); body = `<table class="mt"><tr><th>#</th><th>العمود (أ)</th><th>الرقم</th><th>العمود (ب)</th></tr>${q.p.map((p, r) => `<tr><td>${r + 1}</td><td>${md(p.a)}</td><td style="width:3.5rem"></td><td>${md(q.p[ord[r]].b)}</td></tr>`).join('')}</table>`; }
+      break;
+    }
+    case 'order': {
+      if (show) body = q.i.map((t, k) => `<div>${mk(String(k + 1), style)} ${md(t)}</div>`).join('');
+      else { const ord = shuffledIdx(q.i.length, i * 17 + 3); body = ord.map(k => `<div>(&nbsp;&nbsp;&nbsp;) ${md(q.i[k])}</div>`).join(''); }
+      break;
+    }
+    default:
+      body = show ? A(md(q.x || '')) : (forPrint ? '<div class="pline"></div><div class="pline"></div>' : '');
+  }
+  return { stem, body };
+}
+function detailHTML(q) {
+  const parts = [];
+  if (q.d) parts.push(`<h4>الحل التفصيلي</h4>${md(q.d)}`);
+  else if (q.e) parts.push(`<h4>الشرح</h4>${md(q.e)}`);
+  return parts.length ? `<div class="detail">${parts.join('')}</div>` : '';
+}
+
+/* ===== القائمة ===== */
+function visible() {
+  const fu = $('#fUnit').value, ft = $('#fType').value, tx = $('#fText').value.trim();
+  return B.q.map((q, i) => [q, i]).filter(([q]) => (!fu || q.u === fu) && (!ft || q.t === ft) && (!tx || JSON.stringify(q).includes(tx)));
+}
+function render() {
+  const list = visible();
+  $('#list').innerHTML = list.length ? list.map(([q, i]) => {
+    const mode = view === 'practice' ? (revealed.has(i) ? 'mark' : 'none') : view;
+    const { stem, body } = qBody(q, i, mode, 'color', false);
+    const hasDet = q.d || q.e;
+    return `<div class="q ${picked.has(i) ? 'picked' : ''}" data-i="${i}">
+      <div class="qh"><input type="checkbox" class="pick" ${picked.has(i) ? 'checked' : ''} aria-label="تحديد السؤال ${i + 1}"><span class="qn">${i + 1}</span>
+        <span class="tag t">${TYPES[q.t] || ''}</span>${q.u && B.units[q.u] ? `<span class="tag">${esc(B.units[q.u])}</span>` : ''}<span class="sp"></span></div>
+      <div class="stem">${stem}</div>${body}
+      <div class="qa">${view === 'practice' ? `<button data-act="reveal">${revealed.has(i) ? 'إخفاء الإجابة' : 'أظهر الإجابة'}</button>` : ''}${hasDet ? `<button data-act="detail">${opened.has(i) ? 'إخفاء الحل' : (q.d ? 'الحل التفصيلي' : 'الشرح')}</button>` : ''}</div>
+      ${opened.has(i) ? detailHTML(q) : ''}
+    </div>`;
+  }).join('') : '<div class="empty">لا توجد أسئلة مطابقة للبحث.</div>';
+  $('#selCount').textContent = picked.size ? `المحدد ${picked.size} سؤالًا` : `${list.length} سؤالًا ظاهرًا — حدّد أسئلة لطباعتها وحدها، أو اطبع الظاهر كله`;
+}
+
+/* ===== الطباعة وWord ===== */
+function chosen() { const idx = picked.size ? [...picked].sort((a, b) => a - b) : visible().map(x => x[1]); return idx.map(i => [B.q[i], i]); }
+function printHTML(mode, withDet, style) {
+  const items = chosen();
+  const atEnd = withDet && mode === 'none';   // بلا إجابات: الحلول ملحق في النهاية حتى لا تكشف الإجابة
+  let qs = items.map(([q, i], n) => { const { stem, body } = qBody(q, i, mode, style, true); return `<div class="pq"><div class="ps">${n + 1}. ${stem}</div>${body}${withDet && !atEnd ? detailHTML(q) : ''}</div>`; }).join('');
+  if (atEnd) qs += `<div style="page-break-before:always;break-before:page"></div><h1>الحلول التفصيلية</h1>` + items.map(([q], n) => `<div class="pq"><div class="ps">${n + 1}.</div>${detailHTML(q) || '<div class="detail">—</div>'}</div>`).join('');
+  const sub = [B.course, B.teacher ? 'إعداد: ' + B.teacher : '', `${items.length} سؤالًا`, mode === 'none' ? 'بدون إجابات' : mode === 'only' ? 'الأسئلة والإجابات' : 'مع الإجابات'].filter(Boolean).join(' — ');
+  return `<div class="pp"><h1>${esc(B.title)}</h1><div class="sub">${esc(sub)}</div>${qs}</div>`;
+}
+let outKind = 'print';
+function openOut(kind) {
+  outKind = kind;
+  $('#outTitle').textContent = kind === 'print' ? 'الطباعة أو الحفظ PDF' : 'تنزيل ملف Word';
+  const n = picked.size || visible().length;
+  $('#outWhat').textContent = (picked.size ? `الأسئلة المحددة: ${n}` : `كل الأسئلة الظاهرة: ${n}`) + '. اختر شكل الورقة:';
+  const m = view === 'practice' ? 'none' : view; $$('input[name=om]').forEach(r => r.checked = r.value === m);
+  $('#oDetail').disabled = !B.q.some(q => q.d || q.e);
+  $('#outDlg').hidden = false;
+}
+async function doOut() {
+  const mode = $$('input[name=om]').find(r => r.checked).value, withDet = $('#oDetail').checked, style = $('#oStyle').value;
+  $('#outDlg').hidden = true;
+  const html = printHTML(mode, withDet, style);
+  if (outKind === 'print') { $('#printArea').innerHTML = html; setTimeout(() => window.print(), 120); return; }
+  await exportDocx(html, mode);
+}
+window.addEventListener('afterprint', () => $('#printArea').innerHTML = '');
+
+/* محوّل Word: منسوخ من تطبيق مُعِدّ الاختبارات */
+const BLOCK_TAGS = new Set(['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'TABLE', 'UL', 'OL', 'LI', 'SECTION', 'HR']);
+function isBlock(el) { return el.nodeType === 1 && (BLOCK_TAGS.has(el.tagName) || (el.tagName === 'IMG' && el.parentElement.children.length === 1)); }
+function rgbHex(c) { const m = String(c).match(/\d+/g); if (!m) return undefined; const h = m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join(''); return h === '000000' ? undefined : h; }
+function alignOf(D, el) {
+  const a = getComputedStyle(el).textAlign;
+  if (a === 'center') return D.AlignmentType.CENTER;
+  if (a === 'left' || a === 'end') return D.AlignmentType.END;
+  if (a === 'justify') return D.AlignmentType.BOTH;
+  return D.AlignmentType.START;
+}
+function dataUrlBytes(u) { const b = atob(u.split(',')[1]); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+
+function runsOf(D, node, out = []) {
+  node.childNodes.forEach(n => {
+    if (n.nodeType === 3) {
+      const t = n.textContent.replace(/\s+/g, ' ');
+      if (!t.trim() && !out.length) return;
+      const st = getComputedStyle(n.parentElement);
+      const px = parseFloat(st.fontSize) || 16, sz = Math.round(px * 0.75 * 2);
+      const bold = parseInt(st.fontWeight) >= 600, und = /underline/.test(st.textDecorationLine);
+      const fam = (st.fontFamily.split(',')[0] || '').replace(/["']/g, '').trim();
+      // الخط العربي للنص العربي، وخط لاتيني مضمون للأرقام والحروف الإنجليزية
+      const latinOk = /^(Traditional Arabic|Simplified Arabic|Arial|Times New Roman|Tahoma)$/.test(fam);
+      const latin = latinOk ? fam : (/Cairo|Tajawal|Kufi/.test(fam) ? 'Arial' : 'Times New Roman');
+      const mkEl = n.parentElement.closest('.mk');
+      const extra = {};
+      if (mkEl && mkEl.classList.contains('mk-circle')) extra.border = { style: D.BorderStyle.SINGLE, size: 10, color: 'C62828', space: 1 };
+      if (mkEl && mkEl.classList.contains('mk-highlight')) extra.highlight = 'yellow';
+      // قسّم النص إلى مقاطع عربية وغير عربية: لكل مقطع خطه واتجاهه
+      const AR = /[\u0590-\u08FF\uFB50-\uFEFF]/;
+      const chunks = t.match(/[\u0590-\u08FF\uFB50-\uFEFF][\u0590-\u08FF\uFB50-\uFEFF\s\u200F\u200E\u060C\u061B\u061F.,:؛()«»\-–]*|[^\u0590-\u08FF\uFB50-\uFEFF]+/g) || [t];
+      chunks.forEach(ch => {
+        const ar = AR.test(ch);
+        const fnt = fam ? (ar ? { ascii: latin, hAnsi: latin, cs: fam, eastAsia: fam } : { ascii: latin, hAnsi: latin, cs: latin, eastAsia: latin }) : undefined;
+        out.push(new D.TextRun(Object.assign({ text: ch, bold, boldComplexScript: bold, underline: und ? {} : undefined, size: sz, sizeComplexScript: sz, color: rgbHex(st.color), rightToLeft: ar, font: fnt }, extra)));
+      });
+    } else if (n.nodeType === 1) {
+      if (n.tagName === 'BR') out.push(new D.TextRun({ break: 1 }));
+      else if (n.tagName === 'IMG') { if (n.src.startsWith('data:')) out.push(new D.ImageRun({ data: dataUrlBytes(n.src), transformation: { width: Math.max(10, n.width || 80), height: Math.max(10, n.height || 80) } })); }
+      else if (n.classList.contains('c')) { const L = n.textContent.trim(); const map = 'abcdefgh'.indexOf(L); out.push(new D.TextRun({ text: n.classList.contains('fill') ? ' ● ' : (map >= 0 ? ' ' + String.fromCharCode(0x24D0 + map) + ' ' : ' (' + L + ') '), size: 26, sizeComplexScript: 26 })); }
+      else if (n.classList.contains('box')) out.push(new D.TextRun({ text: '☐ ', size: 24 }));
+      else if (!isBlock(n)) runsOf(D, n, out);
+    }
+  });
+  return out;
+}
+function para(D, el, runs, extra = {}) {
+  const st = getComputedStyle(el);
+  const o = { bidirectional: true, alignment: alignOf(D, el), children: runs, spacing: { before: Math.round((parseFloat(st.marginTop) || 0) * 15), after: Math.round((parseFloat(st.marginBottom) || 0) * 15), line: 300 } };
+  if (el.classList.contains('pline')) { o.border = { bottom: { style: D.BorderStyle.DOTTED, size: 6, color: '555555' } }; o.spacing.before = 260; o.children = [new D.TextRun(' ')]; }
+  if (el.classList.contains('sec-title') || (el.classList.contains('minimal-hdr'))) o.border = { bottom: { style: D.BorderStyle.SINGLE, size: 8, color: '000000' } };
+  return new D.Paragraph(Object.assign(o, extra));
+}
+function convertBlocks(D, el, k) {
+  const out = []; let inline = null;
+  const flush = () => { if (inline && inline.runs.length) out.push(para(D, el, inline.runs)); inline = null; };
+  el.childNodes.forEach(n => {
+    if (n.nodeType === 1 && n.classList && n.classList.contains('pbreak')) { flush(); out.push(new D.Paragraph({ children: [new D.PageBreak()] })); }
+    else if (n.nodeType === 1 && n.tagName === 'TABLE') { flush(); out.push(convertTable(D, n, k)); }
+    else if (n.nodeType === 1 && isBlock(n)) {
+      flush();
+      const hasBlock = [...n.children].some(isBlock);
+      if (n.tagName === 'IMG') out.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: runsOf(D, { childNodes: [n] }) }));
+      else if (hasBlock) { const sub = convertBlocks(D, n, k); out.push(...(sub.length ? sub : [])); }
+      else out.push(para(D, n, runsOf(D, n)));
+    } else {
+      if (n.nodeType === 3 && !n.textContent.trim()) return;
+      inline = inline || { runs: [] };
+      runsOf(D, { childNodes: [n] }, inline.runs);
+    }
+  });
+  flush();
+  return out;
+}
+function convertTable(D, t, k) {
+  const tw = Math.round(t.offsetWidth * k);
+  const bordered = el => { const s = getComputedStyle(el); return parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderRightWidth) > 0; };
+  const rows = [...t.rows].map(tr => new D.TableRow({
+    cantSplit: true,
+    children: [...tr.cells].map(td => {
+      const st = getComputedStyle(td);
+      const kids = convertBlocks(D, td, k);
+      const b = bordered(td) ? { style: D.BorderStyle.SINGLE, size: Math.max(4, Math.round(parseFloat(st.borderTopWidth) * 6)), color: '000000' } : { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+      const bg = rgbHex(st.backgroundColor);
+      return new D.TableCell({
+        children: kids.length ? kids : [new D.Paragraph({ bidirectional: true, children: [] })],
+        columnSpan: td.colSpan > 1 ? td.colSpan : undefined, rowSpan: td.rowSpan > 1 ? td.rowSpan : undefined,
+        width: { size: Math.round(td.offsetWidth * k), type: D.WidthType.DXA },
+        verticalAlign: st.verticalAlign === 'top' ? D.VerticalAlign.TOP : D.VerticalAlign.CENTER,
+        shading: bg && st.backgroundColor !== 'rgba(0, 0, 0, 0)' ? { fill: bg, type: D.ShadingType.CLEAR, color: 'auto' } : undefined,
+        margins: { top: 30, bottom: 30, left: 80, right: 80 },
+        borders: { top: b, bottom: b, left: b, right: b }
+      });
+    })
+  }));
+  const tb = bordered(t) ? { style: D.BorderStyle.SINGLE, size: 10, color: '000000' } : { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+  // شبكة الأعمدة من الصف الأكثر خلايا
+  const gridRow = [...t.rows].reduce((best, r) => { const n = [...r.cells].reduce((a, c) => a + c.colSpan, 0); return n > best.n ? { n, r } : best; }, { n: 0, r: null });
+  let cols = gridRow.r ? [...gridRow.r.cells].flatMap(c => Array.from({ length: c.colSpan }, () => Math.round(c.offsetWidth * k / c.colSpan))) : [];
+  const sumC = cols.reduce((a, b) => a + b, 0) || 1; cols = cols.map(c => Math.round(c * tw / sumC));
+  return new D.Table({ rows, width: { size: tw, type: D.WidthType.DXA }, columnWidths: cols, layout: D.TableLayoutType.FIXED, visuallyRightToLeft: true, borders: { top: tb, bottom: tb, left: tb, right: tb, insideHorizontal: { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, insideVertical: { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' } } });
+}
+
+
+
+async function exportDocx(html, mode) {
+  for (let i = 0; i < 20 && !window.docx; i++) await sleep(250);
+  if (!window.docx) return toast('تعذّر تحميل مكتبة Word. تحقق من الاتصال بالإنترنت.');
+  const D = window.docx;
+  const stage = document.createElement('div');
+  stage.style.cssText = 'position:absolute;left:-12000px;top:0;width:186mm;display:block';
+  stage.innerHTML = html; document.body.appendChild(stage); await sleep(60);
+  try {
+    const pg = stage.firstElementChild, k = (11906 - 2 * 680) / pg.clientWidth;
+    const doc = new D.Document({
+      styles: { default: { document: { run: { font: 'Traditional Arabic', size: 26, sizeComplexScript: 26, rightToLeft: true }, paragraph: { bidirectional: true } } } },
+      sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 680, bottom: 680, left: 680, right: 680 } } }, children: convertBlocks(D, pg, k) }]
+    });
+    const blob = await D.Packer.toBlob(doc);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = (B.title || 'بنك أسئلة').replace(/[\\/:*?"<>|#&']/g, ' ').trim() + (mode === 'none' ? ' - بدون إجابات' : mode === 'only' ? ' - الأسئلة والإجابات' : ' - مع الإجابات') + '.docx';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  } catch (e) { console.error(e); toast('تعذّر إنشاء ملف Word'); }
+  stage.remove();
+}
+
+/* ===== البدء ===== */
+(async function init() {
+  try { B = await loadBank(); } catch (e) { console.error(e); }
+  if (!B || !Array.isArray(B.q)) {
+    $('#title').textContent = 'لم يُعثر على بنك أسئلة';
+    $('#list').innerHTML = '<div class="empty">الرابط ناقص أو تالف. اطلب من معلمك الرابط كاملًا، أو افتح ملف صفحة البنك الذي أرسله.</div>';
+    $('.bar').hidden = true; return;
+  }
+  B.units = B.units || {};
+  if (/FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|musical_ly|WhatsApp|Twitter|; wv\)/i.test(navigator.userAgent)) $('#inapp').hidden = false;
+  document.title = B.title;
+  $('#title').textContent = B.title;
+  $('#meta').textContent = [B.course, B.teacher ? 'إعداد: ' + B.teacher : '', `${B.q.length} سؤالًا`].filter(Boolean).join(' — ');
+  if (B.note) { $('#note').hidden = false; $('#note').textContent = B.note; }
+  $('#foot').textContent = 'أُعدّ هذا البنك بمُعِدّ الاختبارات' + (B.created ? ' — ' + B.created : '');
+  const us = Object.entries(B.units).filter(([id]) => B.q.some(q => q.u === id));
+  $('#fUnit').innerHTML = '<option value="">كل الوحدات</option>' + us.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
+  $('#fUnit').hidden = us.length < 2;
+  const ts = Object.keys(TYPES).filter(t => B.q.some(q => q.t === t));
+  $('#fType').innerHTML = '<option value="">كل الأنواع</option>' + ts.map(t => `<option value="${t}">${TYPES[t]}</option>`).join('');
+  $('#detAll').hidden = !B.q.some(q => q.d || q.e);
+  render();
+  $('#modes').onclick = e => { const m = e.target.dataset.m; if (!m) return; view = m; $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); render(); };
+  ['#fUnit', '#fType'].forEach(s => $(s).onchange = render); $('#fText').oninput = render;
+  $('#list').addEventListener('click', e => {
+    const card = e.target.closest('.q'); if (!card) return; const i = +card.dataset.i;
+    if (e.target.classList.contains('pick')) { e.target.checked ? picked.add(i) : picked.delete(i); card.classList.toggle('picked', e.target.checked); render(); return; }
+    const act = e.target.dataset.act;
+    if (act === 'reveal') { revealed.has(i) ? revealed.delete(i) : revealed.add(i); render(); }
+    if (act === 'detail') { opened.has(i) ? opened.delete(i) : opened.add(i); render(); }
+  });
+  $('#selAll').onclick = () => { visible().forEach(([, i]) => picked.add(i)); render(); };
+  $('#selNone').onclick = () => { picked.clear(); render(); };
+  $('#detAll').onclick = () => { const all = visible().filter(([q]) => q.d || q.e); const allOpen = all.every(([, i]) => opened.has(i)); all.forEach(([, i]) => allOpen ? opened.delete(i) : opened.add(i)); $('#detAll').textContent = allOpen ? 'إظهار كل الحلول' : 'إخفاء كل الحلول'; render(); };
+  $('#printBtn').onclick = () => openOut('print'); $('#wordBtn').onclick = () => openOut('word');
+  $('#outCancel').onclick = () => $('#outDlg').hidden = true; $('#outGo').onclick = doOut;
+})();
+</script>
+</body>
+</html>
