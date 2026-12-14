@@ -643,8 +643,8 @@ function openStudy(from) {
   const cn = courseName() || (from === 'bank' ? ($('#bankCourse').value || '').split(' — ')[0] : '');
   $('#stTitle').value = S.cfg.studyTitle && S.cfg.studyTitleFor === cn ? S.cfg.studyTitle : `بنك أسئلة لمذاكرة مادة ${cn || '..........'}`;
   $('#stTeacher').value = S.header.trainer || '';
-  $('#stOut').hidden = true;
-  studyStatus();
+  $('#stOut').hidden = true; $('#stShort').hidden = true;
+  studyStatus(); renderPub();
   $('#studyDlg').hidden = false; document.body.style.overflow = 'hidden';
 }
 function studyStatus() {
@@ -697,18 +697,117 @@ async function downloadStudyFile() {
   let tpl;
   try { tpl = await (await fetch('study.html', { cache: 'no-cache' })).text(); } catch (e) { return toast('تعذّر تجهيز الصفحة. افتح التطبيق من رابطه على الإنترنت.'); }
   const json = JSON.stringify(d).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-  const html = tpl.replace('<!--BANK_DATA-->', `<script id="bank-data" type="application/json">${json}</script>`).replace(/<title>[^<]*<\/title>/, `<title>${esc(d.title)}</title>`);
-  const name = (prompt('اسم الملف (يُفضّل بحروف إنجليزية ليكون الرابط قصيرًا):', 'bank-' + new Date().toISOString().slice(0, 10)) || '').trim();
+  const html = tpl.replace('<!--BANK_DATA-->', `<script id="bank-data" type="application/json">${json}</script>`).replace(/<title>[^<]*<\/title>/, `<title>${esc(d.title)}</title><meta property="og:title" content="${esc(d.title)}">`).replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc([d.course, d.q.length + ' سؤالًا مع الإجابات والحلول'].filter(Boolean).join(' — '))}">`);
+  const def = S.cfg.studyFile || ('bank-' + new Date().toISOString().slice(0, 10));
+  const name = (prompt('اسم الملف بحروف إنجليزية (يصير جزءًا من الرابط). لتحديث بنك سبق رفعه اكتب الاسم نفسه:', def) || '').trim();
   if (!name) return;
-  download(name.replace(/\.html?$/i, '').replace(/[\\/:*?"<>|#&'\s]+/g, '-') + '.html', html, 'text/html;charset=utf-8');
-  toast('نُزّل الملف. ارفعه إلى مجلد study في مستودعك، أو أرسله للطلاب مباشرة.', 6000);
+  const clean = name.replace(/\.html?$/i, '').replace(/[^A-Za-z0-9_\-\u0600-\u06FF]+/g, '-').replace(/^-+|-+$/g, '') || 'bank';
+  S.cfg.studyFile = clean; save();
+  download(clean + '.html', html, 'text/html;charset=utf-8');
+  const shortUrl = new URL(encodeURI(clean) + '.html', location.href).href;
+  $('#stShortUrl').value = shortUrl; $('#stShort').hidden = false;
+  if (/[\u0600-\u06FF]/.test(clean)) toast('الاسم بحروف عربية سيجعل الرابط طويلًا عند المشاركة؛ الأفضل حروف إنجليزية.', 6000);
 }
+/* ===== الرابط الثابت: البنك محفوظ على خدمة صاحب التطبيق ويتحدث بضغطة ===== */
+function bankSvc() { return String((window.QGEN_CONFIG || {}).bankService || '').trim().replace(/\/+$/, ''); }
+function pubList() { return store.get('qgen.published', []); }
+function pubSaveList(l) { store.set('qgen.published', l); }
+function pubSrcKey() { const v = $('#stSource').value; return v === 'exam' ? 'exam:' + (courseName() || '') : 'bank:' + v; }
+function pubUrl(id) { return new URL('study.html', location.href).href + '?b=' + id; }
+function pubSelected() { const id = $('#stPub').value; return id ? pubList().find(p => p.id === id) : null; }
+function fmtTime(ms) { try { return new Date(ms).toLocaleString('ar-SA-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return new Date(ms).toLocaleString(); } }
+function renderPub(selectId) {
+  const on = !!bankSvc();
+  $('#stFixed').hidden = !on; $('#stFixedHelp').hidden = !on;
+  $('#stLink').classList.toggle('primary', !on);
+  if (!on) return;
+  const list = pubList(), key = pubSrcKey();
+  const sel = selectId !== undefined ? selectId : ((list.find(p => p.src === key) || {}).id || '');
+  $('#stPub').innerHTML = '<option value="">＋ رابط جديد</option>' + list.slice().sort((a, b) => b.updated - a.updated)
+    .map(p => `<option value="${esc(p.id)}">${esc(p.title)} — ${p.n || 0} سؤالًا (${esc(p.id)})</option>`).join('');
+  $('#stPub').value = list.some(p => p.id === sel) ? sel : '';
+  showPub();
+}
+function showPub() {
+  const p = pubSelected();
+  $('#stPublish').textContent = p ? 'تحديث الرابط الثابت' : 'نشر رابط ثابت';
+  $('#stUnpub').hidden = !p; $('#stPubOut').hidden = !p;
+  if (p) { $('#stPubUrl').value = pubUrl(p.id); $('#stPubInfo').textContent = `آخر تحديث: ${fmtTime(p.updated)} — ${p.n || 0} سؤالًا.`; }
+}
+async function svcFetch(path, opt = {}) {
+  let res;
+  try { res = await fetch(bankSvc() + path, opt); } catch (e) { throw new Error('تعذّر الاتصال بخدمة الروابط. تأكد من الإنترنت ثم أعد المحاولة.'); }
+  let body = null; try { body = await res.json(); } catch (e) {}
+  if (res.ok) return body || {};
+  const msg = {
+    401: 'رمز التعديل مفقود.', 403: 'لا تملك صلاحية تعديل هذا الرابط من هذا الجهاز (رمز التعديل غير صحيح).',
+    404: 'هذا الرابط لم يعد موجودًا على الخدمة.', 413: 'البنك أكبر من الحد المسموح (نحو 1.5 م.ب). جرّب إلغاء «تضمين الشرح المختصر» أو قسّم البنك إلى رابطين.',
+    429: 'بلغت خدمة الروابط حدها اليومي المجاني. حاول بعد منتصف الليل بتوقيت غرينتش (الثالثة فجرًا بتوقيت السعودية).'
+  }[res.status] || `خطأ من خدمة الروابط (${res.status})${body && body.message ? ': ' + body.message : ''}.`;
+  const err = new Error(msg); err.status = res.status; throw err;
+}
+async function publishFixed() {
+  const d = studyData(); if (!d.q.length) return toast('المصدر لا يحوي أسئلة.');
+  const p = pubSelected(), btn = $('#stPublish'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = p ? 'جارٍ التحديث…' : 'جارٍ النشر…';
+  const body = JSON.stringify(d), headers = { 'Content-Type': 'application/json' };
+  try {
+    const list = pubList();
+    if (p) {
+      try {
+        const r = await svcFetch('/b/' + p.id, { method: 'PUT', headers: { ...headers, Authorization: 'Bearer ' + p.key }, body });
+        Object.assign(list.find(x => x.id === p.id), { title: d.title, n: d.q.length, updated: r.updated || Date.now(), src: pubSrcKey() });
+        pubSaveList(list); renderPub(p.id); toast('✓ تحدّث الرابط. يرى الطلاب الأسئلة الجديدة في الرابط نفسه.', 5000);
+      } catch (e) {
+        if (e.status !== 404) throw e;
+        if (!confirm('هذا الرابط حُذف من الخدمة. أأنشر رابطًا جديدًا بدلًا منه؟ (سيتغير الرابط، فأرسل الجديد للطلاب)')) return;
+        pubSaveList(list.filter(x => x.id !== p.id)); $('#stPub').value = ''; btn.disabled = false; return publishFixed();
+      }
+    } else {
+      const r = await svcFetch('/b', { method: 'POST', headers, body });
+      list.push({ id: r.id, key: r.key, title: d.title, n: d.q.length, src: pubSrcKey(), updated: r.updated || Date.now() });
+      pubSaveList(list); renderPub(r.id); toast('✓ نُشر الرابط الثابت. انسخه وأرسله للطلاب.', 5000);
+    }
+  } catch (e) { toast(e.message, 7000); }
+  finally { btn.disabled = false; if (btn.textContent.startsWith('جارٍ')) btn.textContent = label; showPub(); }
+}
+async function unpublishFixed() {
+  const p = pubSelected(); if (!p) return;
+  if (!confirm(`حذف الرابط «${p.title}» نهائيًا؟ لن يفتحه الطلاب بعد ذلك، ولا يمكن التراجع.`)) return;
+  try { await svcFetch('/b/' + p.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + p.key } }); }
+  catch (e) { if (e.status !== 404) return toast(e.message, 7000); }
+  pubSaveList(pubList().filter(x => x.id !== p.id)); renderPub(''); toast('حُذف الرابط.');
+}
+async function copyText(text, btn, done = '✓ نُسخ') {
+  try { await navigator.clipboard.writeText(text); } catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  if (btn) { const old = btn.textContent; btn.textContent = done; setTimeout(() => btn.textContent = old, 1800); }
+}
+async function addPubKey() {
+  const raw = $('#stKeyIn').value.trim(), m = raw.match(/^([A-Za-z0-9]{6,16})\.([A-Za-z0-9]{16,64})$/);
+  if (!m) return toast('رمز التعديل غير صالح. انسخه كاملًا من الجهاز الآخر.');
+  try {
+    const d = await svcFetch('/b/' + m[1]);
+    const list = pubList().filter(x => x.id !== m[1]);
+    list.push({ id: m[1], key: m[2], title: d.title || 'بنك أسئلة', n: (d.q || []).length, src: '', updated: Date.now() });
+    pubSaveList(list); $('#stKeyIn').value = ''; renderPub(m[1]);
+    toast('أُضيف الرابط. اختر المصدر ثم اضغط «تحديث الرابط الثابت».', 5000);
+  } catch (e) { toast(e.message, 6000); }
+}
+
 function bindStudy() {
-  $('#stSource').onchange = studyStatus;
+  $('#stSource').onchange = () => { studyStatus(); renderPub(); };
+  $('#stPub').onchange = showPub;
+  $('#stPublish').onclick = publishFixed;
+  $('#stUnpub').onclick = unpublishFixed;
+  $('#stPubCopy').onclick = () => copyText($('#stPubUrl').value, $('#stPubCopy'));
+  $('#stPubOpen').onclick = () => window.open($('#stPubUrl').value, '_blank');
+  $('#stKeyCopy').onclick = () => { const p = pubSelected(); if (!p) return toast('اختر رابطًا منشورًا أولًا.'); copyText(p.id + '.' + p.key, $('#stKeyCopy')); };
+  $('#stKeyAdd').onclick = addPubKey;
   $('#stLink').onclick = makeStudyLink;
   $('#stFile').onclick = downloadStudyFile;
   $('#stPreview').onclick = async () => { const u = $('#stUrl').value && !$('#stOut').hidden ? $('#stUrl').value : await makeStudyLink(); if (u) window.open(u, '_blank'); };
   $('#stCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#stUrl').value); } catch (e) { $('#stUrl').select(); document.execCommand('copy'); } $('#stCopy').textContent = '✓ نُسخ'; setTimeout(() => $('#stCopy').textContent = 'نسخ الرابط', 1800); };
+  $('#stShortCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#stShortUrl').value); } catch (e) { $('#stShortUrl').select(); document.execCommand('copy'); } $('#stShortCopy').textContent = '✓ نُسخ'; setTimeout(() => $('#stShortCopy').textContent = 'نسخ', 1800); };
   $('#stClose').onclick = () => { $('#studyDlg').hidden = true; document.body.style.overflow = ''; };
 }
 
