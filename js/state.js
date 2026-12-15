@@ -167,7 +167,7 @@ function saveState() {
     units: S.units, cfg: S.cfg, header: S.header, spec: S.spec, questions: S.questions
   });
   const list = projList(), it = list.find(p => p.id === PID);
-  if (it) { it.name = projLabelOf(S.header, S.doc); it.n = S.questions.length; it.updated = Date.now(); store.set('qgen.projects', list); }
+  if (it) { it.name = it.custom || projLabelOf(S.header, S.doc); it.n = S.questions.length; it.updated = Date.now(); store.set('qgen.projects', list); }
   if (typeof renderProjTabs === 'function') renderProjTabs();
 }
 function loadState() {

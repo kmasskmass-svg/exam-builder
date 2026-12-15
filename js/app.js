@@ -973,8 +973,8 @@ function showInstallHelp() {
 function initVideo() {
   const dlg = $('#vidDlg'), v = $('#vidPlayer');
   if (!dlg) return;
-  const close = () => { dlg.hidden = true; try { v.pause(); } catch (e) {} };
-  $('#vidBtn').onclick = () => { dlg.hidden = false; };
+  const close = () => { dlg.hidden = true; v.removeAttribute('src'); };   // إفراغ المصدر يوقف الفيديو
+  $('#vidBtn').onclick = () => { v.src = v.dataset.src; dlg.hidden = false; };
   $('#vidClose').onclick = close;
   dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.hidden) close(); });
@@ -1017,6 +1017,7 @@ function renderProjTabs() {
   const list = projList();
   box.innerHTML = list.map(p => `<div class="ptab${p.id === PID ? ' on' : ''}" data-pid="${p.id}" role="tab" aria-selected="${p.id === PID}" tabindex="0" title="${esc(p.name)}">
       <span class="pt-name">${esc(p.name)}</span><span class="pt-n">${p.n || 0}</span>
+      ${p.id === PID ? `<button class="pt-x pt-ren" data-ren="${p.id}" title="تغيير اسم اللسان" aria-label="تغيير اسم المادة ${esc(p.name)}">✎</button>` : ''}
       <button class="pt-x" data-del="${p.id}" title="حذف هذه المادة" aria-label="حذف المادة ${esc(p.name)}">×</button></div>`).join('')
     + `<button class="ptab add" id="projAdd" type="button">＋ مادة جديدة</button>`;
 }
@@ -1058,14 +1059,26 @@ async function deleteProject(id) {
   else if (id === PID) { PID = rest[rest.length - 1].id; store.set('qgen.active', PID); loadState(); await loadDocBytes(); renderAll(); goStep(S.questions.length ? 5 : 1); }
   renderProjTabs(); toast(`حُذفت المادة «${it.name}».`);
 }
+function renameProject(id) {
+  const list = projList(), it = list.find(p => p.id === id); if (!it) return;
+  const v = prompt('اسم اللسان (اتركه فارغًا ليأخذ اسم المقرر من الترويسة تلقائيًا):', it.name);
+  if (v === null) return;
+  const name = v.trim().slice(0, 60);
+  it.custom = name || undefined;
+  it.name = name || projLabelOf(id === PID ? S.header : (store.get(projKey(id), {}) || {}).header, id === PID ? S.doc : null);
+  store.set('qgen.projects', list); renderProjTabs();
+  toast(name ? 'غُيّر اسم اللسان.' : 'رجع اسم اللسان إلى اسم المقرر.');
+}
 function bindProjects() {
   const box = $('#projTabs');
   box.addEventListener('click', e => {
     const del = e.target.closest('[data-del]'); if (del) { e.stopPropagation(); deleteProject(del.dataset.del); return; }
+    const ren = e.target.closest('[data-ren]'); if (ren) { e.stopPropagation(); renameProject(ren.dataset.ren); return; }
     if (e.target.closest('#projAdd')) { newProject(); return; }
     const t = e.target.closest('.ptab[data-pid]'); if (t) switchProject(t.dataset.pid);
   });
-  box.addEventListener('keydown', e => { const t = e.target.closest('.ptab[data-pid]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); switchProject(t.dataset.pid); } });
+  box.addEventListener('dblclick', e => { const t = e.target.closest('.ptab[data-pid]'); if (t && !e.target.closest('button')) renameProject(t.dataset.pid); });
+  box.addEventListener('keydown', e => { if (e.key === 'F2') { const t = e.target.closest('.ptab[data-pid]'); if (t) renameProject(t.dataset.pid); return; } const t = e.target.closest('.ptab[data-pid]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); switchProject(t.dataset.pid); } });
   $('#newProjBtn').onclick = newProject;
   $('#resetAll').onclick = () => deleteProject(PID);
 }

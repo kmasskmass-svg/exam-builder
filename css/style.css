@@ -373,6 +373,8 @@ select{max-width:100%}
 .ptab .pt-n{font-size:.78rem;font-weight:700;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 .45rem;line-height:1.6}
 .ptab .pt-x{border:none;background:transparent;color:var(--muted);font-size:1.15rem;line-height:1;width:28px;height:28px;border-radius:50%;cursor:pointer;padding:0;display:inline-grid;place-items:center}
 .ptab .pt-x:hover,.ptab .pt-x:focus-visible{background:#fde2e2;color:#c62828}
+.ptab .pt-ren{font-size:.95rem}
+.ptab .pt-ren:hover,.ptab .pt-ren:focus-visible{background:rgba(255,255,255,.25);color:#fff}
 .ptab.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .ptab.on .pt-n{background:rgba(255,255,255,.22);color:#fff}
 .ptab.on .pt-x{color:#e3f2ee}

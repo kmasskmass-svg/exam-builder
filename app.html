@@ -39,7 +39,7 @@
   <div class="brand">
     <span class="brand-mark">ق</span>
     <div><b>مُعِدّ الاختبارات</b><small>من المنهج إلى ورقة الاختبار</small><span class="author-badge" style="display:flex;width:fit-content;max-width:100%;align-items:center;gap:.45em;margin:4px 0 0;padding:3px 12px;border-radius:999px;background:#fff4d6;border:1.5px solid #d9a93f;color:#6b3f00;font:800 12px/1.7 Tajawal,'Segoe UI',Tahoma,sans-serif;white-space:normal;text-align:right;direction:rtl"><span aria-hidden="true" style="font-size:1.1em">✎</span>إعداد: كليب بن أحمد الزهراني — المدرب بالكلية التقنية بأبها</span></div>
-    <button id="vidBtn" hidden class="install-btn vid-btn" type="button" title="شاهد فيديو شرح التطبيق">▶ <span>شاهد الشرح</span></button>
+    <button id="vidBtn" class="install-btn vid-btn" type="button" title="شاهد فيديو شرح التطبيق">▶ <span>شاهد الشرح</span></button>
     <button id="installBtn" class="install-btn" hidden title="ثبّت التطبيق على جهازك ليفتح في نافذة مستقلة من سطح المكتب">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1Zm-8 15a1 1 0 0 1 1 1v1h14v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>
       <span class="ib-desk">تثبيت على الحاسب</span><span class="ib-mob">تثبيت التطبيق</span>
@@ -377,8 +377,8 @@
   <div class="modal-box" style="max-width:920px">
     <h3>فيديو شرح التطبيق</h3>
     <p class="hint" style="margin-top:0">شرح كامل بالصوت لاستعمال التطبيق، من رفع المنهج إلى رابط الطلاب. يمكنك تسريعه من إعدادات المشغّل.</p>
-    <video id="vidPlayer" controls preload="none" playsinline poster="video/sharh-poster.jpg" style="width:100%;border-radius:10px;background:#000"><source src="video/sharh.mp4" type="video/mp4"></video>
-    <div class="row-actions" style="justify-content:space-between;margin-top:.6rem"><a href="guide.html#video" target="_blank">فيديو الرفع إلى منصة تقني ←</a><button class="ghost" id="vidClose">إغلاق</button></div>
+    <div style="position:relative;width:100%;aspect-ratio:16/9;padding-top:0;border-radius:10px;overflow:hidden;background:#000"><iframe id="vidPlayer" data-src="https://www.youtube-nocookie.com/embed/nFWW6UrThYU?rel=0&modestbranding=1&autoplay=1"  title="شرح تطبيق معد الاختبارات" style="position:absolute;top:0;right:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="row-actions" style="justify-content:space-between;margin-top:.6rem"><span><a href="https://youtu.be/nFWW6UrThYU" target="_blank" rel="noopener">افتحه في يوتيوب</a> · <a href="guide.html#video" target="_blank">فيديو الرفع إلى منصة تقني</a></span><button class="ghost" id="vidClose">إغلاق</button></div>
   </div>
 </div>
 <div id="installDlg" class="modal no-print" hidden>
