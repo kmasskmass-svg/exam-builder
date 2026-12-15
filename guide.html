@@ -79,8 +79,9 @@ kbd{background:#eef0f4;border:1px solid #cfd5df;border-radius:5px;padding:0 .35r
 <div class="wrap">
 <nav class="toc">
   <b>المحتويات</b>
-  <a href="#video" class="hot">▶ الدليل بالفيديو</a>
+  <a href="#video">▶ فيديو الرفع إلى منصة تقني</a>
   <a href="#start">قبل البدء</a>
+  <a href="#tabs" class="hot">★ المواد والألسنة</a>
   <a href="#install">تثبيت التطبيق على الحاسب</a>
   <a href="#s1">١. المنهج والوحدات</a>
   <a href="#s2">٢. الإعداد</a>
@@ -100,6 +101,12 @@ kbd{background:#eef0f4;border:1px solid #cfd5df;border-radius:5px;padding:0 .35r
 <main>
 
 <!-- ===================== قبل البدء ===================== -->
+<section id="sharh" hidden>
+  <h2><span class="no">▶</span>شرح التطبيق بالصوت</h2>
+  <p>شرح كامل بصوت معدّ التطبيق، من رفع المنهج حتى رابط الطلاب الثابت. ويمكنك تسريعه من إعدادات المشغّل.</p>
+  <video controls preload="none" playsinline poster="video/sharh-poster.jpg" style="width:100%;border-radius:12px;border:1px solid var(--line);background:#000"><source src="video/sharh.mp4" type="video/mp4"></video>
+</section>
+
 <section id="video">
   <h2><span class="no">▶</span>الدليل بالفيديو: من المنهج إلى منصة تقني</h2>
   <p>أربع دقائق تعرض الطريقة كلها: رفع المنهج، والإعداد، والتوليد، والمراجعة، والتصدير، ثم إنشاء الاختبار في منصة تقني واستيراد الأسئلة وإضافتها. صُوّر الجزء الثاني من حساب مدرب حقيقي في المنصة.</p>
@@ -111,7 +118,7 @@ kbd{background:#eef0f4;border:1px solid #cfd5df;border-radius:5px;padding:0 .35r
 
 <section id="start">
   <h2>قبل البدء</h2>
-  <p>التطبيق يعمل في المتصفح مباشرة، ولا يحتاج تثبيتًا ولا حسابًا. ما تعمله يُحفظ تلقائيًا في متصفحك على هذا الجهاز، فإن أغلقت الصفحة ثم رجعت وجدت مشروعك كما تركته.</p>
+  <p>التطبيق يعمل في المتصفح مباشرة، ولا يحتاج تثبيتًا ولا حسابًا. ما تعمله يُحفظ تلقائيًا في متصفحك على هذا الجهاز، فإن أغلقت الصفحة ثم رجعت وجدت كل مادة في لسانها كما تركتها.</p>
   <figure><img src="guide/img/topbar.jpg" alt="الشريط العلوي"><figcaption>الشريط العلوي للتطبيق</figcaption></figure>
   <ol class="marks">
     <li><b>المراحل الست:</b> تنتقل بينها بالضغط على اسم المرحلة، أو بزر «التالي» أسفل كل صفحة. المرحلة الحالية بلون أخضر، والمنتهية بدائرة فاتحة.</li>
@@ -119,6 +126,22 @@ kbd{background:#eef0f4;border:1px solid #cfd5df;border-radius:5px;padding:0 .35r
     <li><b>«الشرح بالصور»</b> بجانب عنوان كل مرحلة يفتح قسمها في هذا الدليل مباشرة.</li>
   </ol>
   <div class="tip"><b>المسار المختصر</b>ارفع المنهج ← اختر الوحدات ← حدد نوع الاختبار وعدد الأسئلة ← ولّد ← راجع ← اطبع. والباقي إعدادات اختيارية لها قيم افتراضية مناسبة.</div>
+</section>
+
+<!-- ===================== المواد والألسنة ===================== -->
+<section id="tabs">
+  <h2><span class="no">▦</span>المواد والألسنة: لكل مادة صفحتها</h2>
+  <p>كل مادة تعمل عليها لها <b>لسان</b> مستقل تحت الشريط العلوي، فيه اسمها وعدد أسئلتها. ولكل لسان منهجه وإعداداته وأسئلته وترويسته الخاصة، فلا تختلط أسئلة مادة بأخرى.</p>
+  <figure><img src="guide/img/tabs.jpg" alt="ألسنة المواد"><figcaption>ألسنة المواد: المادة المفتوحة بلون أخضر، والرقم عدد أسئلتها</figcaption></figure>
+  <ol class="marks">
+    <li><b>الدخول إلى مادة موجودة:</b> اضغط لسانها، فتظهر أسئلتها ومنهجها كما تركتها.</li>
+    <li><b>بدء مادة جديدة:</b> اضغط «＋ مادة جديدة» (في آخر الألسنة أو في الشريط العلوي). يُفتح لسان فارغ يبدأ من رفع المنهج، ويأخذ شعار الترويسة وإعداداتك المعتادة، أما اسم المقرر ورمزه والشعبة فتكتبها من جديد.</li>
+    <li><b>اسم اللسان:</b> يأخذه من «اسم المقرر» في الترويسة، أو من اسم ملف المنهج إن لم تكتبه.</li>
+    <li><b>حذف مادة:</b> علامة ✕ على اللسان، أو «حذف المادة المفتوحة من الألسنة» في الإعدادات. يُحذف اللسان وأسئلته من هذا الجهاز فقط.</li>
+  </ol>
+  <div class="tip"><b>قبل الحذف</b>إن كان في المادة أسئلة لم تحفظها في «بنك الأسئلة» فسيعرض عليك التطبيق حفظها أولًا. البنك لا يتأثر بحذف الألسنة، ولا بالرابط الثابت المنشور للطلاب.</div>
+  <div class="tip"><b>على الجوال</b>إذا كثرت المواد فاسحب صف الألسنة يمينًا ويسارًا لتصل إليها كلها.</div>
+  <p>واستيراد ملف مشروع (من «الإخراج» ← استيراد) يفتحه في لسان جديد إن كانت المادة المفتوحة فيها عمل، فلا يُكتب فوقها.</p>
 </section>
 
 <!-- ===================== التثبيت ===================== -->
@@ -595,7 +618,7 @@ kbd{background:#eef0f4;border:1px solid #cfd5df;border-radius:5px;padding:0 .35r
 
 </main>
 </div>
-<footer style="text-align:center;color:#5d6577;padding:1rem 1rem 2rem;font-size:.92rem">مُعِدّ الاختبارات<span class="author-badge" style="display:flex;width:fit-content;margin-left:auto!important;margin-right:auto!important;max-width:100%;align-items:center;gap:.45em;margin:8px 0 0;padding:3px 12px;border-radius:999px;background:#fff4d6;border:1.5px solid #d9a93f;color:#6b3f00;font:800 14px/1.7 Tajawal,'Segoe UI',Tahoma,sans-serif;white-space:normal;text-align:right;direction:rtl"><span aria-hidden="true" style="font-size:1.1em">✎</span>إعداد: كليب بن أحمد الزهراني — المدرب بالكلية التقنية بأبها</span></footer>
+<footer style="text-align:center;color:#5d6577;padding:1rem 1rem 2rem;font-size:.92rem">مُعِدّ الاختبارات<span class="author-badge" style="display:flex;width:fit-content;margin-left:auto!important;margin-right:auto!important;max-width:100%;align-items:center;gap:.45em;margin:8px 0 0;padding:3px 12px;border-radius:999px;background:#fff4d6;border:1.5px solid #d9a93f;color:#6b3f00;font:800 14px/1.7 Tajawal,'Segoe UI',Tahoma,sans-serif;white-space:normal;text-align:right;direction:rtl"><span aria-hidden="true" style="font-size:1.1em">✎</span>إعداد: كليب بن أحمد الزهراني — المدرب بالكلية التقنية بأبها</span><span class="contact-line" style="display:block;width:fit-content;max-width:100%;margin:6px auto 0;font:700 14px/1.7 Tajawal,'Segoe UI',Tahoma,sans-serif;color:#33415c;direction:rtl;text-align:center">✉ للتواصل مع منسق الأداة: <a href="mailto:kmasskmass@gmail.com" dir="ltr" style="color:#0f6e5c;font-weight:800;unicode-bidi:isolate">kmasskmass@gmail.com</a></span></footer>
 <div id="zoom"><img alt=""></div>
 <script>
 const z = document.getElementById('zoom'), zi = z.querySelector('img');

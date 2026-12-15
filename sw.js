@@ -1,5 +1,5 @@
 /* خدمة العمل دون اتصال: تحفظ ملفات التطبيق ومكتباته بعد أول فتح */
-const VERSION = 'qgen-v14';
+const VERSION = 'qgen-v16';
 const CORE = [
   './', './index.html', './app.html', './guide.html', './study.html', './study-guide.html', './lms-guide.html', './manifest.webmanifest', './config.js',
   './css/style.css',

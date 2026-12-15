@@ -31,7 +31,7 @@ async function handleFile(file) {
   try {
     const { doc, bytes } = await readDocument(file, p => $('#fileInfo').textContent = `جارٍ قراءة الملف... ${Math.round(p * 100)}%`);
     S.doc = doc; S.docBytes = bytes;
-    if (bytes) await idb.put('doc', { name: doc.name, bytes }); else await idb.del('doc');
+    if (bytes) await idb.put(docKey(PID), { name: doc.name, bytes }); else await idb.del(docKey(PID));
     S.units = detectUnitsFromText(doc.pages);
     if (!S.units.length) S.units = [{ id: uid(), name: 'كامل المنهج', from: 1, to: doc.pageCount, on: true, count: 0 }];
     S.spec = []; save(); renderDoc();
@@ -468,13 +468,7 @@ function bindStep5() {
   $('#pickN').oninput = () => { $$('#pickTypes [data-pt]').forEach(i => i.value = ''); doPick(); };
   $('#pickDlg').addEventListener('input', e => { if (e.target.dataset.pt !== undefined || ['pickMode', 'pickLocked', 'pickFresh', 'pickReplace'].includes(e.target.id)) doPick(); });
   $('#pickAgain').onclick = doPick; $('#pickCancel').onclick = closePick; $('#pickOk').onclick = applyPick;
-  $('#saveBankBtn').onclick = () => {
-    const bank = store.get('qgen.bank', {}), key = courseKey();
-    const cur = bank[key] || [], stems = new Set(cur.map(q => q.stem));
-    const add = S.questions.filter(q => !stems.has(q.stem)).map(q => Object.assign({}, q, { id: uid(), usedIn: ASSESS[S.cfg.assess].title + ' ' + hijriToday(), flag: undefined }));
-    bank[key] = cur.concat(add); store.set('qgen.bank', bank);
-    toast(`حُفظ ${add.length} سؤالًا جديدًا في بنك «${key}»`);
-  };
+  $('#saveBankBtn').onclick = () => { const r = saveQuestionsToBank(); toast(`حُفظ ${r.n} سؤالًا جديدًا في بنك «${r.key}»`); };
 }
 async function regenOne(q) {
   const slot = { id: q.slot || uid(), unit: q.unit, type: q.type, bloom: q.bloom, diff: q.diff, marks: q.marks };
@@ -588,7 +582,7 @@ function bindStep6() {
   $('#bbBtn').onclick = () => S.questions.length ? exportBlackboard() : toast('لا توجد أسئلة');
   $('#moodleBtn').onclick = () => S.questions.length ? exportMoodle() : toast('لا توجد أسئلة');
   $('#jsonBtn').onclick = exportProject;
-  $('#jsonIn').onchange = async e => { try { await importProject(e.target.files[0]); renderAll(); toast('استُورد المشروع'); goStep(5); } catch (err) { toast(err.message); } };
+  $('#jsonIn').onchange = async e => { try { if (S.questions.length || S.doc) await newProject(); await importProject(e.target.files[0]); renderAll(); toast('استُورد المشروع'); goStep(5); } catch (err) { toast(err.message); } };
 }
 
 /* ================= البنك ================= */
@@ -949,12 +943,6 @@ function bindSettings() {
     try { const r = await callModel({ system: 'أجب بكلمة واحدة.', prompt: 'قل: تم', maxTokens: 20, json: false }); o.textContent = '✓ يعمل: ' + r.slice(0, 30); }
     catch (e) { o.textContent = '✗ ' + e.message; }
   };
-  $('#resetAll').onclick = async () => {
-    if (!confirm('سيُحذف الملف الحالي والوحدات والأسئلة غير المحفوظة في البنك. تبقى الإعدادات والقوالب والبنك. متابعة؟')) return;
-    store.del('qgen.project'); await idb.del('doc');
-    Object.assign(S, { doc: null, docBytes: null, units: [], spec: [], questions: [], cfg: defaultCfg(), header: Object.assign(defaultHeader(), { logo: S.header.logo }) });
-    saveState(); renderAll(); goStep(1);
-  };
 }
 
 /* ================= التثبيت على الجهاز ================= */
@@ -982,6 +970,15 @@ function showInstallHelp() {
   $('#installHow').innerHTML = order.map((key, i) => { const [n, steps] = INSTALL_HOW[key]; return `<div class="install-how"><b>${i === 0 ? 'في متصفحك الحالي — ' : ''}${n}</b><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol></div>`; }).join('');
   $('#installDlg').hidden = false;
 }
+function initVideo() {
+  const dlg = $('#vidDlg'), v = $('#vidPlayer');
+  if (!dlg) return;
+  const close = () => { dlg.hidden = true; try { v.pause(); } catch (e) {} };
+  $('#vidBtn').onclick = () => { dlg.hidden = false; };
+  $('#vidClose').onclick = close;
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.hidden) close(); });
+}
 function initInstall() {
   const btn = $('#installBtn');
   if (isStandalone()) { btn.hidden = true; }
@@ -1000,10 +997,82 @@ function initInstall() {
 
 /* ================= البدء ================= */
 function renderAll() { renderDoc(); renderCfg(); }
+
+/* ================= ألسنة المواد ================= */
+function bankUnsavedOf(qs, header, doc) {
+  const save = S.header, sdoc = S.doc; S.header = header; S.doc = doc;
+  const key = courseKey(); S.header = save; S.doc = sdoc;
+  const cur = (store.get('qgen.bank', {})[key] || []), stems = new Set(cur.map(q => q.stem));
+  return qs.filter(q => !stems.has(q.stem)).length;
+}
+function saveQuestionsToBank() {
+  const bank = store.get('qgen.bank', {}), key = courseKey();
+  const cur = bank[key] || [], stems = new Set(cur.map(q => q.stem));
+  const add = S.questions.filter(q => !stems.has(q.stem)).map(q => Object.assign({}, q, { id: uid(), usedIn: ASSESS[S.cfg.assess].title + ' ' + hijriToday(), flag: undefined }));
+  bank[key] = cur.concat(add); store.set('qgen.bank', bank);
+  return { n: add.length, key };
+}
+function renderProjTabs() {
+  const box = $('#projTabs'); if (!box) return;
+  const list = projList();
+  box.innerHTML = list.map(p => `<div class="ptab${p.id === PID ? ' on' : ''}" data-pid="${p.id}" role="tab" aria-selected="${p.id === PID}" tabindex="0" title="${esc(p.name)}">
+      <span class="pt-name">${esc(p.name)}</span><span class="pt-n">${p.n || 0}</span>
+      <button class="pt-x" data-del="${p.id}" title="حذف هذه المادة" aria-label="حذف المادة ${esc(p.name)}">×</button></div>`).join('')
+    + `<button class="ptab add" id="projAdd" type="button">＋ مادة جديدة</button>`;
+}
+async function loadDocBytes() {
+  S.docBytes = null;
+  if (S.doc && S.doc.kind === 'pdf') {
+    let f = await idb.get(docKey(PID));
+    if (!f) { const old = await idb.get('doc'); if (old && old.name === S.doc.name) { await idb.put(docKey(PID), old); await idb.del('doc'); f = old; } }
+    if (f && f.name === S.doc.name) S.docBytes = f.bytes;
+  }
+}
+async function switchProject(id) {
+  if (id === PID) return;
+  saveState(); PID = id; store.set('qgen.active', id);
+  loadState(); await loadDocBytes();
+  renderAll(); renderProjTabs(); goStep(S.questions.length ? 5 : 1);
+}
+async function newProject() {
+  saveState();
+  const header = JSON.parse(JSON.stringify(S.header)), cfg = JSON.parse(JSON.stringify(S.cfg));
+  (header.meta || []).forEach(m => { if (/المقرر|رمز|المادة|الشعبة|الصف/.test(m[0]) && !/\{/.test(m[1])) m[1] = ''; });
+  header.sections = '';
+  const id = newPid(), list = projList();
+  list.push({ id, name: 'مادة جديدة', n: 0, created: Date.now(), updated: Date.now() }); store.set('qgen.projects', list);
+  store.set(projKey(id), { doc: null, units: [], spec: [], questions: [], cfg, header });
+  PID = id; store.set('qgen.active', id); loadState(); S.docBytes = null;
+  renderAll(); renderProjTabs(); goStep(1);
+  toast('فُتح لسان لمادة جديدة. ارفع منهجها أو حقيبتها التدريبية، واكتب اسم المقرر في الترويسة.', 4500);
+}
+async function deleteProject(id) {
+  const list = projList(), it = list.find(p => p.id === id); if (!it) return;
+  const data = id === PID ? { questions: S.questions, header: S.header, doc: S.doc } : (store.get(projKey(id), {}) || {});
+  const qs = data.questions || [], un = qs.length ? bankUnsavedOf(qs, Object.assign(defaultHeader(), data.header || {}), data.doc) : 0;
+  const msg = `حذف المادة «${it.name}» من الألسنة؟\n` + (qs.length ? `فيها ${qs.length} سؤالًا` + (un ? `، منها ${un} غير محفوظة في بنك الأسئلة وستضيع.` : `، وكلها محفوظة في بنك الأسئلة.`) : 'لا أسئلة فيها.') + '\nبنك الأسئلة والروابط المنشورة للطلاب لا تتأثر.';
+  if (!confirm(msg)) return;
+  store.del(projKey(id)); await idb.del(docKey(id));
+  const rest = list.filter(p => p.id !== id); store.set('qgen.projects', rest);
+  if (!rest.length) { PID = null; store.del('qgen.active'); initProjects(); loadState(); S.docBytes = null; renderAll(); goStep(1); }
+  else if (id === PID) { PID = rest[rest.length - 1].id; store.set('qgen.active', PID); loadState(); await loadDocBytes(); renderAll(); goStep(S.questions.length ? 5 : 1); }
+  renderProjTabs(); toast(`حُذفت المادة «${it.name}».`);
+}
+function bindProjects() {
+  const box = $('#projTabs');
+  box.addEventListener('click', e => {
+    const del = e.target.closest('[data-del]'); if (del) { e.stopPropagation(); deleteProject(del.dataset.del); return; }
+    if (e.target.closest('#projAdd')) { newProject(); return; }
+    const t = e.target.closest('.ptab[data-pid]'); if (t) switchProject(t.dataset.pid);
+  });
+  box.addEventListener('keydown', e => { const t = e.target.closest('.ptab[data-pid]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); switchProject(t.dataset.pid); } });
+  $('#newProjBtn').onclick = newProject;
+  $('#resetAll').onclick = () => deleteProject(PID);
+}
+
 async function init() {
-  loadState();
-  if (S.doc && S.doc.kind === 'pdf') { const f = await idb.get('doc'); if (f && f.name === S.doc.name) S.docBytes = f.bytes; }
-  initInstall(); bindStudy();
+  initProjects(); loadState(); await loadDocBytes();
+  initInstall(); initVideo(); bindStudy(); bindProjects(); renderProjTabs();
   bindStep1(); bindStep2(); bindStep3(); bindStep4(); bindStep5(); bindStep6(); bindBank(); bindSettings();
   $$('[data-step]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.step)));
   $$('[data-go]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.go)));

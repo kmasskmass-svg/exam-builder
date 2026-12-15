@@ -363,3 +363,21 @@ select{max-width:100%}
 .app-credit{text-align:center;color:var(--muted);font-size:.85rem;padding:1.2rem 1rem 2rem}
 .brand small.by-line{display:block;color:var(--brand-2);font-weight:700;font-size:.72rem}
 @media(max-width:640px){.brand small.by-line{font-size:.66rem}}
+.vid-btn{background:#fff4d6;border-color:#d9a93f;color:#6b3f00}
+.vid-btn:hover{background:#d9a93f;color:#fff}
+@media(max-width:640px){.vid-btn span{display:none}}
+/* ألسنة المواد */
+.proj-tabs{display:flex;gap:.4rem;align-items:flex-end;padding:.55rem 1rem 0;background:var(--bg,#f4f5f8);border-bottom:2px solid var(--brand);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.ptab{flex:0 0 auto;display:inline-flex;align-items:center;gap:.45rem;max-width:260px;min-height:42px;padding:.45rem .55rem .45rem .9rem;border:1.5px solid var(--line,#dfe3ea);border-bottom:none;border-radius:12px 12px 0 0;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;position:relative;top:2px}
+.ptab .pt-name{overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.ptab .pt-n{font-size:.78rem;font-weight:700;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 .45rem;line-height:1.6}
+.ptab .pt-x{border:none;background:transparent;color:var(--muted);font-size:1.15rem;line-height:1;width:28px;height:28px;border-radius:50%;cursor:pointer;padding:0;display:inline-grid;place-items:center}
+.ptab .pt-x:hover,.ptab .pt-x:focus-visible{background:#fde2e2;color:#c62828}
+.ptab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.ptab.on .pt-n{background:rgba(255,255,255,.22);color:#fff}
+.ptab.on .pt-x{color:#e3f2ee}
+.ptab:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+.ptab.add{background:transparent;border-style:dashed;color:var(--brand);padding:.45rem .9rem}
+.ptab.add:hover{background:var(--brand-soft)}
+@media(max-width:640px){.proj-tabs{padding:.45rem .6rem 0;gap:.3rem}.ptab{max-width:200px;min-height:40px;font-size:.9rem}.ptab .pt-name{max-width:120px}}
+@media print{.proj-tabs{display:none!important}}

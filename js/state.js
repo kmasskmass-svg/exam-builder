@@ -138,14 +138,42 @@ const S = {
 const DEFAULT_MODELS = { paste: '', anthropic: 'claude-sonnet-5-5', gemini: 'gemini-2.5-flash', openai: 'gpt-5-mini', mock: '' };
 const PROVIDER_NAMES = { paste: 'نسخ ولصق', anthropic: 'Claude', gemini: 'Gemini', openai: 'OpenAI', mock: 'الوضع التجريبي' };
 
+/* ===== المواد: لكل مادة لسان وحفظ مستقل ===== */
+let PID = null;                                   // المادة المفتوحة
+const projKey = id => 'qgen.p.' + id;
+const docKey = id => 'doc:' + id;
+const newPid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function projList() { return store.get('qgen.projects', []); }
+function projLabelOf(header, doc) {
+  const m = (header && header.meta || []).find(r => /المقرر|المادة/.test(r[0]) && !/رمز/.test(r[0]));
+  return ((m && m[1]) || (doc && doc.name ? doc.name.replace(/\.[a-z0-9]+$/i, '') : '') || 'مادة جديدة').trim();
+}
+function initProjects() {                         // ترحيل المشروع القديم وتحديد المادة المفتوحة
+  let list = projList();
+  if (!list.length) {
+    const id = newPid(), old = store.get('qgen.project', null);
+    if (old) { store.set(projKey(id), old); store.del('qgen.project'); }
+    list = [{ id, name: old ? projLabelOf(old.header, old.doc) : 'مادة جديدة', n: old ? (old.questions || []).length : 0, created: Date.now(), updated: Date.now(), migratedDoc: !!old }];
+    store.set('qgen.projects', list);
+  }
+  PID = store.get('qgen.active', null);
+  if (!list.some(p => p.id === PID)) PID = list[0].id;
+  store.set('qgen.active', PID);
+}
 function saveState() {
-  store.set('qgen.project', {
+  if (!PID) initProjects();
+  store.set(projKey(PID), {
     doc: S.doc ? { name: S.doc.name, kind: S.doc.kind, pageCount: S.doc.pageCount, pages: S.doc.pages.length < 400 ? S.doc.pages : [] } : null,
     units: S.units, cfg: S.cfg, header: S.header, spec: S.spec, questions: S.questions
   });
+  const list = projList(), it = list.find(p => p.id === PID);
+  if (it) { it.name = projLabelOf(S.header, S.doc); it.n = S.questions.length; it.updated = Date.now(); store.set('qgen.projects', list); }
+  if (typeof renderProjTabs === 'function') renderProjTabs();
 }
 function loadState() {
-  const p = store.get('qgen.project', null);
+  if (!PID) initProjects();
+  const p = store.get(projKey(PID), null);
+  S.doc = null; S.docBytes = null; S.units = []; S.spec = []; S.questions = []; S.cfg = defaultCfg(); S.header = defaultHeader();
   if (p) {
     S.doc = p.doc; S.units = p.units || []; S.spec = p.spec || []; S.questions = p.questions || [];
     S.cfg = Object.assign(defaultCfg(), p.cfg || {});
