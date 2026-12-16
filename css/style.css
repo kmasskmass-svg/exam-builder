@@ -383,3 +383,12 @@ select{max-width:100%}
 .ptab.add:hover{background:var(--brand-soft)}
 @media(max-width:640px){.proj-tabs{padding:.45rem .6rem 0;gap:.3rem}.ptab{max-width:200px;min-height:40px;font-size:.9rem}.ptab .pt-name{max-width:120px}}
 @media print{.proj-tabs{display:none!important}}
+/* تجهيز اختبار من البنك */
+.efb-card{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--brand-soft);border:1.5px solid var(--brand);border-radius:14px;padding:.9rem 1.1rem;margin:.6rem 0 1rem}
+.efb-card>div{flex:1 1 260px;min-width:0}
+.efb-sec{margin:.8rem 0}
+.efb-sec>b{display:block;margin-bottom:.35rem}
+.efb-list{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:.3rem .5rem;background:#fff}
+.efb-list .bank-item{padding:.45rem .2rem}
+.efb-list .bank-item b{font-weight:600}
+#efbType button,#efbMode button{min-height:40px}

@@ -808,6 +808,7 @@ function bindStudy() {
 }
 
 /* ===== الاختيار العشوائي ===== */
+const isUsed = q => !!q.usedIn && !q.usedIn.startsWith(ASSESS.review.title);   // الحفظ من «بنك مراجعة» لا يُعدّ استعمالًا في اختبار
 function stratifiedPick(pool, n, mode, mustKeep = [], preferFresh = true) {
   const rnd = Math.random;
   const keep = mustKeep.slice(0, n);
@@ -815,7 +816,7 @@ function stratifiedPick(pool, n, mode, mustKeep = [], preferFresh = true) {
   const need = n - keep.length;
   if (need <= 0) return keep;
   // تقديم غير المستعمل: نرتب عشوائيًا ثم نقدّم ما لم يُستعمل
-  const order = arr => { const a = shuffle(arr, rnd); return preferFresh ? a.sort((x, y) => (x.usedIn ? 1 : 0) - (y.usedIn ? 1 : 0)) : a; };
+  const order = arr => { const a = shuffle(arr, rnd); return preferFresh ? a.sort((x, y) => (isUsed(x) ? 1 : 0) - (isUsed(y) ? 1 : 0)) : a; };
   if (mode === 'random') return keep.concat(order(rest).slice(0, need));
   // متوازن: طبقات حسب الوحدة والنوع، ثم الصعوبة داخل كل طبقة
   const groups = {};
@@ -906,7 +907,126 @@ function applyPick() {
   goStep(5);
 }
 
+
+/* ===== تجهيز اختبار من البنك ===== */
+let efb = null;
+const EFB_TYPES = ['quiz', 'mid1', 'mid2', 'final', 'alt', 'practical'];
+function projectOfCourse(key) {          // أقرب لسان لمقرر البنك (لأخذ الوحدات والترويسة)
+  if (courseKey() === key) return { header: S.header, cfg: S.cfg, units: S.units, doc: S.doc, cur: true };
+  for (const p of projList()) {
+    const d = store.get(projKey(p.id), null); if (!d) continue;
+    const saveH = S.header, saveD = S.doc; S.header = Object.assign(defaultHeader(), d.header || {}); S.doc = d.doc;
+    const k = courseKey(); S.header = saveH; S.doc = saveD;
+    if (k === key) return d;
+  }
+  return null;
+}
+function finalStemsOf(key) {             // أسئلة النهائي: من ألسنة المقرر نفسه ومن علامات «استُعمل في» بالبنك
+  const st = new Set();
+  projList().forEach(p => {
+    const d = p.id === PID ? { header: S.header, doc: S.doc, cfg: S.cfg, questions: S.questions } : store.get(projKey(p.id), null);
+    if (!d || !d.cfg || d.cfg.assess !== 'final') return;
+    const saveH = S.header, saveD = S.doc; S.header = Object.assign(defaultHeader(), d.header || {}); S.doc = d.doc;
+    const k = courseKey(); S.header = saveH; S.doc = saveD;
+    if (k === key) (d.questions || []).forEach(q => st.add(q.stem));
+  });
+  (store.get('qgen.bank', {})[key] || []).forEach(q => { if (q.usedIn && q.usedIn.startsWith(ASSESS.final.title) && !q.usedIn.startsWith(ASSESS.alt.title)) st.add(q.stem); });
+  return st;
+}
+function openExamFromBank() {
+  const bank = store.get('qgen.bank', {}), key = $('#bankCourse').value || courseKey(), all = bank[key] || [];
+  if (!all.length) return toast('بنك هذا المقرر فارغ. احفظ الأسئلة في البنك أولًا من مرحلة المراجعة.');
+  efb = { key, all, type: ['mid1', 'mid2', 'quiz', 'final', 'alt', 'practical'].includes(S.cfg.assess) ? (S.cfg.assess === 'final' ? 'alt' : S.cfg.assess) : 'final', mode: 'balanced', result: [], src: projectOfCourse(key) };
+  $('#efbInfo').innerHTML = `المقرر: <b>${esc(key)}</b> — في البنك ${all.length} سؤالًا.`;
+  $('#efbType').innerHTML = EFB_TYPES.map(k => `<button data-k="${k}">${ASSESS[k].n}</button>`).join('');
+  $('#efbFType').innerHTML = '<option value="">كل الأنواع</option>' + Object.keys(QTYPES).filter(t => all.some(q => q.type === t)).map(t => `<option value="${t}">${QTYPES[t].name}</option>`).join('');
+  $('#efbList').innerHTML = all.map((q, i) => `<label class="bank-item" data-t="${q.type}"><input type="checkbox" data-i="${i}"><div class="txt"><b>${esc(q.stem)}</b><div class="badges" style="font-family:var(--ui)"><span class="badge t">${QTYPES[q.type].name}</span><span class="badge d${diffIdx(q.diff) + 1}">${diffName(q.diff)}</span>${q.usedIn ? `<span class="badge">${esc(q.usedIn)}</span>` : ''}</div></div></label>`).join('');
+  setEfbType(efb.type);
+  $('#efbDlg').hidden = false; document.body.style.overflow = 'hidden';
+}
+function efbPool() {
+  if (efb.type !== 'alt') return efb.all;
+  const fin = finalStemsOf(efb.key);
+  return efb.all.filter(q => !fin.has(q.stem));
+}
+function setEfbType(k) {
+  efb.type = k;
+  $$('#efbType button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const a = ASSESS[k]; $('#efbMarks').value = a.marks; $('#efbMarks2').value = a.marks;
+  const pool = efbPool(), ex = efb.all.length - pool.length;
+  const n = $('#efbAltNote');
+  if (k === 'alt') { n.hidden = false; n.innerHTML = ex ? `استُبعد ${ex} سؤالًا ظهرت في الاختبار النهائي، فلا يتكرر في البديل سؤال من النهائي. المتاح ${pool.length}.` : 'لم أجد اختبارًا نهائيًا سابقًا لهذا المقرر في الألسنة أو البنك، فالسحب من البنك كله. جهّز النهائي أولًا ليُستبعد من البديل.'; }
+  else n.hidden = true;
+  const cnt = t => pool.filter(q => q.type === t).length;
+  $('#efbTypes').innerHTML = `<details><summary class="muted">تحديد عدد لكل نوع (اختياري)</summary><div class="form-grid">${Object.keys(QTYPES).filter(t => cnt(t)).map(t => `<label>${QTYPES[t].name} (من ${cnt(t)})<input type="number" min="0" max="${cnt(t)}" data-et="${t}" placeholder="تلقائي"></label>`).join('')}</div><p class="hint">إن حددت أعدادًا للأنواع فمجموعها هو عدد الأسئلة.</p></details>`;
+  $('#efbN').max = pool.length;
+  $('#efbN').value = Math.min(pool.length, { quiz: 10, mid1: 20, mid2: 20, final: 40, alt: 40, practical: 10 }[k] || 20);
+  // في البديل تُعطّل أسئلة النهائي في التحديد اليدوي
+  const fin = k === 'alt' ? finalStemsOf(efb.key) : new Set();
+  $$('#efbList .bank-item').forEach(l => { const q = efb.all[+l.querySelector('input').dataset.i], off = fin.has(q.stem); l.querySelector('input').disabled = off; if (off) l.querySelector('input').checked = false; l.style.opacity = off ? .45 : ''; });
+  efbDraw();
+}
+function setEfbMode(m) {
+  efb.mode = m;
+  $$('#efbMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#efbAuto').hidden = m === 'manual'; $('#efbManual').hidden = m !== 'manual'; $('#efbAgain').hidden = m === 'manual';
+  $('#efbModeHint').textContent = { balanced: 'يسحب عشوائيًا مع المحافظة على نسب الوحدات والأنواع والصعوبة كما في البنك.', random: 'يسحب عشوائيًا بلا مراعاة للنسب.', manual: 'حدد الأسئلة التي تريدها من القائمة.' }[m];
+  efbDraw();
+}
+function efbDraw() {
+  let res;
+  if (efb.mode === 'manual') res = $$('#efbList input:checked').map(c => efb.all[+c.dataset.i]);
+  else {
+    const pool = efbPool(); if (!pool.length) { efb.result = []; $('#efbPreview').innerHTML = '<b>لا أسئلة متاحة.</b>'; return; }
+    const typeN = {}; let typed = 0;
+    $$('#efbTypes [data-et]').forEach(i => { const v = parseInt(i.value); if (i.value !== '' && !isNaN(v)) { typeN[i.dataset.et] = clamp(v, 0, +i.max); typed += typeN[i.dataset.et]; } });
+    const fresh = $('#efbFresh').checked;
+    if (typed) { res = []; Object.entries(typeN).forEach(([t, k]) => res.push(...stratifiedPick(pool.filter(q => q.type === t), k, efb.mode, [], fresh))); $('#efbN').value = res.length; }
+    else res = stratifiedPick(pool, clamp(parseInt($('#efbN').value) || 1, 1, pool.length), efb.mode, [], fresh);
+  }
+  efb.result = res;
+  const c = f => res.filter(f).length;
+  $('#efbPreview').innerHTML = res.length ? `<b>المختار ${res.length} سؤالًا</b> لـ«${esc(ASSESS[efb.type].title)}»<br>الأنواع: ${Object.keys(QTYPES).filter(t => c(q => q.type === t)).map(t => `${QTYPES[t].name} ${c(q => q.type === t)}`).join('، ')}<br>الصعوبة: ${DIFF.map(d => `${d.n} ${c(q => q.diff === d.k)}`).join('، ')}${c(isUsed) ? `<br>منها ${c(isUsed)} استُعملت في اختبار سابق.` : ''}` : (efb.mode === 'manual' ? 'لم تحدد أسئلة بعد.' : '');
+}
+function closeEfb() { $('#efbDlg').hidden = true; document.body.style.overflow = ''; efb = null; }
+async function createExamFromBank() {
+  const res = efb.result; if (!res.length) return toast('لا أسئلة مختارة.');
+  const k = efb.type, a = ASSESS[k], src = efb.src || {};
+  const marks = Math.max(0, +(efb.mode === 'manual' ? $('#efbMarks2').value : $('#efbMarks').value) || 0);
+  saveState();
+  const header = JSON.parse(JSON.stringify(src.header || S.header));
+  if (!src.header) (header.meta || []).forEach(m => { if (/المقرر|المادة/.test(m[0]) && !/رمز/.test(m[0]) && !/\{/.test(m[1])) m[1] = efb.key.split(' — ')[0]; });
+  const cfg = Object.assign(defaultCfg(), JSON.parse(JSON.stringify(src.cfg || S.cfg)), { assess: k, totalMarks: marks, time: a.time, bloom: a.bloom.slice(), diff: a.diff.slice(), totalQ: res.length });
+  const units = JSON.parse(JSON.stringify(src.units || []));
+  const qs = res.map(q => Object.assign({}, q, { id: uid(), slot: null, locked: true, unit: units.some(u => u.id === q.unit) ? q.unit : (units[0] ? units[0].id : q.unit) }));
+  const doc = src.doc ? Object.assign({}, src.doc) : null;
+  const id = newPid(), list = projList(), name = `${efb.key.split(' — ')[0]} - ${a.n}`;
+  list.push({ id, name, custom: name, n: qs.length, created: Date.now(), updated: Date.now() }); store.set('qgen.projects', list);
+  store.set(projKey(id), { doc, units, spec: [], questions: qs, cfg, header });
+  // علامة الاستعمال في البنك ليُقدَّم غيرها لاحقًا، ويُستبعد النهائي من البديل
+  const bank = store.get('qgen.bank', {}), stems = new Set(res.map(q => q.stem)), tag = a.title + ' ' + hijriToday();
+  (bank[efb.key] || []).forEach(q => { if (stems.has(q.stem)) q.usedIn = tag; }); store.set('qgen.bank', bank);
+  closeEfb();
+  PID = id; store.set('qgen.active', id); loadState(); S.docBytes = null;
+  assignMarks(S.questions); saveState();
+  renderAll(); renderProjTabs(); goStep(5);
+  toast(`جُهّز «${a.title}» من ${qs.length} سؤالًا في لسان جديد. راجعه ثم انتقل إلى الإخراج.`, 5000);
+}
+function bindExamFromBank() {
+  $('#efbBtn').onclick = openExamFromBank;
+  $('#efbType').onclick = e => { const b = e.target.closest('[data-k]'); if (b) setEfbType(b.dataset.k); };
+  $('#efbMode').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setEfbMode(b.dataset.m); };
+  $('#efbN').oninput = efbDraw; $('#efbFresh').onchange = efbDraw; $('#efbTypes').oninput = efbDraw;
+  $('#efbList').onchange = efbDraw;
+  $('#efbFType').onchange = () => { const t = $('#efbFType').value; $$('#efbList .bank-item').forEach(l => l.hidden = !!t && l.dataset.t !== t); };
+  $('#efbAll').onclick = () => { $$('#efbList .bank-item').forEach(l => { const i = l.querySelector('input'); if (!l.hidden && !i.disabled) i.checked = true; }); efbDraw(); };
+  $('#efbNone').onclick = () => { $$('#efbList input').forEach(i => i.checked = false); efbDraw(); };
+  $('#efbAgain').onclick = efbDraw; $('#efbCancel').onclick = closeEfb; $('#efbOk').onclick = createExamFromBank;
+  $('#efbDlg').addEventListener('click', e => { if (e.target === $('#efbDlg')) closeEfb(); });
+}
+
 function bindBank() {
+  bindExamFromBank();
   $('#pickBankBtn').onclick = () => openPick('bank');
   $('#studyBankBtn').onclick = () => openStudy('bank');
   $('#bankCourse').onchange = renderBank;

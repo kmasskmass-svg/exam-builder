@@ -330,6 +330,10 @@
 <section class="panel" id="step-bank" hidden>
   <h2>بنك الأسئلة</h2>
   <p class="hint">يُحفظ البنك في متصفحك على هذا الجهاز، مقسّمًا حسب المقرر. صدّره JSON لنقله إلى جهاز آخر أو مشاركته مع زميل.</p>
+  <div class="efb-card">
+    <div><b>تجهيز اختبار من البنك</b><p class="hint" style="margin:.2rem 0 0">اختر نوع الاختبار (أعمال سنة، أو نهائي، أو نهائي بديل لا يكرر أسئلة النهائي)، ثم اسحب الأسئلة عشوائيًا أو حددها بنفسك. يُفتح الاختبار في لسان جديد جاهزًا للمراجعة والطباعة.</p></div>
+    <button class="primary" id="efbBtn">تجهيز اختبار من البنك</button>
+  </div>
   <div class="row-actions">
     <select id="bankCourse"></select>
     <button class="ghost" id="bankToExam">إضافة المحدد إلى الاختبار الحالي</button>
@@ -468,6 +472,35 @@
     <label class="check"><input type="checkbox" id="pickFresh" checked> قدّم الأسئلة التي لم تُستعمل في اختبار سابق</label>
     <p class="hint" id="pickPreview"></p>
     <div class="row-actions" style="justify-content:space-between"><button class="ghost" id="pickCancel">إلغاء</button><div class="row-actions"><button class="ghost" id="pickAgain">سحب آخر</button><button class="primary" id="pickOk">اعتماد الاختيار</button></div></div>
+  </div>
+</div>
+
+<div id="efbDlg" class="modal no-print" hidden>
+  <div class="modal-box" style="max-width:760px">
+    <h3>تجهيز اختبار من بنك الأسئلة</h3>
+    <p class="hint" id="efbInfo"></p>
+    <div class="efb-sec"><b>١. نوع الاختبار</b><div class="chips" id="efbType"></div><p class="hint" id="efbAltNote" hidden></p></div>
+    <div class="efb-sec"><b>٢. طريقة اختيار الأسئلة</b>
+      <div class="chips" id="efbMode">
+        <button data-m="balanced" class="on">عشوائي متوازن</button><button data-m="random">عشوائي تمامًا</button><button data-m="manual">أحددها بنفسي</button>
+      </div>
+      <p class="hint" id="efbModeHint"></p>
+    </div>
+    <div class="efb-sec" id="efbAuto">
+      <div class="form-grid">
+        <label>عدد الأسئلة<input type="number" id="efbN" min="1"></label>
+        <label>الدرجة الكلية<input type="number" id="efbMarks" min="0"></label>
+      </div>
+      <div id="efbTypes"></div>
+      <label class="check"><input type="checkbox" id="efbFresh" checked> قدّم الأسئلة التي لم تُستعمل في اختبار سابق</label>
+    </div>
+    <div class="efb-sec" id="efbManual" hidden>
+      <div class="row-actions" style="margin-bottom:.4rem"><select id="efbFType"><option value="">كل الأنواع</option></select><button class="link" id="efbAll" type="button">تحديد الظاهر</button><button class="link" id="efbNone" type="button">إلغاء التحديد</button></div>
+      <div id="efbList" class="efb-list"></div>
+      <div class="form-grid" style="margin-top:.5rem"><label>الدرجة الكلية<input type="number" id="efbMarks2" min="0"></label></div>
+    </div>
+    <p class="hint" id="efbPreview"></p>
+    <div class="row-actions" style="justify-content:space-between"><button class="ghost" id="efbCancel">إلغاء</button><div class="row-actions"><button class="ghost" id="efbAgain">سحب آخر</button><button class="primary" id="efbOk">إنشاء الاختبار في لسان جديد</button></div></div>
   </div>
 </div>
 
