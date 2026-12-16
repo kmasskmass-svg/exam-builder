@@ -401,3 +401,13 @@ select{max-width:100%}
 .efb-num{background:#fff8e1;border-radius:10px;padding:.5rem .7rem}
 #efbFNum{max-width:100%}
 @media(max-width:640px){.fill-bar{padding:.6rem .7rem}.fill-bar button{flex:1 1 45%}}
+/* نافذة الاستيراد */
+.imp-list{max-height:48vh}
+.imp-q{padding:.55rem .4rem;border-bottom:1px solid var(--line)}
+.imp-q.need{background:#fff4f2;border-inline-start:3px solid #c62828}
+.imp-q .check b{font-weight:800}
+.imp-body{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin:.35rem 1.6rem 0 0;font-size:.95rem}
+.imp-opt{display:inline-flex;gap:.3rem;align-items:center;padding:.15rem .45rem;border-radius:8px;cursor:pointer}
+.imp-opt.ok{background:#e3f4ec;font-weight:700}
+.imp-txt{display:flex;gap:.4rem;align-items:center;width:100%;flex-wrap:wrap}
+.imp-txt input{flex:1;min-width:180px}

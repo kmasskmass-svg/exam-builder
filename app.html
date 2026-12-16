@@ -341,8 +341,10 @@
     <button class="ghost" id="bankToExam">إضافة المحدد إلى الاختبار الحالي</button>
     <button id="pickBankBtn">اختيار عشوائي من البنك</button>
     <button class="primary" id="studyBankBtn">رابط للطلاب</button>
+    <button class="ghost" id="bankDedupe">إزالة الأسئلة المكررة</button>
     <button class="ghost" id="bankExport">تصدير البنك</button>
-    <label class="btn ghost">استيراد بنك<input type="file" id="bankImport" accept=".json" hidden></label>
+    <button class="ghost" id="impBtn">استيراد أسئلة (Word، PDF، Excel…)</button>
+    <input type="file" id="bankImport" accept=".json" hidden>
     <button class="link danger" id="bankDelete">حذف أسئلة المقرر</button>
   </div>
   <div id="bankList"></div>
@@ -489,6 +491,7 @@
     <div class="efb-sec" id="efbSrcSec" hidden><b>من أي بنك؟</b><select id="efbSrc" style="width:100%"></select></div>
     <div class="efb-sec" id="efbTypeSec"><b>١. نوع الاختبار</b><div class="chips" id="efbType"></div><p class="hint" id="efbAltNote" hidden></p></div>
     <div class="efb-sec efb-num" id="efbNumRow"><p class="hint" id="efbNumInfo" style="margin:0 0 .3rem"></p><label class="check"><input type="checkbox" id="efbNoNum"> لا تختر أي سؤال فيه أرقام أو مسألة حسابية</label></div>
+    <div class="efb-sec"><label>طول خيارات الاختيار من متعدد<select id="efbOptLen"><option value="">أي طول</option><option value="one">كلمة واحدة</option><option value="short">كلمة أو كلمتان</option><option value="medium">عبارة قصيرة (حتى خمس كلمات)</option><option value="text">نص: جملة كاملة</option></select></label><p class="hint" id="efbOptLenInfo" style="margin:.2rem 0 0"></p></div>
     <div class="efb-sec"><b>طريقة اختيار الأسئلة</b>
       <div class="chips" id="efbMode">
         <button data-m="balanced" class="on">عشوائي متوازن</button><button data-m="random">عشوائي تمامًا</button><button data-m="manual">أحددها بنفسي</button>
@@ -510,6 +513,31 @@
     </div>
     <p class="hint" id="efbPreview"></p>
     <div class="row-actions" style="justify-content:space-between"><button class="ghost" id="efbCancel">إلغاء</button><div class="row-actions"><button class="ghost" id="efbAgain">سحب آخر</button><button class="primary" id="efbOk">إنشاء الاختبار في لسان جديد</button></div></div>
+  </div>
+</div>
+
+<div id="impDlg" class="modal no-print" hidden>
+  <div class="modal-box" style="max-width:840px">
+    <h3>استيراد أسئلة إلى البنك</h3>
+    <p class="hint">من ملف <b>Word</b> أو <b>PDF</b> أو <b>Excel</b>، أو ملف مصدَّر من منصة تقني (<b>Moodle XML</b>) أو <b>Blackboard</b>، أو ملف بنك صدّرته من هذا التطبيق (.json).</p>
+    <details class="hint"><summary>كيف تُعرف الإجابة الصحيحة؟</summary>
+      <ul style="margin:.3rem 0;padding-inline-start:1.2rem;line-height:1.9">
+        <li>نجمة <b>*</b> أو علامة <b>✓</b> قبل الخيار الصحيح أو بعده، أو حرفه داخل دائرة (ⓑ).</li>
+        <li>في Word: الخيار الصحيح <b>بخط عريض</b>، أو <u>تحته خط</u>، أو <span style="color:#c62828">ملوّن</span>، أو <span style="background:#fff3a0">مظلّل</span>، أو محاط بإطار أو دائرة مرسومة.</li>
+        <li>سطر بعد السؤال مثل «الإجابة: ب»، أو «مفتاح الإجابة» في آخر الملف (1- ب، 2- د ...).</li>
+        <li>صح وخطأ: (صح) أو (خطأ) أو (✓) أو (×) بين القوسين.</li>
+        <li>في Excel: عمود «الإجابة الصحيحة»، أو خلية الخيار الصحيح ملوّنة.</li>
+        <li>وما لم تُعرف إجابته تحددها أنت هنا قبل الإضافة.</li>
+      </ul></details>
+    <div class="row-actions" style="margin:.5rem 0"><label class="btn primary">اختر الملف<input type="file" id="impFile" hidden accept=".docx,.pdf,.xlsx,.xls,.csv,.ods,.xml,.zip,.txt,.gift,.json"></label><button class="ghost" id="impTpl" type="button">تنزيل نموذج Excel</button><span class="muted" id="impName"></span></div>
+    <div id="impBody" hidden>
+      <div class="form-grid"><label class="span2">يُضاف إلى بنك المقرر<input id="impCourse" list="impCourses"><datalist id="impCourses"></datalist></label></div>
+      <p id="impSum" style="margin:.5rem 0"></p>
+      <div id="impNotes"></div>
+      <div class="row-actions" style="margin:.3rem 0"><select id="impFilter"><option value="">كل الأسئلة</option><option value="need">تحتاج تحديد الإجابة</option><option value="ai">إجابات المساعد (للمراجعة)</option></select><button class="ghost" id="impAi" type="button">اقترح الإجابات بالمساعد</button><button class="link" id="impAllOn" type="button">تحديد الكل</button><button class="link" id="impAllOff" type="button">إلغاء التحديد</button></div>
+      <div id="impList" class="efb-list imp-list"></div>
+    </div>
+    <div class="row-actions" style="justify-content:space-between;margin-top:.6rem"><button class="ghost" id="impCancel">إلغاء</button><button class="primary" id="impOk" disabled>إضافة إلى البنك</button></div>
   </div>
 </div>
 
@@ -540,6 +568,7 @@
 <script src="js/blueprint.js"></script>
 <script src="js/render.js"></script>
 <script src="js/exporters.js"></script>
+<script src="js/import.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
