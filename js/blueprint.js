@@ -144,16 +144,24 @@ function buildVersion(v) {
 }
 
 /* موازنة مواضع الإجابة الصحيحة في الاختيار من متعدد (النموذج الأساسي) */
+/* توزيع الإجابة الصحيحة على الحروف بالتساوي. وأسئلة الصح والخطأ (بنمط أ/ب) تُحسب معها:
+   صح = الحرف الأول وخطأ = الثاني، فتُكمَّل الحروف الأخرى من الاختيار من متعدد حتى يتساوى المجموع */
+function tfCountsAsLetters() { return S.cfg.tfStyle === 'ab'; }
 function balanceAnswers() {
   const mcqs = S.questions.filter(q => q.type === 'mcq' && !q.options.some(o => PINNED_OPT.test(o)));
   const counts = {};
-  const order = shuffle(mcqs, seeded(mcqs.length + 5));
-  order.forEach((q, k) => {
+  if (tfCountsAsLetters()) S.questions.filter(q => q.type === 'tf').forEach(q => { const k = q.answer ? 0 : 1; counts[k] = (counts[k] || 0) + 1; });
+  S.questions.filter(q => q.type === 'mcq' && q.options.some(o => PINNED_OPT.test(o))).forEach(q => { counts[q.answer] = (counts[q.answer] || 0) + 1; });
+  const rnd = seeded(mcqs.length + 5);
+  // الأسئلة ذات الخيارات الأقل أولًا، ثم كل سؤال إلى أقل الحروف المتاحة له عددًا
+  const order = shuffle(mcqs, rnd).sort((x, y) => x.options.length - y.options.length);
+  order.forEach(q => {
     const n = q.options.length;
-    let target = k % n;
+    let best = [], min = Infinity;
+    for (let i = 0; i < n; i++) { const c = counts[i] || 0; if (c < min) { min = c; best = [i]; } else if (c === min) best.push(i); }
+    const target = best[Math.floor(rnd() * best.length)];
     const right = q.options[q.answer];
-    const others = q.options.filter((_, i) => i !== q.answer);
-    const opts = others.slice(); opts.splice(target, 0, right);
+    const opts = q.options.filter((_, i) => i !== q.answer); opts.splice(target, 0, right);
     q.options = opts; q.answer = target;
     counts[target] = (counts[target] || 0) + 1;
   });
@@ -163,5 +171,6 @@ function balanceAnswers() {
 function answerDistribution() {
   const d = {};
   S.questions.filter(q => q.type === 'mcq').forEach(q => { const l = letter(q.answer); d[l] = (d[l] || 0) + 1; });
+  if (tfCountsAsLetters()) S.questions.filter(q => q.type === 'tf').forEach(q => { const l = letter(q.answer ? 0 : 1); d[l] = (d[l] || 0) + 1; });
   return d;
 }

@@ -371,7 +371,7 @@ function renderReview() {
   const msum = Math.round(qs.reduce((a, q) => a + (+q.marks || 0), 0) * 2) / 2;
   const mfix = (qs.length && S.cfg.totalMarks && msum !== +S.cfg.totalMarks) ? ` <button class="link danger" id="fixMarks">وزّع ${S.cfg.totalMarks} درجة على الأسئلة</button>` : '';
   $('#reviewStats').innerHTML = `<span>الأسئلة: <b>${qs.length}</b></span><span>الدرجات: <b>${msum}</b> / ${S.cfg.totalMarks}${mfix}</span>
-    <span>المثبّتة: <b>${cnt(q => q.locked)}</b></span>${cnt(q => q.detail) ? `<span>الحلول التفصيلية: <b>${cnt(q => q.detail)}</b>${cnt(q => q.detail && !q.detailOk) ? ` (لم يُراجَع <b class="danger">${cnt(q => q.detail && !q.detailOk)}</b>)` : ''}</span>` : ''}<span>مواضع الإجابات: ${Object.keys(dist).sort().map(k => `${k}=<b>${dist[k]}</b>`).join(' ') || '—'}</span>`;
+    <span>المثبّتة: <b>${cnt(q => q.locked)}</b></span>${cnt(q => q.detail) ? `<span>الحلول التفصيلية: <b>${cnt(q => q.detail)}</b>${cnt(q => q.detail && !q.detailOk) ? ` (لم يُراجَع <b class="danger">${cnt(q => q.detail && !q.detailOk)}</b>)` : ''}</span>` : ''}<span title="${tfCountsAsLetters() && cnt(q => q.type === 'tf') ? 'تشمل أسئلة الصح والخطأ: صح = الحرف الأول، وخطأ = الثاني' : ''}">مواضع الإجابات${tfCountsAsLetters() && cnt(q => q.type === 'tf') ? ' (مع صح وخطأ)' : ''}: ${Object.keys(dist).sort().map(k => `${k}=<b>${dist[k]}</b>`).join(' ') || '—'}</span>`;
   const fill = (id, opts, first) => { const el = $(id), v = el.value; el.innerHTML = `<option value="">${first}</option>` + opts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join(''); el.value = v; };
   fill('#fUnit', S.units.filter(u => qs.some(q => q.unit === u.id)).map(u => [u.id, u.name.slice(0, 40)]), 'كل الوحدات');
   fill('#fType', Object.keys(QTYPES).filter(t => cnt(q => q.type === t)).map(t => [t, QTYPES[t].name]), 'كل الأنواع');
@@ -467,7 +467,7 @@ function bindStep5() {
   $('#detailsBtn').onclick = runDetails;
   $('#studyBtn').onclick = () => openStudy('exam');
   $('#reviewStats').addEventListener('click', e => { if (e.target.id === 'fixMarks') { assignMarks(S.questions); syncSpecFromQuestions(); save(); renderReview(); toast(`وُزّعت ${S.cfg.totalMarks} درجة على ${S.questions.length} سؤالًا بحسب نوع كل سؤال.`); } });
-  $('#balanceBtn').onclick = () => { const c = balanceAnswers(); save(); renderReview(); toast('وُزّعت مواضع الإجابات الصحيحة بالتساوي'); };
+  $('#balanceBtn').onclick = () => { const c = balanceAnswers(); save(); renderReview(); toast(tfCountsAsLetters() && S.questions.some(q => q.type === 'tf') ? 'وُزّعت مواضع الإجابات بالتساوي، مع حساب الصح والخطأ (صح = الحرف الأول، خطأ = الثاني).' : 'وُزّعت مواضع الإجابات الصحيحة بالتساوي', 5000); };
   $('#addManual').onclick = () => {
     const u = selectedUnits()[0] || S.units[0];
     const types = Object.entries(QTYPES).map(([k, q], i) => `${i + 1}- ${q.name}`).join('\n');
