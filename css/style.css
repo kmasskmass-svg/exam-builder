@@ -411,3 +411,8 @@ select{max-width:100%}
 .imp-opt.ok{background:#e3f4ec;font-weight:700}
 .imp-txt{display:flex;gap:.4rem;align-items:center;width:100%;flex-wrap:wrap}
 .imp-txt input{flex:1;min-width:180px}
+/* أدوات تصفية البنك */
+.bank-tools{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.6rem 0}
+.bank-tools select,.bank-tools input{min-width:0;flex:1 1 170px;max-width:100%}
+.bank-tools .link,.bank-tools button{flex:0 0 auto}
+#bankList .bank-item[hidden]{display:none}

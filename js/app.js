@@ -609,12 +609,30 @@ function bindStep6() {
 }
 
 /* ================= البنك ================= */
+/* تصفية البنك بالتاريخ/الاختبار والنوع والنص، وحذف المحدد */
+function bankFilter() {
+  const qs = store.get('qgen.bank', {})[$('#bankCourse').value] || [], tg = $('#bfTag').value, ty = $('#bfType').value, tx = normStem($('#bfText').value);
+  let shown = 0;
+  $$('#bankList .bank-item').forEach(l => {
+    const q = qs[+l.querySelector('input').dataset.i]; if (!q) return;
+    const ok = (!tg || (q.usedIn || '-') === tg) && (!ty || q.type === ty) && (!tx || normStem(q.stem).includes(tx));
+    l.hidden = !ok; if (ok) shown++;
+  });
+  const sel = $$('#bankList input:checked').length, cnt = $('#bankCount');
+  if (cnt) cnt.textContent = `${nQ(qs.length)}${shown !== qs.length ? ` — الظاهر ${shown}` : ''}${sel ? ` — المحدد ${sel}` : ''}`;
+  $('#bankDelSel').disabled = !sel; $('#bankDelSel').textContent = sel ? `حذف المحدد (${sel})` : 'حذف المحدد';
+}
 function renderBank() {
   const bank = store.get('qgen.bank', {}), keys = Object.keys(bank);
   const sel = $('#bankCourse'), cur = sel.value || courseKey();
   sel.innerHTML = keys.length ? keys.map(k => `<option ${k === cur ? 'selected' : ''}>${esc(k)}</option>`).join('') : '<option value="">البنك فارغ</option>';
   const qs = bank[sel.value] || [];
-  $('#bankList').innerHTML = qs.length ? `<p class="muted">${qs.length} سؤالًا</p>` + qs.map((q, i) => `<label class="bank-item"><input type="checkbox" data-i="${i}"><div class="txt"><b>${esc(q.stem)}</b><div class="badges" style="font-family:var(--ui)"><span class="badge t">${QTYPES[q.type].name}</span><span class="badge">${bloomName(q.bloom)}</span><span class="badge d${diffIdx(q.diff) + 1}">${diffName(q.diff)}</span>${q.usedIn ? `<span class="badge">${esc(q.usedIn)}</span>` : ''}</div></div></label>`).join('') : '<div class="card muted">لا أسئلة محفوظة لهذا المقرر. احفظها من خطوة المراجعة.</div>';
+  const tags = [...new Set(qs.map(q => q.usedIn || ''))], tSel = $('#bfTag'), tv = tSel.value, yv = $('#bfType').value;
+  tSel.innerHTML = '<option value="">كل التواريخ والاختبارات</option>' + tags.map(t => `<option value="${esc(t || '-')}">${esc(t || 'بلا علامة (مستورد أو غير مستعمل)')} (${qs.filter(q => (q.usedIn || '') === t).length})</option>`).join('');
+  tSel.value = tags.map(t => t || '-').includes(tv) ? tv : '';
+  $('#bfType').innerHTML = '<option value="">كل الأنواع</option>' + Object.keys(QTYPES).filter(t => qs.some(q => q.type === t)).map(t => `<option value="${t}">${QTYPES[t].name}</option>`).join(''); $('#bfType').value = qs.some(q => q.type === yv) ? yv : '';
+  $('#bankList').innerHTML = qs.length ? `<p class="muted" id="bankCount">${qs.length} سؤالًا</p>` + qs.map((q, i) => `<label class="bank-item"><input type="checkbox" data-i="${i}"><div class="txt"><b>${esc(q.stem)}</b><div class="badges" style="font-family:var(--ui)"><span class="badge t">${QTYPES[q.type].name}</span><span class="badge">${bloomName(q.bloom)}</span><span class="badge d${diffIdx(q.diff) + 1}">${diffName(q.diff)}</span>${q.usedIn ? `<span class="badge">${esc(q.usedIn)}</span>` : ''}</div></div></label>`).join('') : '<div class="card muted">لا أسئلة محفوظة لهذا المقرر. احفظها من خطوة المراجعة.</div>';
+  bankFilter();
 }
 /* ===== الحل التفصيلي ===== */
 async function runDetails() {
@@ -1216,7 +1234,17 @@ function bindBank() {
   bindExamFromBank(); bindImport();
   $('#pickBankBtn').onclick = () => openPick('bank');
   $('#studyBankBtn').onclick = () => openStudy('bank');
-  $('#bankCourse').onchange = renderBank;
+  $('#bankCourse').onchange = () => { $('#bfTag').value = ''; $('#bfType').value = ''; $('#bfText').value = ''; renderBank(); };
+  ['#bfTag', '#bfType'].forEach(id => $(id).onchange = bankFilter); $('#bfText').oninput = bankFilter;
+  $('#bankList').addEventListener('change', bankFilter);
+  $('#bfAll').onclick = () => { $$('#bankList .bank-item').forEach(l => { if (!l.hidden) l.querySelector('input').checked = true; }); bankFilter(); };
+  $('#bfNone').onclick = () => { $$('#bankList input').forEach(i => i.checked = false); bankFilter(); };
+  $('#bankDelSel').onclick = () => {
+    const k = $('#bankCourse').value, idx = new Set($$('#bankList input:checked').map(c => +c.dataset.i)); if (!k || !idx.size) return;
+    if (!confirm(`حذف ${nQ(idx.size)} من بنك «${k}» نهائيًا؟\nلا يتأثر رابط الطلاب الذي أرسلته، ولا الاختبارات المفتوحة في الألسنة.\nإن أردت نسخة احتياطية فاضغط «إلغاء» ثم «تصدير البنك» أولًا.`)) return;
+    const bank = store.get('qgen.bank', {}); bank[k] = (bank[k] || []).filter((_, i) => !idx.has(i)); store.set('qgen.bank', bank);
+    renderBank(); toast(`حُذف ${nQ(idx.size)}. في البنك الآن ${nQ(bank[k].length)}.`, 5000);
+  };
   $('#bankToExam').onclick = () => {
     const bank = store.get('qgen.bank', {}), qs = bank[$('#bankCourse').value] || [];
     const picked = $$('#bankList input:checked').map(c => qs[+c.dataset.i]);

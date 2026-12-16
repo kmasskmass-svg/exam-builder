@@ -347,6 +347,14 @@
     <input type="file" id="bankImport" accept=".json" hidden>
     <button class="link danger" id="bankDelete">حذف أسئلة المقرر</button>
   </div>
+  <div class="bank-tools">
+    <select id="bfTag"><option value="">كل التواريخ والاختبارات</option></select>
+    <select id="bfType"><option value="">كل الأنواع</option></select>
+    <input id="bfText" type="search" placeholder="بحث في نص السؤال">
+    <button class="link" id="bfAll" type="button">تحديد الظاهر</button>
+    <button class="link" id="bfNone" type="button">إلغاء التحديد</button>
+    <button class="ghost danger" id="bankDelSel" type="button" disabled>حذف المحدد</button>
+  </div>
   <div id="bankList"></div>
 </section>
 
