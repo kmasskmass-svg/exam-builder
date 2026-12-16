@@ -275,7 +275,7 @@ function renderHeaderForm() {
   $('#hdrForm').innerHTML = `
     ${h.mode !== 'image' && h.layout !== 'minimal' ? `<label class="span2">أسطر الجهة (يمين الترويسة)<textarea data-h="right" rows="5" style="text-align:${h.rightAlign === 'right' ? 'right' : 'center'}">${esc(h.right)}</textarea></label>
     <label>محاذاة أسطر الجهة<select data-h="rightAlign"><option value="center" ${h.rightAlign !== 'right' ? 'selected' : ''}>توسيط (الأسطر في المنتصف تحت بعضها)</option><option value="right" ${h.rightAlign === 'right' ? 'selected' : ''}>محاذاة لليمين</option></select></label>` : ''}
-    ${h.mode !== 'image' ? `<div class="span2"><label>حقول الجدول (يسار الترويسة) — يمكن استعمال {title} {date} {time} {marks} {year}</label>${metaRows}<button class="link" id="metaAdd">+ حقل</button></div>` : ''}
+    ${h.mode !== 'image' ? `<div class="span2"><label>حقول الجدول (يسار الترويسة) — يمكن استعمال {title} {date} {day} {time} {marks} {year} — واليوم والتاريخ يُختاران من «موعد الاختبار»</label>${metaRows}<button class="link" id="metaAdd">+ حقل</button></div>` : ''}
     ${h.layout === 'school' && h.mode !== 'image' ? `<label class="span2">سطر عنوان الاختبار<input data-h="titleLine" value="${esc(h.titleLine || '')}"></label>` : ''}
     <label>حقول بيانات ${esc(h.personWord || 'المتدرب')} (افصل بفاصلة)<input data-h="student" value="${esc((h.student || []).join('، '))}"></label>
     <label>عنوان خانة الدرجة<input data-h="gradeLabel" value="${esc(h.gradeLabel || '')}"></label>
@@ -298,11 +298,36 @@ function envSyncRows(keep) {   // الشعب المكتوبة في التروي�
   if (!names.length) { if (!old.length) e.rows = [{ name: '', room: '', day: '', period: '', count: '' }]; if (keep) toast('لا شعب في الترويسة. اكتبها في «عدد الشعب» أعلاه، أو أضف الأسطر هنا.'); return; }
   e.rows = names.map(n => Object.assign({ name: n, room: '', day: '', period: '', count: '' }, old.find(r => r.name === n) || {}));
 }
+/* موعد الاختبار: حقل واحد يظهر في الترويسة وفي الأظرف معًا */
+function examWhenRender() {
+  const h = S.header, env = h.env || {};
+  if (!h.examDate && env.date) { h.examDate = env.date; h.dateFmt = env.dateFmt; delete env.date; delete env.dateFmt; }
+  if (!h.period && env.period) { h.period = env.period; delete env.period; }
+  [['#hDate', '#envDate', h.examDate || ''], ['#hDateFmt', '#envDateFmt', h.dateFmt || 'h'], ['#hPeriod', '#envPeriod', h.period || '']].forEach(([a, b, v]) => { $(a).value = v; $(b).value = v; });
+  if ($('#h_period')) $('#h_period').value = h.period || '';
+  const txt = h.examDate ? 'يُطبع: ' + convertDigits(envDateText(h.examDate, h.dateFmt)) + (h.period ? ' — الفترة ' + h.period : '') + ' (في الترويسة والأظرف معًا)' : 'اختر التاريخ من التقويم، فيُكتب اليوم والتاريخ في الترويسة والأظرف معًا.';
+  $('#hDatePreview').textContent = txt; $('#envDatePreview').textContent = txt;
+}
+function examWhenSet(date, fmt, period) {
+  const h = S.header; h.examDate = date; h.dateFmt = fmt; h.period = period;
+  if (date) {
+    (h.env && h.env.rows || []).forEach(r => delete r.day);
+    // حقول اليوم والتاريخ في جدول الترويسة تأخذ الموعد تلقائيًا
+    (h.meta || []).forEach(m => {
+      if (/^(ال)?يوم/.test(m[0])) m[1] = '{day}';
+      if (/التاريخ/.test(m[0]) && !/\{date\}/.test(m[1] || '')) m[1] = '{date}';
+    });
+  }
+  const per = (h.meta || []).find(m => /الفترة/.test(m[0])); if (per) per[1] = period;
+  save(); renderHeaderForm(); renderHdrPreview();
+}
 function renderEnv() {
   const e = envObj(); $$('input[name=envMode]').forEach(r => r.checked = r.value === (e.mode || 'one'));
+  examWhenRender();
   $('#envOpts').hidden = !S.cfg.out.envelope; $('#envRowsBox').hidden = (e.mode || 'one') === 'one';
+  $('#envCommonBox').hidden = !S.cfg.out.envelope; $('#h_roomL').hidden = (e.mode || 'one') !== 'one';
   const per = ['', 'الأولى', 'الثانية', 'الثالثة'];
-  $('#envRows').innerHTML = e.rows.map((r, i) => `<tr data-i="${i}"><td><input data-k="name" value="${esc(r.name || '')}" placeholder="مثل: 52881 أو 3/أ"></td><td><input data-k="room" value="${esc(r.room || '')}"></td><td><input data-k="day" value="${esc(r.day || '')}" placeholder="الأحد ١٤٤٨/٠٧/١٦"></td><td><select data-k="period">${per.map(p => `<option ${r.period === p ? 'selected' : ''} value="${p}">${p || '—'}</option>`).join('')}</select></td><td><input data-k="count" type="number" min="0" value="${esc(r.count || '')}" style="width:5.5em"></td><td><button class="link danger" data-del="${i}" type="button" title="حذف">✕</button></td></tr>`).join('');
+  $('#envRows').innerHTML = e.rows.map((r, i) => `<tr data-i="${i}"><td><input data-k="name" value="${esc(r.name || '')}" placeholder="مثل: 52881 أو 3/أ"></td><td><input data-k="room" value="${esc(r.room || '')}"></td><td><input data-k="date" type="date" value="${esc(r.date || '')}" title="${esc(r.date ? envDateText(r.date, S.header.dateFmt) : r.day || 'مثل التاريخ العام')}"></td><td><select data-k="period">${per.map(p => `<option ${r.period === p ? 'selected' : ''} value="${p}">${p || 'مثل العام'}</option>`).join('')}</select></td><td><input data-k="count" type="number" min="0" value="${esc(r.count || '')}" style="width:5.5em"></td><td><button class="link danger" data-del="${i}" type="button" title="حذف">✕</button></td></tr>`).join('');
 }
 function secArr() { const s = S.header.sections || ''; const a = s.split(/\n/); return (S.header._secN != null ? a.slice(0, S.header._secN) : a.filter(x => x.trim())).map(x => x.trim()); }
 function renderSecInputs(keepCount) {
@@ -349,9 +374,13 @@ function bindStep4() {
   $('#h_instruction').oninput = e => { S.header.instruction = e.target.value; save(); renderHdrPreview(); };
   ['building', 'room', 'ref', 'period'].forEach(k => $('#h_' + k).addEventListener('input', e => { S.header[k] = e.target.value; save(); }));
   $$('input[name=envMode]').forEach(r => r.onchange = () => { envObj().mode = r.value; if (r.value !== 'one' && !envObj().rows.length) envSyncRows(); save(); renderEnv(); });
-  $('#envAdd').onclick = () => { envObj().rows.push({ name: '', room: '', day: '', period: '', count: '' }); save(); renderEnv(); setTimeout(() => { const ins = $$('#envRows input[data-k=name]'); ins[ins.length - 1]?.focus(); }, 30); };
+  $('#envAdd').onclick = () => { envObj().rows.push({ name: '', room: '', date: '', period: '', count: '' }); save(); renderEnv(); setTimeout(() => { const ins = $$('#envRows input[data-k=name]'); ins[ins.length - 1]?.focus(); }, 30); };
+  ['#envDate', '#envDateFmt', '#envPeriod'].forEach(id => $(id).addEventListener('change', () => examWhenSet($('#envDate').value, $('#envDateFmt').value, $('#envPeriod').value)));
+  ['#hDate', '#hDateFmt', '#hPeriod'].forEach(id => $(id).addEventListener('change', () => examWhenSet($('#hDate').value, $('#hDateFmt').value, $('#hPeriod').value)));
+  $('#h_period').addEventListener('change', () => examWhenRender());
   $('#envSync').onclick = () => { envSyncRows(true); save(); renderEnv(); };
-  $('#envRows').addEventListener('input', e => { const t = e.target, i = +t.closest('tr').dataset.i; if (t.dataset.k) { envObj().rows[i][t.dataset.k] = t.value; save(); } });
+  const envRowEdit = e => { const t = e.target, i = +t.closest('tr').dataset.i; if (t.dataset.k) { envObj().rows[i][t.dataset.k] = t.value; if (t.dataset.k === 'date') delete envObj().rows[i].day; save(); } };
+  $('#envRows').addEventListener('input', envRowEdit); $('#envRows').addEventListener('change', envRowEdit);
   $('#envRows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; envObj().rows.splice(+b.dataset.del, 1); save(); renderEnv(); });
   ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).onchange = e => { S.cfg.out[k] = e.target.checked; save(); renderHdrPreview(); if (k === 'envelope') renderEnv(); });
   const img = async (file, key, maxW) => {
@@ -1413,7 +1442,7 @@ function ansSig(q) {   // بصمة الإجابة: الخيارات والصحي
 const digitsOf = t => (String(t || '').match(/[0-9\u0660-\u0669]+/g) || []).join(',');
 /* السؤال نفسه: من المصدر نفسه، أو النص نفسه بعد التطبيع، أو صياغة متقاربة جدًا مع الإجابة نفسها والأرقام نفسها */
 const isSameQ = (a, b) => a.type === b.type && ((a.srcId && a.srcId === (b.srcId || b.id)) || normStem(a.stem) === normStem(b.stem)
-  || (stemSim(a.stem, b.stem) >= 0.85 && ansSig(a) === ansSig(b) && digitsOf(a.stem) === digitsOf(b.stem)));
+  || (stemSim(a.stem, b.stem) >= (a.type === 'mcq' || a.type === 'match' ? 0.85 : 0.95) && ansSig(a) === ansSig(b) && digitsOf(a.stem) === digitsOf(b.stem)));
 /* يضيف الأسئلة الجديدة ويحدّث الموجودة (بعد تعديل نصها أو حلها) بدل تكرارها */
 function bankUpsert(key, qs, tag) {
   const bank = store.get('qgen.bank', {}), cur = bank[key] || []; let added = 0, updated = 0;

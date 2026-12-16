@@ -1,7 +1,8 @@
 /* رسم أوراق الاختبار بحجم A4 */
 function fillVars(s) {
-  const c = S.cfg, a = ASSESS[c.assess];
-  return String(s ?? '').replace(/\{title\}/g, a.title).replace(/\{date\}/g, hijriToday()).replace(/\{time\}/g, c.time || '')
+  const c = S.cfg, a = ASSESS[c.assess], h = S.header || {};
+  const dt = h.examDate ? examDateParts(h.examDate, h.dateFmt) : null;
+  return String(s ?? '').replace(/\{title\}/g, a.title).replace(/\{date\}/g, dt ? dt.date : hijriToday()).replace(/\{day\}/g, dt ? dt.day : '').replace(/\{time\}/g, c.time || '')
     .replace(/\{marks\}/g, c.totalMarks || '').replace(/\{year\}/g, hijriYear());
 }
 function metaVal(re) { const r = (S.header.meta || []).find(m => re.test(m[0])); return r ? fillVars(r[1]) : ''; }
@@ -293,6 +294,28 @@ function coverPage(v) {
 }
 
 /* غلاف الظرف: عام لجميع الشعب، أو ظرف لكل شعبة أو فصل */
+/* تاريخ الاختبار من التقويم: هجري (أم القرى) أو ميلادي أو كلاهما، مع اسم اليوم. مصدر واحد للترويسة والأظرف */
+function examDateParts(iso, fmt) {
+  const t = envDateText(iso, fmt), i = t.indexOf(' ');
+  return i > 0 ? { day: t.slice(0, i), date: t.slice(i + 1) } : { day: '', date: t };
+}
+function envDateText(iso, fmt) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T12:00:00'); if (isNaN(d)) return iso;
+  const f = (loc, o) => { try { return new Intl.DateTimeFormat(loc, o).format(d).replace(/[\u200e\u200f]/g, ''); } catch (e) { return ''; } };
+  const day = f('ar-SA-u-nu-latn', { weekday: 'long' });
+  const hij = f('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }).replace(/\s*هـ\s*$/, '') + 'هـ';
+  const gre = f('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }).replace(/\s*م\s*$/, '') + 'م';
+  return [day, fmt === 'g' ? gre : fmt === 'both' ? hij + ' — ' + gre : hij].join(' ');
+}
+function envDayOf(row) {
+  const h = S.header;
+  if (row && row.date) return envDateText(row.date, h.dateFmt);
+  if (row && row.day) return row.day;
+  if (h.examDate) return envDateText(h.examDate, h.dateFmt);
+  return [metaVal(/اليوم|يوم/), metaVal(/التاريخ/)].filter(Boolean).join(' — ');
+}
+function envPeriodOf(row) { return (row && row.period) || S.header.period || ''; }
 function envRowsOf() { return ((S.header.env || {}).rows || []).filter(r => Object.values(r).some(v => String(v || '').trim())); }
 function envelopePages() {
   const mode = (S.header.env || {}).mode || 'one', rows = envRowsOf();
@@ -306,14 +329,14 @@ function envelopePage(row = null, all = []) {
   const r = (h.right || '').split('\n').filter(Boolean);
   const dept = r.find(x => /قسم/.test(x)) || '';
   const spec = r.find(x => /تخصص/.test(x)) || '';
-  const P = (row && row.period) || h.period;
-  const day = (row && row.day) || [metaVal(/اليوم|يوم/), metaVal(/التاريخ/)].filter(Boolean).join(' — ');
+  const P = envPeriodOf(row);
+  const day = envDayOf(row);
   const room = (row && row.room) || h.room || '';
   const label = esc(h.sectionsLabel || 'الشعبة');
   const total = all.reduce((a, x) => a + (parseInt(x.count) || 0), 0);
   const secRow = row ? `<tr><th style="width:38%">${label} / الفصل</th><td colspan="3" style="font-size:16pt;font-weight:800">${esc(row.name || '')}</td></tr>` : '';
   const listTbl = !row && all.length ? `<table><tr><th>${label} / الفصل</th><th>القاعة</th><th>اليوم والتاريخ</th><th>الفترة</th><th>عدد الطلاب</th></tr>
-      ${all.map(x => `<tr><td><b>${esc(x.name || '')}</b></td><td>${esc(x.room || h.room || '')}</td><td>${esc(x.day || [metaVal(/اليوم|يوم/), metaVal(/التاريخ/)].filter(Boolean).join(' — '))}</td><td>${esc(x.period || h.period || '')}</td><td>${esc(x.count || '')}</td></tr>`).join('')}
+      ${all.map(x => `<tr><td><b>${esc(x.name || '')}</b></td><td>${esc(x.room || h.room || '')}</td><td>${esc(envDayOf(x))}</td><td>${esc(envPeriodOf(x))}</td><td>${esc(x.count || '')}</td></tr>`).join('')}
       <tr><th colspan="4">المجموع</th><td><b>${total || ''}</b></td></tr></table>` : '';
   return `<div class="page env">
     <table class="ctop-t etop-t"><tr><td style="text-align:right;width:40%">${r.slice(0, 4).map(esc).join('<br>')}</td><td style="text-align:center">${logoHTML()}</td><td style="width:40%"></td></tr></table>

@@ -202,6 +202,15 @@
         <label class="btn ghost">رفع صورة الترويسة كاملة<input type="file" id="headerImgInput" accept="image/*" hidden></label>
       </div>
       <div class="form-grid" id="hdrForm"></div>
+      <div class="env-common exam-when">
+        <b>موعد الاختبار</b>
+        <div class="env-common-row">
+          <label>التاريخ<input type="date" id="hDate"></label>
+          <label>يُكتب<select id="hDateFmt"><option value="h">هجري</option><option value="g">ميلادي</option><option value="both">هجري وميلادي</option></select></label>
+          <label>الفترة<select id="hPeriod"><option value="">—</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option></select></label>
+        </div>
+        <p class="hint" id="hDatePreview" style="margin:.2rem 0 0"></p>
+      </div>
       <div class="form-grid">
         <label>عدد الشعب<input type="number" id="h_secCount" min="0" max="12" placeholder="0 = بلا شعب"></label>
         <div class="span2"><label>رقم كل شعبة أو اسمها — تظهر في الورقة وأمام كل شعبة مربع فارغ يعلّم عليه الطالب</label><div class="sec-inputs" id="h_secList"></div></div>
@@ -224,16 +233,28 @@
         <label class="check"><input type="radio" name="envMode" value="each"> ظرف لكل شعبة أو فصل</label>
         <label class="check"><input type="radio" name="envMode" value="both"> ظرف لكل شعبة، وظرف عام يجمعها</label>
         <div id="envRowsBox" hidden>
-          <p class="hint" style="margin:.3rem 0">اكتب بيانات كل شعبة أو فصل قبل الطباعة، فيخرج ظرف لكل سطر. والقاعة والفترة الفارغتان تُؤخذان من الحقول العامة أسفل هذا الجدول.</p>
-          <div class="env-table-wrap"><table class="env-edit"><thead><tr><th>الشعبة / الفصل</th><th>القاعة</th><th>اليوم والتاريخ</th><th>الفترة</th><th>عدد الطلاب</th><th></th></tr></thead><tbody id="envRows"></tbody></table></div>
+          <div class="env-common">
+            <b>اليوم والتاريخ والفترة لكل الشعب</b>
+            <div class="env-common-row">
+              <label>التاريخ<input type="date" id="envDate"></label>
+              <label>يُكتب<select id="envDateFmt"><option value="h">هجري</option><option value="g">ميلادي</option><option value="both">هجري وميلادي</option></select></label>
+              <label>الفترة<select id="envPeriod"><option value="">—</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option></select></label>
+            </div>
+            <p class="hint" id="envDatePreview" style="margin:.2rem 0 0"></p>
+          </div>
+          <p class="hint" style="margin:.3rem 0">ثم اكتب لكل شعبة أو فصل رقمه وقاعته وعدد طلابه، فيخرج ظرف لكل سطر. واترك التاريخ والفترة في السطر فارغين ليأخذا الموعد العام، أو غيّرهما لشعبة يختلف موعدها. والمبنى والرقم المرجعي تكتبهما مرة واحدة أسفل الجدول.</p>
+          <div class="env-table-wrap"><table class="env-edit"><thead><tr><th>الشعبة / الفصل</th><th>القاعة</th><th>التاريخ (إن اختلف)</th><th>الفترة (إن اختلفت)</th><th>عدد الطلاب</th><th></th></tr></thead><tbody id="envRows"></tbody></table></div>
           <div class="row-actions" style="margin-top:.4rem"><button class="ghost" id="envAdd" type="button">＋ شعبة أو فصل</button><button class="link" id="envSync" type="button">خذ الشعب من الترويسة</button></div>
         </div>
       </div>
-      <div class="form-grid">
-        <label>رقم المبنى<input id="h_building"></label>
-        <label>رقم القاعة<input id="h_room"></label>
-        <label>الرقم المرجعي<input id="h_ref"></label>
-        <label>الفترة<select id="h_period"><option value="">—</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option></select></label>
+      <div id="envCommonBox">
+        <p class="hint" style="margin:.4rem 0 .2rem"><b>بيانات مشتركة تُكتب في كل الأظرف</b> (واليوم والتاريخ والفترة من «موعد الاختبار» في أعلى الصفحة)</p>
+        <div class="form-grid">
+          <label>رقم المبنى<input id="h_building"></label>
+          <label id="h_roomL">رقم القاعة<input id="h_room"></label>
+          <label>الرقم المرجعي<input id="h_ref"></label>
+          <label hidden>الفترة<select id="h_period"><option value="">—</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option></select></label>
+        </div>
       </div>
       <h3>معاينة الترويسة</h3>
       <div class="hdr-preview" id="hdrPreview"></div>
