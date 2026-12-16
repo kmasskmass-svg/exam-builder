@@ -578,7 +578,7 @@ function renderFmt() {
   fs.value = f.font;
   ['qSize', 'oSize', 'hSize', 'firstPage', 'perPage'].forEach(k => $('#f_' + k).value = f[k] || (k.endsWith('Page') ? '' : f[k]));
   $('#f_lineH').value = String(f.lineH); $('#f_perRow').value = String(f.perRow);
-  $('#f_firstHeader').value = f.firstHeader || 'full'; $('#f_digits').value = f.digits || 'latin';
+  $('#fmtLetters').value = S.cfg.letters || 'en'; $('#f_firstHeader').value = f.firstHeader || 'full'; $('#f_digits').value = f.digits || 'latin';
   $('#f_runHeader').checked = !!f.runHeader; $('#f_pageNo').checked = !!f.pageNo;
 }
 const outV = () => { const v = $('#outVersion').value; return v === 'all' ? 'all' : (+v || 0); };
@@ -595,6 +595,7 @@ function bindStep6() {
     else f[k] = e.target.value;
     save(); clearTimeout(fmtT); fmtT = setTimeout(() => { applyFmt($('#paper')); $('#paper').innerHTML = renderDocs($('#outDoc').value, outV()); setTimeout(checkOverflow, 80); }, 250);
   });
+  $('#fmtLetters').onchange = e => { S.cfg.letters = e.target.value; const l = $('#letters'); if (l) l.value = e.target.value; save(); renderOutput(); };
   $('#ansMode').onclick = e => { const m = e.target.dataset.m; if (!m) return; S.cfg.ans.mode = m; save(); renderOutput(); };
   $('#ansStyle').onchange = e => { S.cfg.ans.style = e.target.value; save(); renderOutput(); };
   $('#ansExplain').onchange = e => { S.cfg.ans.explain = e.target.checked; save(); renderOutput(); };
