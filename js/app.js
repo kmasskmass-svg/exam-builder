@@ -1173,6 +1173,11 @@ function impSummary() {
     `<br>سيُضاف <b>${nQ(inc)}</b> إلى البنك.`;
   $('#impOk').disabled = !inc; $('#impOk').textContent = inc ? `إضافة ${nQ(inc)} إلى البنك` : 'إضافة إلى البنك';
 }
+function impDest() { return $('#impDestOld').checked ? $('#impCourseSel').value : ($('#impCourse').value || '').trim(); }
+function impDestHint() {
+  const k = impDest(), b = store.get('qgen.bank', {}), n = (b[k] || []).length;
+  $('#impDestHint').textContent = !k ? 'اكتب اسم البنك الجديد.' : n ? `تُضاف إلى بنك «${k}» الذي فيه ${nQ(n)}، والأسئلة الموجودة فيه من قبل تُحدَّث ولا تتكرر.` : `يُنشأ بنك جديد مستقل باسم «${k}».`;
+}
 function openImport() {
   imp = null; $('#impFile').value = ''; $('#impBody').hidden = true; $('#impName').textContent = ''; $('#impOk').disabled = true; $('#impOk').textContent = 'إضافة إلى البنك';
   $('#impDlg').hidden = false; document.body.style.overflow = 'hidden';
@@ -1189,15 +1194,37 @@ function bindImport() {
     $('#impSum').textContent = 'جارٍ القراءة...'; $('#impBody').hidden = false; $('#impList').innerHTML = ''; $('#impNotes').innerHTML = '';
     try {
       const r = await importQuestionsFromFile(file);
-      imp = { qs: r.qs.map(q => Object.assign(q, { inc: !impNeed(q) })), file: file.name };
-      const keys = bankKeys(), cat = (r.qs.find(q => q.category) || {}).category;
-      $('#impCourses').innerHTML = keys.map(k => `<option value="${esc(k)}">`).join('');
-      $('#impCourse').value = cat || (courseName() ? courseKey() : file.name.replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ').trim());
-      $('#impNotes').innerHTML = r.notes.map(n => `<p class="hint" style="background:#fff8e1;padding:.4rem .6rem;border-radius:8px;margin:.3rem 0">⚠️ ${esc(n)}</p>`).join('');
-      $('#impFilter').value = r.qs.some(impNeed) ? 'need' : ''; impRender();
+      impShow(r, file.name);
     } catch (err) { $('#impSum').innerHTML = `<span class="danger">${esc(err.message)}</span>`; }
   };
+  $('#impUrlBtn').onclick = async () => {
+    const url = $('#impUrl').value; $('#impName').textContent = '';
+    $('#impSum').textContent = 'جارٍ جلب الأسئلة من الرابط...'; $('#impBody').hidden = false; $('#impList').innerHTML = ''; $('#impNotes').innerHTML = '';
+    try {
+      const d = await studyDataFromUrl(url), qs = studyDataToQs(d);
+      if (!qs.length) throw new Error('لا أسئلة في هذه الصفحة.');
+      qs.forEach(q => q.category = d.course || d.title);
+      impShow({ qs, notes: [`من صفحة «${d.title || 'بنك أسئلة'}»${d.created ? ' — أُنشئت ' + d.created : ''}. تُستورد الأسئلة بإجاباتها وحلولها التفصيلية.`] }, url);
+    } catch (err) { $('#impSum').innerHTML = `<span class="danger">${esc(err.message)}</span>`; }
+  };
+  function impShow(r, name) {
+    {
+      imp = { qs: r.qs.map(q => Object.assign(q, { inc: !impNeed(q) })), file: name };
+      const keys = bankKeys(), cat = (r.qs.find(q => q.category) || {}).category, bank = store.get('qgen.bank', {});
+      const sug = cat || (courseName() ? courseKey() : String(name).split('/').pop().replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ').trim());
+      $('#impCourseSel').innerHTML = keys.map(k => `<option value="${esc(k)}">${esc(k)} (${nQ(bank[k].length)})</option>`).join('');
+      $('#impDestOld').disabled = !keys.length; $('#impCourseSel').disabled = !keys.length;
+      const same = keys.find(k => k === sug) || keys.find(k => normStem(k) === normStem(sug));
+      if (same) { $('#impDestOld').checked = true; $('#impCourseSel').value = same; $('#impCourse').value = ''; }
+      else { $('#impDestNew').checked = true; $('#impCourse').value = sug; if (keys.includes(courseKey())) $('#impCourseSel').value = courseKey(); }
+      impDestHint();
+      $('#impNotes').innerHTML = r.notes.map(n => `<p class="hint" style="background:#fff8e1;padding:.4rem .6rem;border-radius:8px;margin:.3rem 0">⚠️ ${esc(n)}</p>`).join('');
+      $('#impFilter').value = r.qs.some(impNeed) ? 'need' : ''; impRender();
+    }
+  }
   $('#impFilter').onchange = impRender;
+  ['#impDestOld', '#impDestNew', '#impCourseSel'].forEach(id => $(id).addEventListener('change', impDestHint));
+  $('#impCourse').addEventListener('input', () => { $('#impDestNew').checked = true; impDestHint(); });
   $('#impAi').onclick = async () => {
     if (!imp || !imp.qs.some(impNeed)) return toast('كل الأسئلة معروفة الإجابة.');
     if (S.ai.provider === 'mock') return toast('اختر «نسخ ولصق» أو أضف مفتاحًا من الإعدادات لاستعمال المساعد.');
@@ -1218,10 +1245,10 @@ function bindImport() {
     if ($('#impFilter').value !== 'need' || t.dataset.inc !== undefined || t.dataset.sa !== undefined) impRender(); else { impSummary(); box.classList.toggle('need', impNeed(q)); const cb = box.querySelector('[data-inc]'); cb.disabled = impNeed(q); cb.checked = q.inc; }
   });
   $('#impOk').onclick = () => {
-    const key = ($('#impCourse').value || '').trim(); if (!key) return toast('اكتب اسم المقرر الذي تُضاف إليه الأسئلة.');
+    const key = impDest(); if (!key) return toast('اختر البنك الذي تُضاف إليه الأسئلة، أو اكتب اسم بنك جديد.');
     const list = imp.qs.filter(q => q.inc && !impNeed(q)).map(r => {
       const q = normalizeQuestion(Object.assign({}, r), { id: uid(), unit: '', type: r.type, bloom: r.bloom || 'understand', diff: r.diff || 'medium', marks: r.marks || 1 });
-      q.slot = null; if (r.unitName) q.unitName = r.unitName; if (r.explanation) q.explanation = r.explanation; return q;
+      q.slot = null; if (r.unitName) q.unitName = r.unitName; if (r.explanation) q.explanation = r.explanation; if (r.detail) { q.detail = r.detail; q.detailOk = true; } return q;
     });
     const res = bankUpsert(key, list);
     closeImport(); renderBank();

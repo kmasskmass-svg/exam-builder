@@ -416,3 +416,7 @@ select{max-width:100%}
 .bank-tools select,.bank-tools input{min-width:0;flex:1 1 170px;max-width:100%}
 .bank-tools .link,.bank-tools button{flex:0 0 auto}
 #bankList .bank-item[hidden]{display:none}
+.imp-dest{background:var(--brand-soft);border-radius:12px;padding:.6rem .8rem;margin:.4rem 0}
+.imp-dest>b{display:block;margin-bottom:.3rem}
+.imp-dest .check{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.25rem 0}
+.imp-dest select,.imp-dest input[type=text],.imp-dest input:not([type]){flex:1 1 200px;min-width:0;max-width:100%}

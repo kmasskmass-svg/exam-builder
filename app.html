@@ -527,7 +527,7 @@
 <div id="impDlg" class="modal no-print" hidden>
   <div class="modal-box" style="max-width:840px">
     <h3>استيراد أسئلة إلى البنك</h3>
-    <p class="hint">من ملف <b>Word</b> أو <b>PDF</b> أو <b>Excel</b>، أو ملف مصدَّر من منصة تقني (<b>Moodle XML</b>) أو <b>Blackboard</b>، أو ملف بنك صدّرته من هذا التطبيق (.json).</p>
+    <p class="hint">من ملف <b>Word</b> أو <b>PDF</b> أو <b>Excel</b>، أو ملف مصدَّر من منصة تقني (<b>Moodle XML</b>) أو <b>Blackboard</b>، أو ملف بنك صدّرته من هذا التطبيق (.json)، أو <b>رابط صفحة الطلاب</b> التي أرسلتها لهم (أو ملف index.html الخاص بها).</p>
     <details class="hint"><summary>كيف تُعرف الإجابة الصحيحة؟</summary>
       <ul style="margin:.3rem 0;padding-inline-start:1.2rem;line-height:1.9">
         <li>نجمة <b>*</b> أو علامة <b>✓</b> قبل الخيار الصحيح أو بعده، أو حرفه داخل دائرة (ⓑ).</li>
@@ -537,9 +537,15 @@
         <li>في Excel: عمود «الإجابة الصحيحة»، أو خلية الخيار الصحيح ملوّنة.</li>
         <li>وما لم تُعرف إجابته تحددها أنت هنا قبل الإضافة.</li>
       </ul></details>
-    <div class="row-actions" style="margin:.5rem 0"><label class="btn primary">اختر الملف<input type="file" id="impFile" hidden accept=".docx,.pdf,.xlsx,.xls,.csv,.ods,.xml,.zip,.txt,.gift,.json"></label><button class="ghost" id="impTpl" type="button">تنزيل نموذج Excel</button><span class="muted" id="impName"></span></div>
+    <div class="row-actions" style="margin:.5rem 0"><label class="btn primary">اختر الملف<input type="file" id="impFile" hidden accept=".docx,.pdf,.xlsx,.xls,.csv,.ods,.xml,.zip,.txt,.gift,.json,.html,.htm"></label><button class="ghost" id="impTpl" type="button">تنزيل نموذج Excel</button><span class="muted" id="impName"></span></div>
+    <div class="row-actions" style="margin:.2rem 0 .5rem"><input id="impUrl" type="url" dir="ltr" placeholder="أو الصق رابط صفحة الطلاب: https://..." style="flex:1;min-width:220px"><button class="ghost" id="impUrlBtn" type="button">استيراد من الرابط</button></div>
     <div id="impBody" hidden>
-      <div class="form-grid"><label class="span2">يُضاف إلى بنك المقرر<input id="impCourse" list="impCourses"><datalist id="impCourses"></datalist></label></div>
+      <div class="imp-dest">
+        <b>إلى أي بنك تُضاف الأسئلة؟</b>
+        <label class="check"><input type="radio" name="impDest" value="old" id="impDestOld"> بنك موجود: <select id="impCourseSel"></select></label>
+        <label class="check"><input type="radio" name="impDest" value="new" id="impDestNew"> بنك جديد مستقل باسم: <input id="impCourse" placeholder="مثل: محاسبة التكاليف — بنك المراجعة"></label>
+        <p class="hint" id="impDestHint" style="margin:.2rem 0 0"></p>
+      </div>
       <p id="impSum" style="margin:.5rem 0"></p>
       <div id="impNotes"></div>
       <div class="row-actions" style="margin:.3rem 0"><select id="impFilter"><option value="">كل الأسئلة</option><option value="need">تحتاج تحديد الإجابة</option><option value="ai">إجابات المساعد (للمراجعة)</option></select><button class="ghost" id="impAi" type="button">اقترح الإجابات بالمساعد</button><button class="link" id="impAllOn" type="button">تحديد الكل</button><button class="link" id="impAllOff" type="button">إلغاء التحديد</button></div>

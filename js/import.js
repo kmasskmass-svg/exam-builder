@@ -437,6 +437,11 @@ async function importQuestionsFromFile(file) {
   } else if (['xlsx', 'xls', 'csv', 'ods'].includes(ext)) qs = await xlsxQuestions(buf);
   else if (ext === 'xml') qs = moodleQuestions(new TextDecoder().decode(buf));
   else if (ext === 'zip') { qs = await bbZipQuestions(buf); if (!qs.length) throw new Error('لم أجد أسئلة في هذه الحزمة. صدّر مخزن الأسئلة من Blackboard ثم استورد الملف المضغوط كما هو.'); }
+  else if (ext === 'html' || ext === 'htm') {
+    const d = bankDataFromHtml(new TextDecoder().decode(buf));
+    if (!d) throw new Error('هذا الملف ليس صفحة طلاب أنشأها التطبيق.');
+    qs = studyDataToQs(d); if (d.course) qs.forEach(q => q.category = d.course);
+  }
   else if (['txt', 'gift', 'md'].includes(ext)) {
     const t = new TextDecoder().decode(buf).replace(/^﻿/, '');
     if (/^(MC|TF|MA|FIB|FIB_PLUS|MAT|ORD|SR|ESS)\t/m.test(t)) qs = bbTextQuestions(t);
@@ -474,4 +479,46 @@ ${lines}
     q.inc = true; q.src = 'اقتراح المساعد — راجعه'; q.ai = true;
   });
   return n;
+}
+
+/* ===== من صفحة الطلاب: رابطها (مباشر #d= أو ثابت ?b= أو صفحة مرفوعة) أو ملف index.html ===== */
+async function inflateB64(b64) {
+  if (!window.DecompressionStream) throw new Error('متصفحك قديم لا يفك الرابط المضغوط. افتحه في Chrome أو Edge حديث.');
+  const bin = atob(b64.replace(/-/g, '+').replace(/_/g, '/')), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(stream).text());
+}
+function bankDataFromHtml(html) {
+  const m = String(html).match(/<script[^>]*id=["']bank-data["'][^>]*>([\s\S]*?)<\/script>/i);
+  if (!m) return null;
+  return JSON.parse(m[1].replace(/\\u003c/g, '<'));
+}
+async function studyDataFromUrl(url) {
+  url = String(url || '').trim(); if (!url) throw new Error('الصق رابط صفحة الطلاب.');
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  const d = (url.match(/[#&]d=([^&]+)/) || [])[1];
+  if (d) return await inflateB64(d);
+  const b = (url.match(/[?&]b=([A-Za-z0-9]{6,16})/) || [])[1];
+  if (b) { const svc = bankSvc(); const r = await fetch(svc + '/b/' + b, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status === 404 ? 'هذا الرابط الثابت محذوف أو غير موجود.' : 'تعذّر جلب البنك من الرابط.'); return await r.json(); }
+  let res;
+  try { res = await fetch(url, { cache: 'no-cache' }); } catch (e) { throw new Error('تعذّر فتح الرابط من هنا. نزّل الصفحة (Ctrl+S) ثم استورد ملف index.html نفسه.'); }
+  if (!res.ok) throw new Error(`تعذّر فتح الرابط (${res.status}). تأكد أنه يفتح في المتصفح.`);
+  const data = bankDataFromHtml(await res.text());
+  if (!data) throw new Error('لم أجد أسئلة في هذه الصفحة. تأكد أنه رابط صفحة الطلاب التي أنشأها التطبيق.');
+  return data;
+}
+function studyDataToQs(d) {
+  if (!d || !Array.isArray(d.q)) throw new Error('بيانات صفحة الطلاب غير مفهومة.');
+  const units = d.units || {};
+  return d.q.map(o => {
+    const q = { type: o.t, stem: o.s, src: 'صفحة الطلاب', unitName: units[o.u] || undefined, explanation: o.e || '', detail: o.d || undefined };
+    if (o.t === 'mcq') { q.options = o.o || []; q.answer = typeof o.a === 'number' ? o.a : null; }
+    else if (o.t === 'tf') q.answer = typeof o.a === 'boolean' ? o.a : null;
+    else if (o.t === 'fill') { q.answers = o.as || []; q.answer = q.answers.length ? true : null; }
+    else if (o.t === 'match') { q.pairs = o.p || []; q.answer = true; }
+    else if (o.t === 'order') { q.items = o.i || []; q.answer = true; }
+    else { q.answerText = o.x || ''; q.answer = true; }
+    return q;
+  }).filter(q => q.stem && QTYPES[q.type]);
 }
