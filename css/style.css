@@ -392,3 +392,12 @@ select{max-width:100%}
 .efb-list .bank-item{padding:.45rem .2rem}
 .efb-list .bank-item b{font-weight:600}
 #efbType button,#efbMode button{min-height:40px}
+/* إكمال العدد وبديل السؤال */
+.fill-bar{position:sticky;bottom:0;z-index:5;margin:.8rem 0;padding:.8rem 1rem;border:2px solid #e0a800;background:#fff8e1;border-radius:14px;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+.fill-bar p{margin:0 0 .5rem}
+.fill-bar .row-actions{gap:.4rem;flex-wrap:wrap}
+.alt-menu{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.3rem 0 .5rem;padding:.5rem .7rem;background:var(--brand-soft);border-radius:10px;font-family:var(--ui);font-size:.9rem}
+.alt-menu[hidden]{display:none}
+.efb-num{background:#fff8e1;border-radius:10px;padding:.5rem .7rem}
+#efbFNum{max-width:100%}
+@media(max-width:640px){.fill-bar{padding:.6rem .7rem}.fill-bar button{flex:1 1 45%}}

@@ -152,6 +152,7 @@
       <label>ترتيب الأسئلة<select id="grouping"><option value="sections">أقسام حسب النوع (السؤال الأول، الثاني...)</option><option value="mixed">ترقيم متصل كما في النموذج الافتراضي</option></select></label>
       <label>تعليمات إضافية للتوليد (اختياري)<input type="text" id="extraPrompt" placeholder="مثال: ركّز على المسائل التطبيقية، تجنب «جميع ما ذكر»"></label>
       <label class="check"><input type="checkbox" id="avoidBank" checked> تجنّب تكرار أسئلة سبق حفظها في بنك المقرر</label>
+      <label class="check"><input type="checkbox" id="noNumbers"> بلا أرقام: لا تولّد أسئلة فيها أرقام أو مسائل حسابية (مناسب للمقررات النظرية)</label>
       <label class="check"><input type="checkbox" id="strongDistractors" checked> خيارات خاطئة قوية: متقاربة ومنطقية ومن المنهج نفسه، لا يميز الطالب الصحيح منها دون مذاكرة</label>
       <label class="check"><input type="checkbox" id="withExplain" checked> اطلب شرحًا مختصرًا للإجابة (يظهر في نموذج الإجابة وأسئلة المراجعة)</label>
     </div>
@@ -253,6 +254,7 @@
     <select id="fDetail"><option value="">كل الحلول التفصيلية</option><option value="none">بلا حل تفصيلي</option><option value="todo">حل لم يُراجَع</option><option value="ok">حل مراجَع</option></select>
   </div>
   <div id="qList"></div>
+  <div id="fillBar" class="fill-bar" hidden></div>
   <div class="nav-bottom"><button data-go="4">→ السابق</button><button class="primary" data-go="6">التالي: الإخراج ←</button></div>
 </section>
 
@@ -431,24 +433,29 @@
     </div>
 
     <div class="row-actions" style="margin:.6rem 0">
-      <button class="primary" id="stLink">إنشاء الرابط المباشر</button>
-      <button id="stFile">رابط قصير (صفحة ترفعها إلى GitHub)</button>
+      <button class="primary" id="stLink">رابط مباشر (لا يحتاج رفع أي ملف)</button>
+      <button id="stFile">تنزيل صفحة الطلاب index.html</button>
       <button class="ghost" id="stPreview">معاينة</button>
     </div>
     <div id="stShort" class="card" hidden style="margin:.4rem 0">
-      <b>الرابط القصير بعد الرفع</b>
-      <p class="hint" style="margin:.2rem 0">ارفع الملف الذي نزل الآن إلى مستودعك على GitHub، بجانب ملفات التطبيق: <b>Add file ← Upload files</b> ← اسحب الملف ← <b>Commit changes</b>. وبعد دقيقة يعمل هذا الرابط، فأرسله للطلاب:</p>
-      <div class="row-actions"><input id="stShortUrl" readonly dir="ltr" style="flex:1;min-width:220px"><button class="primary" id="stShortCopy">نسخ</button></div>
-      <p class="hint" style="margin:.3rem 0 0">لتحديث البنك لاحقًا: نزّل الصفحة بالاسم نفسه وارفعها مكان القديمة، فيتحدّث عند الطلاب والرابط كما هو.</p>
-    </div>
+<b>نزلت صفحة الطلاب باسم index.html</b>
+<p class="hint" style="margin:.3rem 0"><b>لماذا؟</b> فيها البنك كاملًا بأسئلته وحلوله في ملف واحد، فلا يطول الرابط مهما كبر البنك، وتعمل عند الطالب دون إنترنت بعد فتحها.<br><b>متى؟</b> إذا طال الرابط المباشر لكبر البنك، أو أردت رابطًا قصيرًا ثابتًا ترسله مرة واحدة.</p>
+<p class="hint" style="margin:.3rem 0"><b>أين وكيف؟</b> اختر إحدى الطرق:</p>
+<ol class="hint" style="margin:.2rem 0;padding-inline-start:1.3rem;line-height:1.9">
+<li><b>حسابك أنت على GitHub (مجاني، رابط قصير ثابت):</b> أنشئ حسابًا في github.com ← <b>New repository</b> باسم إنجليزي مثل <code dir="ltr">cost-bank</code> واجعله Public ← <b>Add file ← Upload files</b> ← اسحب index.html ← <b>Commit changes</b> ← <b>Settings ← Pages</b> ← Branch: <b>main</b> ← <b>Save</b>. بعد دقيقة يصير رابطك: <code dir="ltr" style="word-break:break-all">اسم-حسابك.github.io/cost-bank/</code></li>
+<li><b>منصة تقني أو بلاك بورد:</b> أضفها في المقرر موردًا من نوع «ملف»، فيفتحها المتدرب من المنصة.</li>
+<li><b>إرسالها ملفًا</b> في واتساب أو تيليجرام أو البريد، فيفتحها الطالب بالمتصفح (الأنسب للحاسب وأجهزة أندرويد).</li>
+</ol>
+<p class="hint" style="margin:.3rem 0 0"><b>للتحديث:</b> نزّل الصفحة من جديد بعد تعديل الأسئلة، وارفعها مكان القديمة بالاسم نفسه، فيبقى الرابط كما هو. ولكل بنك مستودع خاص به، أو غيّر اسم الملف (مثل <code dir="ltr">bank2.html</code>) فيصير جزءًا من الرابط. <a href="guide.html#study-file" target="_blank">الشرح المصوّر</a></p>
+</div>
     <div id="stOut" hidden>
       <label>الرابط<textarea id="stUrl" rows="3" readonly dir="ltr"></textarea></label>
       <div class="row-actions"><button class="primary" id="stCopy">نسخ الرابط</button><span class="muted" id="stSize"></span></div>
     </div>
     <details class="hint" style="margin-top:.6rem"><summary>ما الفرق بين الروابط؟</summary>
       <p id="stFixedHelp" hidden><b>الرابط الثابت</b> (الأفضل): قصير، يُحفظ البنك فيه على خادم التطبيق، ويتحدث بضغطة زر دون رفع أي ملف. يحتاج اتصالًا بالإنترنت عند فتحه أول مرة.</p>
-      <p><b>الرابط المباشر</b> يحمل الأسئلة داخله، فتنسخه وترسله دون رفع أي شيء ودون خادم. لكنه طويل بطبيعته، وكل تعديل يعني رابطًا جديدًا. يناسب البنوك الصغيرة والمتوسطة.</p>
-      <p><b>رابط GitHub</b>: ينزّل التطبيق صفحة فيها البنك كاملًا، فترفعها إلى مستودع لك على GitHub، فيصير رابطها قصيرًا مثل <code>.../bank-cost.html</code>. يناسب من لديه مستودع خاص به. اجعل اسم الملف بحروف إنجليزية.</p>
+      <p><b>الرابط المباشر</b> يحمل الأسئلة داخله، فتنسخه وترسله دون رفع أي ملف ودون حساب. لكنه طويل بطبيعته، وكل تعديل يعني رابطًا جديدًا. يناسب البنوك الصغيرة والمتوسطة.</p>
+      <p><b>صفحة الطلاب index.html</b>: ملف فيه البنك كاملًا، ترفعه أنت إلى مكان تختاره (حسابك على GitHub، أو منصة تقني، أو ترسله ملفًا). يناسب البنوك الكبيرة ومن يريد رابطًا قصيرًا ثابتًا.</p>
     </details>
     <div class="row-actions" style="justify-content:flex-end;margin-top:.6rem"><button class="ghost" id="stClose">إغلاق</button></div>
   </div>
@@ -477,10 +484,12 @@
 
 <div id="efbDlg" class="modal no-print" hidden>
   <div class="modal-box" style="max-width:760px">
-    <h3>تجهيز اختبار من بنك الأسئلة</h3>
+    <h3 id="efbTitle">تجهيز اختبار من بنك الأسئلة</h3>
     <p class="hint" id="efbInfo"></p>
-    <div class="efb-sec"><b>١. نوع الاختبار</b><div class="chips" id="efbType"></div><p class="hint" id="efbAltNote" hidden></p></div>
-    <div class="efb-sec"><b>٢. طريقة اختيار الأسئلة</b>
+    <div class="efb-sec" id="efbSrcSec" hidden><b>من أي بنك؟</b><select id="efbSrc" style="width:100%"></select></div>
+    <div class="efb-sec" id="efbTypeSec"><b>١. نوع الاختبار</b><div class="chips" id="efbType"></div><p class="hint" id="efbAltNote" hidden></p></div>
+    <div class="efb-sec efb-num" id="efbNumRow"><p class="hint" id="efbNumInfo" style="margin:0 0 .3rem"></p><label class="check"><input type="checkbox" id="efbNoNum"> لا تختر أي سؤال فيه أرقام أو مسألة حسابية</label></div>
+    <div class="efb-sec"><b>طريقة اختيار الأسئلة</b>
       <div class="chips" id="efbMode">
         <button data-m="balanced" class="on">عشوائي متوازن</button><button data-m="random">عشوائي تمامًا</button><button data-m="manual">أحددها بنفسي</button>
       </div>
@@ -489,15 +498,15 @@
     <div class="efb-sec" id="efbAuto">
       <div class="form-grid">
         <label>عدد الأسئلة<input type="number" id="efbN" min="1"></label>
-        <label>الدرجة الكلية<input type="number" id="efbMarks" min="0"></label>
+        <label id="efbMarksL">الدرجة الكلية<input type="number" id="efbMarks" min="0"></label>
       </div>
       <div id="efbTypes"></div>
       <label class="check"><input type="checkbox" id="efbFresh" checked> قدّم الأسئلة التي لم تُستعمل في اختبار سابق</label>
     </div>
     <div class="efb-sec" id="efbManual" hidden>
-      <div class="row-actions" style="margin-bottom:.4rem"><select id="efbFType"><option value="">كل الأنواع</option></select><button class="link" id="efbAll" type="button">تحديد الظاهر</button><button class="link" id="efbNone" type="button">إلغاء التحديد</button></div>
+      <div class="row-actions" style="margin-bottom:.4rem"><select id="efbFType"><option value="">كل الأنواع</option></select><select id="efbFNum"><option value="">كل الأسئلة</option><option value="no">بلا أرقام</option><option value="only">ذات الأرقام فقط (معزولة)</option></select><button class="link" id="efbAll" type="button">تحديد الظاهر</button><button class="link" id="efbNone" type="button">إلغاء التحديد</button></div>
       <div id="efbList" class="efb-list"></div>
-      <div class="form-grid" style="margin-top:.5rem"><label>الدرجة الكلية<input type="number" id="efbMarks2" min="0"></label></div>
+      <div class="form-grid" style="margin-top:.5rem"><label id="efbMarks2L">الدرجة الكلية<input type="number" id="efbMarks2" min="0"></label></div>
     </div>
     <p class="hint" id="efbPreview"></p>
     <div class="row-actions" style="justify-content:space-between"><button class="ghost" id="efbCancel">إلغاء</button><div class="row-actions"><button class="ghost" id="efbAgain">سحب آخر</button><button class="primary" id="efbOk">إنشاء الاختبار في لسان جديد</button></div></div>

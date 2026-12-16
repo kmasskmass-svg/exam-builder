@@ -102,7 +102,7 @@ function defaultCfg() {
       short: { on: false, count: 0, len: 'word' }, calc: { on: false, count: 0 }, essay: { on: false, count: 0 }
     },
     diff: [30, 50, 20], bloom: [25, 30, 25, 15, 5, 0],
-    letters: 'en', tfStyle: 'ab', grouping: 'mixed', extraPrompt: '', avoidBank: true, withExplain: true, strongDistractors: true,
+    letters: 'en', tfStyle: 'ab', grouping: 'mixed', extraPrompt: '', avoidBank: true, withExplain: true, strongDistractors: true, noNumbers: false,
     out: { cover: false, envelope: false, bubble: true, key: true, grades: false },
     fmt: defaultFmt(),
     ans: { mode: 'none', style: 'color', explain: false }
