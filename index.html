@@ -163,6 +163,25 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
 #zoom{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(15,22,30,.88);display:none;align-items:center;justify-content:center;z-index:50;padding:2vh 2vw;cursor:zoom-out}
 #zoom img{max-width:100%;max-height:96vh;border-radius:6px;background:#fff}
 .hero .author{font-weight:700;color:#0b5346;background:#e5f2ef;display:inline-block;padding:.25rem .8rem;border-radius:20px;margin:.2rem 0 .6rem;font-size:.98rem}
+
+/* مشاركة الميزات */
+.feat,section{scroll-margin-top:76px}
+.findex{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1.2rem}
+.findex a{padding:.4rem .85rem;border:1.5px solid var(--line);border-radius:999px;color:var(--green-2);text-decoration:none;font-weight:700;font-size:.92rem;background:#fff}
+.findex a:hover,.findex a:focus-visible{border-color:var(--green);background:#e5f2ef}
+.how{margin:.9rem 0 .2rem;border:1.5px solid var(--line);border-radius:12px;background:#fbfcfc}
+.how summary{cursor:pointer;padding:.6rem .9rem;font-weight:800;color:var(--green-2);list-style-position:inside}
+.how ol{margin:0;padding:.1rem 2.2rem .8rem 1rem;line-height:1.9}
+.fshare{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.8rem}
+.fshare>*{font-family:inherit;font-weight:700;font-size:.88rem;line-height:1.4;padding:.42rem .8rem;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer;min-height:38px;display:inline-flex;align-items:center}
+.fshare .fs-main{background:var(--green);border-color:var(--green);color:#fff}
+.fshare .fs-wa{border-color:#25d366;color:#128c4a}
+.fshare>*:hover,.fshare>*:focus-visible{border-color:var(--green)}
+.fshare.sec{justify-content:center;margin-top:.6rem}
+.feat:target{background:linear-gradient(#fff8e1,#fff8e1) padding-box;border-radius:18px;box-shadow:0 0 0 3px #f1c453;padding-left:1rem;padding-right:1rem}
+#fsToast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#16202a;color:#fff;padding:.6rem 1.1rem;border-radius:10px;font-weight:700;z-index:60;display:none}
+@media(max-width:640px){.fshare>*{font-size:.84rem;padding:.38rem .65rem}.findex a{font-size:.86rem}}
+@media print{.fshare,.findex,.how summary{display:none}}
 </style>
 </head>
 <body>
@@ -171,6 +190,7 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
   <div class="wrap">
     <a class="mark" href="#"><i>ق</i>مُعِدّ الاختبارات</a>
     <nav>
+      <a href="#video">الفيديو</a>
       <a href="#steps">المراحل</a>
       <a href="#features">الميزات</a>
       <a href="#rules">قواعد بناء الأسئلة</a>
@@ -191,6 +211,7 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
       <div class="cta">
         <a class="btn solid" href="app.html">افتح التطبيق</a>
         <a class="btn line" href="guide.html">الدليل المصوّر</a>
+        <button type="button" class="btn line" id="sharePage">↗ شارك الصفحة</button>
       </div>
       <p class="facts">يعمل في المتصفح بلا تثبيت ولا حساب، وبلا مفتاح ولا تكلفة. صُمّم للمعلمين في مدارس التعليم العام، والمدربين في الكليات والمعاهد التقنية، وأساتذة الجامعات.</p>
     </div>
@@ -205,7 +226,7 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
 <!-- ===================== المراحل ===================== -->
 <section id="video" style="padding:3.5rem 0">
   <div class="wrap" style="max-width:900px">
-    <div class="sec-head"><h2>شاهد شرح التطبيق</h2><p>عشر دقائق بصوت معدّ التطبيق، من رفع المنهج إلى رابط الطلاب.</p></div>
+    <div class="sec-head"><h2>شاهد شرح التطبيق</h2><p>عشر دقائق بصوت معدّ التطبيق، من رفع المنهج إلى رابط الطلاب.</p><div class="fshare sec" data-id="video" data-title="شرح التطبيق بالفيديو"><button type="button" class="fs-main" data-act="share">↗ شارك هذا القسم</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="guide.html#sharh">الشرح المصوّر</a></div></div>
     <div style="position:relative;width:100%;aspect-ratio:16/9;padding-top:0;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 14px 40px rgba(0,0,0,.18)"><iframe src="https://www.youtube-nocookie.com/embed/nFWW6UrThYU?rel=0&modestbranding=1" loading="lazy" title="شرح تطبيق معد الاختبارات" style="position:absolute;top:0;right:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     <p style="text-align:center;margin-top:.8rem;font-size:.95rem"><a href="https://youtu.be/nFWW6UrThYU" target="_blank" rel="noopener">افتحه في يوتيوب</a> · <a href="guide.html#video">فيديو الرفع إلى منصة تقني</a> · <a href="guide.html">الدليل المصوّر</a></p>
   </div>
@@ -215,7 +236,7 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
     <div class="sec-head">
       <h2>ست مراحل من الملف إلى الورقة</h2>
       <p>تنتقل بينها بالترتيب، وكل مرحلة لها قيم افتراضية مناسبة، فلا تغيّر إلا ما تحتاجه.</p>
-    </div>
+    <div class="fshare sec" data-id="steps" data-title="مراحل التطبيق الست"><button type="button" class="fs-main" data-act="share">↗ شارك هذا القسم</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="guide.html#start">الشرح المصوّر</a></div></div>
     <div class="steps">
       <div class="step">
         <div><h3>المنهج والوحدات</h3>
@@ -256,10 +277,11 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
   <div class="wrap">
     <div class="sec-head">
       <h2>الميزات بالتفصيل</h2>
-      <p>كل صورة هنا من التطبيق نفسه، بأسئلة مولّدة من مقرر «محاسبة التكاليف». اضغط أي صورة لتكبيرها.</p>
+      <p>كل صورة هنا من التطبيق نفسه، بأسئلة مولّدة من مقرر «محاسبة التكاليف». اضغط أي صورة لتكبيرها. ولكل ميزة رابط خاص تشاركه، يفتح الصفحة عليها مباشرة.</p>
     </div>
+    <nav class="findex" aria-label="فهرس الميزات"><a href="#types">ثمانية أنواع من الأسئلة</a><a href="#tabs">لكل مادة لسانها</a><a href="#bank">بنك واحد لكل اختبارات الفصل</a><a href="#bloom">الصعوبة ومستويات بلوم</a><a href="#free">التوليد بلا مفتاح ولا تكلفة</a><a href="#distractors">خيارات خاطئة لا يميزها إلا من ذاكر</a><a href="#review">مراجعة ذكية كمحكّم قياس</a><a href="#pick">ولّد 80 واختر منها 40</a><a href="#study">رابط بنك الأسئلة للطلاب</a><a href="#header">ترويسة جهتك كما هي</a><a href="#copies">ثلاث نسخ من ورقة الأسئلة</a><a href="#format">تنسيق الورقة بيدك</a><a href="#lms">جاهز لمنصات التعليم الإلكتروني</a></nav>
 
-    <div class="feat">
+    <div id="types" class="feat">
       <div class="txt"><h3>ثمانية أنواع من الأسئلة</h3>
         <ul>
           <li><b>اختيار من متعدد</b> بعدد خيارات من 2 إلى 6، وطول الخيارات: قصيرة (كلمة أو كلمتان)، أو متوسطة، أو بحسب السؤال.</li>
@@ -267,88 +289,88 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
           <li><b>ملء الفراغ</b>، و<b>ربط بين عمودين</b> بعدد أزواج تحدده، و<b>ترتيب</b>.</li>
           <li><b>إجابة قصيرة</b> بطول تختاره: كلمة، أو عبارة، أو جملتان، أو تعداد.</li>
           <li><b>مسألة حسابية أو تطبيقية</b> بخطوات الحل، و<b>مقالي</b> بإجابة نموذجية.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>افتح التطبيق وارفع المنهج، ثم انتقل إلى المرحلة ٢ «الإعداد».</li><li>في بطاقات الأنواع فعّل النوع الذي تريده واكتب عدد أسئلته.</li><li>اضبط إعدادات كل نوع: عدد الخيارات وطولها، أو عدد أزواج الربط، أو طول الإجابة القصيرة.</li><li>يوزّع التطبيق الدرجات على الأسئلة تلقائيًا بحسب الدرجة الكلية.</li></ol></details><div class="fshare" data-id="types" data-title="ثمانية أنواع من الأسئلة"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#s2">الشرح المصوّر</a></div></div>
       <figure class="shot"><img src="about/img/types.jpg" alt="أنواع الأسئلة"><figcaption>بطاقات أنواع الأسئلة وإعدادات كل نوع</figcaption></figure>
     </div>
 
-    <div class="feat">
+    <div id="tabs" class="feat">
       <div class="txt"><h3>لكل مادة لسانها</h3>
         <ul>
           <li>ألسنة تحت الشريط العلوي، لكل مادة منهجها وأسئلتها وترويستها، وعليه عدد أسئلتها.</li>
           <li>«＋ مادة جديدة» يبدأ صفحة فارغة بشعارك وإعداداتك، دون أن يمسّ المواد الأخرى.</li>
           <li>الحذف من اللسان نفسه، مع عرض حفظ الأسئلة في البنك قبل الحذف.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>كل مادة تفتحها لها لسان تحت الشريط العلوي، عليه اسمها وعدد أسئلتها.</li><li>«＋ مادة جديدة» يفتح لسانًا فارغًا بشعارك وإعداداتك المعتادة.</li><li>القلم ✎ يغيّر اسم اللسان، والعلامة ✕ تحذفه بعد أن يعرض حفظ أسئلته في البنك.</li></ol></details><div class="fshare" data-id="tabs" data-title="لكل مادة لسانها"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#tabs">الشرح المصوّر</a></div></div>
       <figure class="shot"><img src="guide/img/tabs.jpg" alt="ألسنة المواد"><figcaption>ألسنة المواد في التطبيق</figcaption></figure>
     </div>
 
-    <div class="feat flip">
+    <div id="bank" class="feat flip">
       <div class="txt"><h3>بنك واحد لكل اختبارات الفصل</h3>
         <ul>
           <li>ابنِ بنكًا كبيرًا للمقرر مرة واحدة، ثم جهّز منه الاختبار القصير والفصليين والنهائي والعملي.</li>
           <li>اسحب الأسئلة عشوائيًا بنسب متوازنة، أو حددها بنفسك سؤالًا سؤالًا.</li>
           <li><b>نهائي بديل</b> لا يتكرر فيه سؤال من النهائي، وكل اختبار يُفتح في لسان مستقل.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>ولّد بنكًا كبيرًا للمقرر، مثلًا 80 سؤالًا بنوع «بنك أسئلة للمراجعة»، واحفظه من مرحلة المراجعة.</li><li>افتح «بنك الأسئلة» واضغط «تجهيز اختبار من البنك».</li><li>اختر النوع: قصير، أو فصلي أول أو ثانٍ، أو نهائي، أو نهائي بديل، أو عملي.</li><li>اسحب الأسئلة عشوائيًا (متوازنًا أو تمامًا) أو حددها بنفسك، ثم «إنشاء الاختبار في لسان جديد».</li><li>في «النهائي البديل» يُستبعد كل سؤال ظهر في النهائي.</li></ol></details><div class="fshare" data-id="bank" data-title="بنك واحد لكل اختبارات الفصل"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#efb">الشرح المصوّر</a></div></div>
       <figure class="shot"><img src="guide/img/efb.jpg" alt="تجهيز اختبار من البنك"><figcaption>تجهيز اختبار من بنك الأسئلة</figcaption></figure>
     </div>
 
-    <div class="feat flip">
+    <div id="bloom" class="feat flip">
       <div class="txt"><h3>الصعوبة ومستويات بلوم</h3>
         <ul>
           <li>نسب للصعوبة (سهل، متوسط، صعب) ولمستويات بلوم الستة: تذكّر، فهم، تطبيق، تحليل، تقويم، إبداع.</li>
           <li>أنماط جاهزة لكل نوع تقييم، ومنزلقات لضبط النسب بنفسك.</li>
           <li>الأنواع البسيطة تأخذ المستويات الدنيا، والمقالي والمسائل تأخذ العليا.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>في المرحلة ٢ اختر نوع التقييم، فيضع التطبيق نسبًا مناسبة له.</li><li>عدّل النسب بالمنزلقات أو اختر نمطًا جاهزًا.</li><li>في المرحلة ٣ ترى جدول المواصفات: كل سؤال بوحدته ونوعه ومستواه وصعوبته ودرجته.</li></ol></details><div class="fshare" data-id="bloom" data-title="الصعوبة ومستويات بلوم"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#s2">الشرح المصوّر</a></div></div>
       <figure class="shot"><img src="about/img/levels.jpg" alt="نسب الصعوبة ومستويات بلوم"><figcaption>منزلقات الصعوبة وبلوم</figcaption></figure>
     </div>
 
-    <div class="feat">
+    <div id="free" class="feat">
       <div class="txt"><h3>التوليد بلا مفتاح ولا تكلفة</h3>
         <ul>
           <li>ينزّل التطبيق ملفًا بصفحات الوحدات المختارة فقط، وينسخ لك طلبًا جاهزًا فيه جدول المواصفات والقواعد كلها.</li>
           <li>تلصقه في Claude أو Gemini أو ChatGPT، ثم تلصق الرد في التطبيق، فيوزّع الأسئلة على خانات الجدول.</li>
           <li>يخبر المساعد أي صفحات تقابل كل وحدة، وينبّهك إن لم يجد محتوى وحدة.</li>
           <li>ولمن يريد التوليد بضغطة واحدة: مفتاح API من الإعدادات، يُحفظ في جهازه فقط.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>في المرحلة ٣ اضغط «توليد الأسئلة»، فتظهر نافذة النسخ واللصق.</li><li>نزّل ملف المحتوى وارفعه في محادثة جديدة مع Claude أو Gemini أو ChatGPT.</li><li>انسخ الطلب من التطبيق والصقه في المحادثة نفسها.</li><li>انسخ الرد كاملًا بزر النسخ والصقه في التطبيق، فتتوزع الأسئلة على جدول المواصفات.</li></ol></details><div class="fshare" data-id="free" data-title="التوليد بلا مفتاح ولا تكلفة"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#ai">الشرح المصوّر</a></div></div>
       <div class="stack">
         <figure class="shot"><img src="about/img/paste.jpg" alt="نافذة النسخ واللصق"><figcaption>ثلاث خطوات: تنزيل الملف، ونسخ الطلب، ولصق الرد</figcaption></figure>
       </div>
     </div>
 
-    <div class="feat flip">
+    <div id="distractors" class="feat flip">
       <div class="txt"><h3>خيارات خاطئة لا يميزها إلا من ذاكر</h3>
         <ul>
           <li>المشتتات من المنهج نفسه، ومن فئة الإجابة الصحيحة: إن كانت الإجابة نوعًا من التكاليف فالخيارات أنواع أخرى منها.</li>
           <li>في المسائل أرقام ناتجة عن أخطاء حسابية شائعة.</li>
           <li>متقاربة مع الصحيحة في الطول والصياغة، بلا أدلة لفظية أو نحوية.</li>
           <li>ويُطلب من المساعد أن يسأل نفسه عن كل سؤال: هل يستطيع من لم يذاكر أن يستبعد خيارًا بالحدس؟</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>خيار «خيارات خاطئة قوية» مفعّل افتراضيًا في المرحلة ٢.</li><li>يطلب التطبيق من المساعد مشتتات من المنهج نفسه ومن فئة الإجابة الصحيحة، متقاربة معها في الطول.</li><li>وفي المراجعة يُفحص كل خيار ضعيف ويُقترح بديله.</li></ol></details><div class="fshare" data-id="distractors" data-title="خيارات خاطئة لا يميزها إلا من ذاكر"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#standards">الشرح المصوّر</a></div></div>
       <figure class="shot"><img src="about/img/format-gen.jpg" alt="تفاصيل الشكل وخيار المشتتات القوية"><figcaption>خيار «خيارات خاطئة قوية» مفعّل افتراضيًا</figcaption></figure>
     </div>
 
-    <div class="feat">
+    <div id="review" class="feat">
       <div class="txt"><h3>مراجعة ذكية كمحكّم قياس</h3>
         <ul>
           <li>يفحص المساعد كل سؤال بالقواعد الست والعشرين: صحة الإجابة، وإعادة حساب المسائل، والغموض، وقوة المشتتات.</li>
           <li>يذكر رقم القاعدة المخالفة واسم العيب، ويقترح سؤالًا مصححًا تطبّقه بضغطة.</li>
           <li>موازنة مواضع الإجابة الصحيحة بين الحروف، وتوليد بديل لسؤال واحد، وتثبيت ما تريد إبقاءه.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>بعد التوليد انتقل إلى المرحلة ٥ «المراجعة».</li><li>شغّل المراجعة الذكية، فيفحص المساعد كل سؤال بالقواعد الست والعشرين.</li><li>لكل ملاحظة رقم القاعدة واسم العيب وسؤال مصحح تطبّقه بضغطة.</li><li>ثبّت الأسئلة التي تريد إبقاءها، وولّد بديلًا لأي سؤال وحده.</li></ol></details><div class="fshare" data-id="review" data-title="مراجعة ذكية كمحكّم قياس"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#s5">الشرح المصوّر</a></div></div>
       <figure class="shot"><img src="about/img/ai-review.jpg" alt="نتيجة المراجعة الذكية"><figcaption>ملاحظات المحكّم برقم القاعدة واسم العيب</figcaption></figure>
     </div>
 
-    <div class="feat flip">
+    <div id="pick" class="feat flip">
       <div class="txt"><h3>ولّد 80 واختر منها 40</h3>
         <ul>
           <li><b>اختيار عشوائي متوازن</b> يحافظ على نسب الوحدات والأنواع والصعوبة، أو عشوائي تمامًا، أو بعدد محدد لكل نوع.</li>
           <li>الأسئلة غير المختارة تُحفظ في بنك المقرر لاختبار قادم.</li>
           <li>السحب من البنك يقدّم الأسئلة التي لم تُستعمل من قبل، ويُعاد توزيع الدرجات تلقائيًا.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>ولّد عددًا أكبر مما تحتاج.</li><li>في المراجعة اضغط «اختيار عشوائي» واكتب العدد المطلوب.</li><li>اختر «متوازن» ليحافظ على النسب، ثم «اعتماد الاختيار».</li><li>الأسئلة غير المختارة تُحفظ في بنك المقرر لاختبار قادم.</li></ol></details><div class="fshare" data-id="pick" data-title="ولّد 80 واختر منها 40"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#s5">الشرح المصوّر</a></div></div>
       <div class="duo">
         <figure class="shot"><img src="about/img/pick.jpg" alt="نافذة الاختيار العشوائي"><figcaption>الاختيار العشوائي وملخصه</figcaption></figure>
         <figure class="shot"><img src="about/img/bank.jpg" alt="بنك الأسئلة"><figcaption>بنك الأسئلة لكل مقرر</figcaption></figure>
       </div>
     </div>
 
-    <div class="feat">
+    <div id="study" class="feat">
       <div class="txt"><h3>رابط بنك الأسئلة للطلاب</h3>
         <ul>
           <li><b>حل تفصيلي بالذكاء الاصطناعي يراجعه المعلم:</b> الإجابة وسببها، وسبب خطأ كل خيار آخر، وخطوات حل المسائل. وكل حل يبقى «لم يُراجَع» حتى يعتمده المعلم.</li>
@@ -357,27 +379,27 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
           <li>يحدد أسئلة بعينها ويطبعها أو ينزّلها Word بالشكل الذي يريد، مع الحلول أو بدونها.</li>
           <li><b>مشاركة نص</b> و<b>مشاركة صورة</b> تحت كل سؤال: بطاقة صورة للسؤال بدون إجابة، أو مع الإجابة، أو مع الحل التفصيلي، تُشارك في واتساب مباشرة.</li>
           <li>رابط مباشر يُرسل في واتساب أو منصة التعليم الإلكتروني، أو رابط قصير ثابت لصفحة ترفعها إلى GitHub، يتحدّث البنك فيه دون أن يتغير.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>احفظ أسئلة المراجعة في البنك، واطلب الحل التفصيلي واعتمده بعد مراجعته.</li><li>من البنك اضغط «رابط للطلاب»، واكتب عنوان الصفحة.</li><li>انشر «الرابط الثابت» مرة واحدة، وأرسله للطلاب في واتساب أو المنصة.</li><li>كلما أضفت أسئلة اضغط «تحديث»، فيتحدث البنك والرابط كما هو.</li></ol></details><div class="fshare" data-id="study" data-title="رابط بنك الأسئلة للطلاب"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#study">الشرح المصوّر</a></div></div>
       <div class="duo">
         <figure class="shot"><img src="about/img/study-page.jpg" alt="صفحة الطلاب"><figcaption>صفحة الطلاب والحل التفصيلي</figcaption></figure>
         <figure class="shot"><img src="about/img/detail-card.jpg" alt="الحل التفصيلي قبل اعتماده"><figcaption>الحل التفصيلي يراجعه المعلم قبل الإرسال</figcaption></figure>
       </div>
     </div>
 
-    <div class="feat flip">
+    <div id="header" class="feat flip">
       <div class="txt"><h3>ترويسة جهتك كما هي</h3>
         <ul>
           <li>قوالب جاهزة للمدارس والجامعات والكليات والمعاهد، أو صورة ترويسة ترفعها، أو بلا ترويسة.</li>
           <li>رفع شعار الجهة، وأسطر الجهة موسّطة بجانبه أو محاذاة لليمين.</li>
           <li>حقل الشعب: تحدد عددها وأسماءها، فتظهر كل شعبة وأمامها مربع.</li>
           <li>جدول الحقول قابل للتعديل، والتاريخ الهجري والزمن والدرجة تُملأ تلقائيًا. وتحفظ ترويستك قالبًا.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>في المرحلة ٤ اختر قالبًا جاهزًا، أو ارفع صورة ترويستك، أو بلا ترويسة.</li><li>ارفع شعار الجهة واكتب أسطرها، وعدّل جدول الحقول والشعب.</li><li>احفظ الترويسة قالبًا لتستعملها في كل اختباراتك.</li></ol></details><div class="fshare" data-id="header" data-title="ترويسة جهتك كما هي"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#s4">الشرح المصوّر</a></div></div>
       <figure class="shot"><img src="about/img/header-form.jpg" alt="إعداد الترويسة"><figcaption>بيانات الترويسة والمرفقات ومعاينتها</figcaption></figure>
     </div>
 
-    <div class="feat" style="grid-template-columns:1fr">
+    <div id="copies" class="feat" style="grid-template-columns:1fr">
       <div class="txt" style="order:0"><h3>ثلاث نسخ من ورقة الأسئلة</h3>
-        <p style="color:var(--soft)">نسخة الطالب بلا إجابات، ونسخة بالأسئلة كاملة مع تمييز الإجابة الصحيحة، ونسخة بالسؤال وإجابته فقط للمراجعة والحفظ. والتمييز بخمسة أشكال: تلوين، أو دائرة، أو خط تحت، أو تظليل، أو علامة ✓.</p></div>
+        <p style="color:var(--soft)">نسخة الطالب بلا إجابات، ونسخة بالأسئلة كاملة مع تمييز الإجابة الصحيحة، ونسخة بالسؤال وإجابته فقط للمراجعة والحفظ. والتمييز بخمسة أشكال: تلوين، أو دائرة، أو خط تحت، أو تظليل، أو علامة ✓.</p><details class="how"><summary>كيف تستعملها؟</summary><ol><li>في المرحلة ٦ «الإخراج» اختر النسخة: للطالب، أو بالإجابات، أو السؤال وإجابته فقط.</li><li>اختر شكل تمييز الإجابة: تلوين، أو دائرة، أو خط، أو تظليل، أو ✓.</li><li>اطبع أو نزّل ملف Word أو PDF.</li></ol></details><div class="fshare" data-id="copies" data-title="ثلاث نسخ من ورقة الأسئلة"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#s6">الشرح المصوّر</a></div></div>
       <div class="trio">
         <figure class="shot"><img src="about/img/paper-student.jpg" alt="نسخة الطالب"><figcaption>نسخة الطالب بلا إجابات</figcaption></figure>
         <figure class="shot"><img src="about/img/paper-marked.jpg" alt="الأسئلة مع تمييز الإجابة"><figcaption>الأسئلة مع دائرة حول الإجابة الصحيحة</figcaption></figure>
@@ -385,24 +407,24 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
       </div>
     </div>
 
-    <div class="feat">
+    <div id="format" class="feat">
       <div class="txt"><h3>تنسيق الورقة بيدك</h3>
         <ul>
           <li>عشرة خطوط عربية، ومقاس مستقل للأسئلة والخيارات والترويسة، وتباعد الأسطر.</li>
           <li>الخيارات في سطر واحد، أو سطرين، أو كل خيار في سطر.</li>
           <li>عدد الأسئلة في الصفحة الأولى وفيما بعدها، مع ترويسة مختصرة وترقيم «صفحة ١ من ٣»، وتنبيه إن زادت الصفحة على ورقة A4.</li>
           <li>ترويسة الصفحة الأولى كاملة أو مختصرة أو بلا ترويسة، والأرقام إنجليزية أو عربية مشرقية.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>في الإخراج افتح لوحة التنسيق.</li><li>اختر الخط ومقاس الأسئلة والخيارات والترويسة وتباعد الأسطر.</li><li>التعديل يظهر مباشرة على الورقة قبل الطباعة.</li></ol></details><div class="fshare" data-id="format" data-title="تنسيق الورقة بيدك"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#s6">الشرح المصوّر</a></div></div>
       <figure class="shot"><img src="about/img/format-card.jpg" alt="تنسيق الورقة"><figcaption>قسم تنسيق الورقة</figcaption></figure>
     </div>
 
-    <div class="feat flip">
+    <div id="lms" class="feat flip">
       <div class="txt"><h3>جاهز لمنصات التعليم الإلكتروني</h3>
         <ul>
           <li>ملف Moodle XML تستورده في بنك أسئلة المنصات المبنية على Moodle، ومنها منصة تقني ومنصات جامعات كثيرة، بنص عربي من اليمين لليسار.</li>
           <li>الاختيار من متعدد وصح وخطأ وملء الفراغ والربط تُصحَّح آليًا، والمقالي ينتقل بإجابته النموذجية للمصحح.</li>
           <li>وملف Blackboard للجهات التي تعمل به، وملف مشروع للنسخ الاحتياطي والنقل بين الأجهزة.</li>
-        </ul></div>
+        </ul><details class="how"><summary>كيف تستعملها؟</summary><ol><li>في الإخراج نزّل ملف Moodle XML لمنصة تقني ومودل، أو ملف بلاك بورد.</li><li>في المنصة: بنك الأسئلة ← استيراد ← اختر الصيغة وارفع الملف.</li><li>أضف الأسئلة إلى الاختبار من بنك الأسئلة. وفي الدليل فيديو للرفع خطوة خطوة.</li></ol></details><div class="fshare" data-id="lms" data-title="جاهز لمنصات التعليم الإلكتروني"><button type="button" class="fs-main" data-act="share">↗ شارك هذه الميزة</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="app.html">جرّبها في التطبيق</a><a href="guide.html#taqni">الشرح المصوّر</a></div></div>
       <figure class="shot" style="max-width:420px;justify-self:center"><img src="about/img/export-menu.jpg" alt="قائمة التصدير للمنصات"><figcaption>قائمة «تصدير للمنصات»</figcaption></figure>
     </div>
   </div>
@@ -412,7 +434,7 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
 <section id="rules" class="rules-sec">
   <div class="wrap">
     <div class="sheet">
-      <h2>القواعد الصارمة لبناء الأسئلة</h2>
+      <h2>القواعد الصارمة لبناء الأسئلة</h2><div class="fshare sec" data-id="rules" data-title="القواعد الصارمة لبناء الأسئلة"><button type="button" class="fs-main" data-act="share">↗ شارك هذا القسم</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="guide.html#standards">الشرح المصوّر</a></div>
       <p class="intro">ترسل هذه القواعد الست والعشرون كاملة مع كل طلب توليد، ومعها قائمة فحص يراجع بها المساعد كل سؤال قبل اعتماده. والمراجعة الذكية تفحص الأسئلة بالقواعد نفسها وتذكر رقم القاعدة المخالفة. والنص هنا منقول حرفيًا من التطبيق.</p>
       <div class="rgroup"><h3>أولًا: قواعد المحتوى</h3><ul class="rlist"><li><span class="n">1</span>كل سؤال يقيس هدفًا واحدًا مهمًا من المحتوى المرفق ومستوى معرفيًا واحدًا كما في جدول المواصفات؛ لا أسئلة في تفاصيل هامشية أو معلومات تافهة.</li><li><span class="n">2</span>لا معلومة من خارج المحتوى المرفق، ولا سؤال قائم على رأي شخصي، ولا سؤال خادع يوقع الطالب بالصياغة لا بالمعرفة.</li><li><span class="n">3</span>الأسئلة مستقلة: لا يكشف سؤال إجابة سؤال آخر، ولا يعتمد حله على حل غيره.</li><li><span class="n">4</span>للمستويات العليا (تطبيق فما فوق) استعمل موقفًا أو مثالًا جديدًا من بيئة العمل، وأعد صياغة لغة الحقيبة بدل نسخها حرفيًا حتى لا يقيس السؤال الحفظ فقط.</li><li><span class="n">5</span>مفردات وصياغة بمستوى المتدربين، وجمل قصيرة تقلل زمن القراءة، ولغة سليمة نحوًا وإملاءً.</li></ul></div>
 <div class="rgroup"><h3>ثانيًا: رأس السؤال (الجذع)</h3><ul class="rlist"><li><span class="n">6</span>الفكرة كاملة في الرأس: قاعدة «تغطية الخيارات»؛ لو غُطّيت الخيارات أمكن للعارف أن يجيب من الرأس وحده.</li><li><span class="n">7</span>صياغة مثبتة. تجنّب النفي، وإن لزم فاكتب كلمة النفي هكذا ليس أو إلا. ولا نفي مزدوج.</li><li><span class="n">8</span>لا حشو ولا معلومات زائدة لا يحتاجها الحل، ولا تكرار لكلمات يمكن نقلها من الخيارات إلى الرأس.</li></ul></div>
@@ -444,7 +466,7 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
     <div class="sec-head">
       <h2>ما يخرج من التطبيق</h2>
       <p>الحزمة كاملة في ملف واحد للطباعة، أو كل ورقة وحدها. وكلها تُنزَّل PDF أو Word.</p>
-    </div>
+    <div class="fshare sec" data-id="outputs" data-title="ما يخرج من التطبيق"><button type="button" class="fs-main" data-act="share">↗ شارك هذا القسم</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button></div></div>
     <div class="gallery">
       <figure class="shot"><img src="about/img/doc-cover.jpg" alt="غلاف ورقة الأسئلة"><figcaption>غلاف ورقة الأسئلة</figcaption></figure>
       <figure class="shot"><img src="about/img/doc-envelope.jpg" alt="غلاف الظرف"><figcaption>بيانات لجنة الاختبار</figcaption></figure>
@@ -473,7 +495,7 @@ footer{padding:1.6rem 0;color:var(--soft);font-size:.9rem;text-align:center}
 <!-- ===================== أسئلة ===================== -->
 <section id="faq">
   <div class="wrap" style="max-width:820px">
-    <h2 style="margin-bottom:1rem">أسئلة شائعة</h2>
+    <h2 style="margin-bottom:1rem">أسئلة شائعة</h2><div class="fshare sec" data-id="faq" data-title="أسئلة شائعة"><button type="button" class="fs-main" data-act="share">↗ شارك هذا القسم</button><a class="fs-wa" data-act="wa" href="#" target="_blank" rel="noopener">واتساب</a><button type="button" data-act="copy">نسخ الرابط</button><a href="guide.html#faq">الشرح المصوّر</a></div>
     <details><summary>هل أحتاج اشتراكًا أو مفتاحًا؟</summary><p>لا. الطريقة الافتراضية «نسخ ولصق» تعمل مع أي مساعد في المتصفح. والمفتاح اختياري لمن يريد التوليد بضغطة واحدة.</p></details>
     <details><summary>هل تتكرر الأسئلة بين الاختبارات؟</summary><p>احفظ أسئلة كل اختبار في بنك المقرر، وفعّل «تجنّب تكرار أسئلة سبق حفظها»، فيطلب التطبيق من المساعد أسئلة جديدة.</p></details>
     <details><summary>هل أستطيع تثبيته على حاسبي؟</summary><p>نعم. افتحه في Chrome أو Edge واضغط «تثبيت على الحاسب» بجوار اسمه، فيظهر في سطح المكتب وقائمة ابدأ. وفي Safari على ماك: «ملف» ثم «إضافة إلى Dock».</p></details>
@@ -499,6 +521,27 @@ const z = document.getElementById('zoom'), zi = z.querySelector('img');
 document.querySelectorAll('.shot img, .papers img').forEach(i => i.addEventListener('click', () => { zi.src = i.src; zi.alt = i.alt; z.style.display = 'flex'; }));
 z.addEventListener('click', () => z.style.display = 'none');
 document.addEventListener('keydown', e => { if (e.key === 'Escape') z.style.display = 'none'; });
+</script>
+
+<div id="fsToast" role="status"></div>
+<script>
+(function(){
+  var BASE = /github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://kmasskmass-svg.github.io/exam-builder/';
+  var NAME = 'مُعِدّ الاختبارات';
+  function toast(t){ var e=document.getElementById('fsToast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(function(){e.style.display='none'},2200); }
+  function copy(t){ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){toast('نُسخ الرابط')},fb)}else fb(); function fb(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('نُسخ الرابط')}catch(e){prompt('انسخ الرابط:',t)}a.remove()} }
+  function info(bar){ var id=bar.getAttribute('data-id'), title=bar.getAttribute('data-title'); return {url: BASE + '#' + id, text: NAME + ': ' + title}; }
+  document.querySelectorAll('.fshare').forEach(function(bar){ var i=info(bar), wa=bar.querySelector('[data-act=wa]'); if(wa) wa.href='https://wa.me/?text='+encodeURIComponent(i.text+'\n'+i.url); if(!navigator.share){ var m=bar.querySelector('[data-act=share]'); if(m) m.setAttribute('data-act','copy'); } });
+  document.addEventListener('click', function(e){
+    var b=e.target.closest('.fshare [data-act]'); if(!b) return; var act=b.getAttribute('data-act'); if(act==='wa') return;
+    e.preventDefault(); var i=info(b.closest('.fshare'));
+    if(act==='share' && navigator.share) navigator.share({title:i.text, text:i.text, url:i.url}).catch(function(){}); else copy(i.url);
+  });
+  var sp=document.getElementById('sharePage'); if(sp) sp.onclick=function(){ var u=BASE, t=NAME+': من المنهج إلى ورقة اختبار جاهزة'; if(navigator.share) navigator.share({title:t,text:t,url:u}).catch(function(){}); else copy(u); };
+  // رابط ميزة: افتح شرحها
+  function openHash(){ var el=location.hash&&document.getElementById(location.hash.slice(1)); if(el&&el.classList.contains('feat')){ var d=el.querySelector('details.how'); if(d) d.open=true; } }
+  openHash(); window.addEventListener('hashchange', openHash);
+})();
 </script>
 </body>
 </html>
