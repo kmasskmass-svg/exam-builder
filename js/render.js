@@ -112,9 +112,17 @@ function gradesTableHTML(groups) {
     <tr><th>المجموع</th>${cols.map(([k]) => k === 'due' ? `<th>${S.cfg.totalMarks}</th>` : '<td></td>').join('')}</tr></table>`;
 }
 
-function optsTable(texts) {
-  const maxLen = Math.max(...texts.map(t => t.length));
-  const pr = (S.cfg.fmt || {}).perRow;
+function optsTable(texts, q) {
+  // الطول الحقيقي بلا وسوم، والسطر يتسع لنحو 84 حرفًا بحسب مقاس خط الخيارات
+  const plain = texts.map(t => String(t).replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/gi, ' ').trim());
+  const maxLen = Math.max(...plain.map(t => t.length)), cap = Math.round(84 * 12 / (parseFloat((S.cfg.fmt || {}).oSize) || 12));
+  const fits1 = plain.reduce((a, t) => a + t.length + 4, 0) <= cap, fits2 = maxLen + 4 <= cap / 2;
+  const pr = (q && q.optLayout) || (S.cfg.fmt || {}).perRow;
+  if (!pr || pr === 'auto') {
+    const per = fits1 ? texts.length : (fits2 && texts.length > 2 ? 2 : 1);
+    let rows = ''; for (let i = 0; i < texts.length; i += per) rows += '<tr>' + texts.slice(i, i + per).map(t => `<td style="width:${Math.floor(100 / per)}%">${t}</td>`).join('') + '</tr>';
+    return `<table class="popts">${rows}</table>`;
+  }
   const per = pr === 'one' ? texts.length : pr === 'two' ? Math.ceil(texts.length / 2) : (pr && pr !== 'auto') ? Math.min(+pr, texts.length) : ((texts.length <= 4 && maxLen <= 20) ? texts.length : (maxLen <= 48 ? 2 : 1));
   let rows = '';
   for (let i = 0; i < texts.length; i += per) {
@@ -141,7 +149,7 @@ function questionHTML(item, n, opt = false) {
       const correctTxt = `${md(q.options[q.answer])}`;
       if (mode === 'only') ansLine = A(correctTxt);
       else {
-        body = optsTable(item.order.map((oi, k) => { const t = `${letter(k)}) ${md(q.options[oi])}`; return (mode === 'mark' && k === item.correct) ? mk(t) : t; }));
+        body = optsTable(item.order.map((oi, k) => { const t = `${letter(k)}) ${md(q.options[oi])}`; return (mode === 'mark' && k === item.correct) ? mk(t) : t; }), q);
         if (mode === 'key') ansLine = A(`${letter(item.correct)}) ${correctTxt}`);
       }
       break;
@@ -150,7 +158,7 @@ function questionHTML(item, n, opt = false) {
       const word = q.answer ? 'صح' : 'خطأ';
       if (mode === 'only') ansLine = A(word);
       else if (c.tfStyle === 'ab') {
-        body = optsTable([`${letter(0)}) صح.`, `${letter(1)}) خطأ.`].map((t, k) => (mode === 'mark' && k === (q.answer ? 0 : 1)) ? mk(t) : t));
+        body = optsTable([`${letter(0)}) صح.`, `${letter(1)}) خطأ.`].map((t, k) => (mode === 'mark' && k === (q.answer ? 0 : 1)) ? mk(t) : t), q);
         if (mode === 'key') ansLine = A(word);
       }
       break;
@@ -399,7 +407,7 @@ function envelopePage(row = null, all = []) {
   const label = esc(lbl(h.sectionsLabel || 'الشعبة'));
   const total = all.reduce((a, x) => a + (parseInt(x.count) || 0), 0);
   const secRow = row ? `<tr><th style="width:38%">${label} / الفصل</th><td colspan="3" style="font-size:16pt;font-weight:800">${esc(row.name || '')}</td></tr>` : '';
-  const listTbl = !row && all.length ? `<table><tr><th>${label} / الفصل</th><th>القاعة</th><th>اليوم والتاريخ</th><th>الفترة</th><th>عدد الطلاب</th></tr>
+  const listTbl = !row && all.length ? `<table class="env-list"><tr><th>${label} / الفصل</th><th>القاعة</th><th>اليوم والتاريخ</th><th>الفترة</th><th>عدد الطلاب</th></tr>
       ${all.map(x => `<tr><td><b>${esc(x.name || '')}</b></td><td>${esc(x.room || h.room || '')}</td><td>${esc(envDayOf(x))}</td><td>${esc(envPeriodOf(x))}</td><td>${esc(x.count || '')}</td></tr>`).join('')}
       <tr><th colspan="4">المجموع</th><td><b>${total || ''}</b></td></tr></table>` : '';
   return `<div class="page env">

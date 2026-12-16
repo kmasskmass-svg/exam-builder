@@ -516,6 +516,7 @@ function qCard(q, i) {
       <label>الوحدة ${sel('unit', S.units.map(u => [u.id, u.name.slice(0, 30)]), q.unit)}</label>
       <label>بلوم ${sel('bloom', BLOOM.map(b => [b.k, b.n]), q.bloom)}</label>
       <label>الصعوبة ${sel('diff', DIFF.map(d => [d.k, d.n]), q.diff)}</label>
+      ${['mcq', 'tf'].includes(q.type) ? `<label>الخيارات ${sel('optLayout', [['', 'كالإعداد العام'], ['auto', 'تلقائي بحسب طولها'], ['one', 'في سطر واحد'], ['two', 'في سطرين'], ['1', 'كل خيار في سطر']], q.optLayout || '')}</label>` : ''}
       <label>الدرجة <input type="number" step="0.5" min="0" data-meta="marks" value="${q.marks}" style="width:4rem"></label>
       <label>المرجع <input data-meta="ref" value="${esc(q.ref || '')}" style="width:9rem"></label>
     </div></div>`;

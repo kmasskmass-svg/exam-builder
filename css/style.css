@@ -480,3 +480,11 @@ select{max-width:100%}
 /* بيانات الطالب: نقط الكتابة تملأ المساحة المتاحة */
 .hdr td.student .stl{display:flex;align-items:baseline;gap:1.2mm;white-space:nowrap;margin:1mm 0}
 .hdr td.student .stl .lead{flex:1;min-width:12mm;overflow:hidden;color:transparent;border-bottom:1.4px dotted #000;height:.95em;line-height:1}
+/* الأظرف في صفحة واحدة دائمًا، وحدود الجداول كاملة عند الطباعة */
+.env td,.env th{height:10mm}
+.env table{margin-bottom:4.5mm;box-sizing:border-box}
+.env h1{margin:5mm 0 4mm}
+.env .env-list td,.env .env-list th{height:auto;padding:1.6mm 2mm;font-size:10.5pt}
+.env .env-list td:nth-child(3){white-space:nowrap;font-size:9.5pt}
+.page.env{break-inside:avoid}
+@media print{.page.env{padding:0 1mm!important;overflow:hidden}.page.env table{width:calc(100% - 1px)}}
