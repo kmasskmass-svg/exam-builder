@@ -282,16 +282,26 @@ function renderHeaderForm() {
     <label>عنوان خانة الدرجة<input data-h="gradeLabel" value="${esc(h.gradeLabel || '')}"></label>
     <label class="check span2"><input type="checkbox" data-h="showTrainer" ${h.showTrainer !== false ? 'checked' : ''}> إظهار المعلم في الترويسة (إن أخفيته امتدت بيانات الطالب إلى بداية السطر)</label>
     <label>صفة المعلم<input data-h="trainerLabel" value="${esc(h.trainerLabel || '')}"></label>
-    <label>اسم المعلم<input data-h="trainer" value="${esc(h.trainer || '')}"></label>
+    <label>اسم ${esc(h.trainerLabel || 'المعلم')}<input data-h="trainer" value="${esc(h.trainer || '')}"></label>
+    <div class="span2 trainers-x">${(h.trainers2 || []).map((t, i) => `<div class="kv"><span class="muted" style="align-self:center">${esc(h.trainerLabel || 'المعلم')} ${i + 2}</span><input data-t2="${i}" value="${esc(t)}" placeholder="الاسم"><button class="link danger" data-t2del="${i}" type="button">×</button></div>`).join('')}<button class="link" id="t2Add" type="button">+ ${esc(h.trainerLabel || 'معلم')} آخر للمادة</button></div>
     <label class="span2">عبارة الختام<input data-h="endnote" value="${esc(h.endnote || '')}"></label>`;
   renderSecInputs(); $('#h_instruction').value = h.instruction || '';
   $('#h_sectionsPos').value = h.sectionsPos || 'meta'; $('#h_sectionsLabel').value = h.sectionsLabel || 'الشعبة';
-  ['building', 'room', 'ref', 'period'].forEach(k => $('#h_' + k).value = h[k] || '');
+  ['building', 'room', 'ref', 'period', 'sheets', 'extra'].forEach(k => $('#h_' + k).value = h[k] || '');
   renderEnv();
-  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).checked = !!S.cfg.out[k]);
+  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).checked = !!S.cfg.out[k]); $('#o_keyMode').value = S.cfg.out.keyMode || 'full'; $('#o_keyMode').closest('label').hidden = !S.cfg.out.key;
   const tpls = store.get('qgen.hdrTpls', {});
   $('#hdrTplList').innerHTML = '<option value="">— القوالب المحفوظة —</option>' + Object.keys(tpls).map(n => `<option>${esc(n)}</option>`).join('');
   renderHdrPreview();
+}
+function setSections(arr) { S.header.sections = arr.join('\n'); S.header._secN = arr.length; }
+/* أسطر الأظرف تتبع الشعب المكتوبة في الترويسة (والعكس): السطر i هو الشعبة i */
+function envAlign() {
+  const e = envObj(), secs = secArr();
+  if (!secs.length && e.rows.some(r => (r.name || '').trim())) { setSections(e.rows.map(r => (r.name || '').trim())); return; }
+  while (e.rows.length < secs.length) e.rows.push({ name: '', room: '', date: '', period: '', count: '' });
+  if (secs.length) e.rows.length = secs.length;
+  e.rows.forEach((r, i) => { r.name = secs[i] || ''; });
 }
 function envObj() { const h = S.header; if (!h.env) h.env = { mode: 'one', rows: [] }; if (!h.env.rows) h.env.rows = []; return h.env; }
 function envSyncRows(keep) {   // الشعب المكتوبة في الترويسة تصير أسطر الأظرف
@@ -324,17 +334,18 @@ function examWhenSet(date, fmt, period) {
 }
 /* ما يُطبع في كل ظرف من بيانات الترويسة: يتغير تلقائيًا إن غيّرتها هناك */
 function envLinkedInfo() {
-  const h = S.header, items = [['المقرر', courseName()], ['الرمز', courseCode()], ['الفصل التدريبي', metaVal(/الفصل/)], ['الموعد', h.examDate ? envDateText(h.examDate, h.dateFmt) : ''], ['الفترة', h.period], ['المبنى', h.building], ['الرقم المرجعي', h.ref], [h.trainerLabel || 'المعلم', h.trainer]];
+  const h = S.header, items = [['المقرر', courseName()], ['الرمز', courseCode()], ['الفصل التدريبي', metaVal(/الفصل/)], ['الموعد', h.examDate ? envDateText(h.examDate, h.dateFmt) : ''], ['الفترة', h.period], ['المبنى', h.building], [h.trainerLabel || 'المعلم', trainersList().join('، ')], ['الرقم المرجعي', secArr().filter(Boolean).length ? 'رقم الشعبة نفسه' : h.ref]];
   const el = $('#envLinked'); if (!el) return;
   el.innerHTML = '🔗 يُطبع في كل ظرف من بيانات الترويسة (يتغير تلقائيًا إذا غيّرتها): ' + items.map(([k, v]) => `${esc(k)}: <b>${v ? esc(convertDigits(v)) : '<span class="muted">—</span>'}</b>`).join(' · ');
 }
 function renderEnv() {
+  envAlign();
   const e = envObj(); $$('input[name=envMode]').forEach(r => r.checked = r.value === (e.mode || 'one'));
   examWhenRender(); envLinkedInfo();
   $('#envOpts').hidden = !S.cfg.out.envelope; $('#envRowsBox').hidden = (e.mode || 'one') === 'one';
-  $('#envCommonBox').hidden = !S.cfg.out.envelope; $('#h_roomL').hidden = (e.mode || 'one') !== 'one';
+  $('#envCommonBox').hidden = !S.cfg.out.envelope; $('#h_roomL').hidden = (e.mode || 'one') !== 'one'; $('#h_sheetsL').hidden = $('#h_extraL').hidden = (e.mode || 'one') !== 'one'; $('#h_refL').hidden = secArr().some(Boolean);
   const per = ['', 'الأولى', 'الثانية', 'الثالثة'];
-  $('#envRows').innerHTML = e.rows.map((r, i) => `<tr data-i="${i}"><td><input data-k="name" value="${esc(r.name || '')}" placeholder="مثل: 52881 أو 3/أ"></td><td><input data-k="room" value="${esc(r.room || '')}"></td><td><input data-k="date" type="date" class="${r.date ? '' : 'inherit'}" value="${esc(r.date || S.header.examDate || '')}" title="${esc(convertDigits(envDayOf(r)))}"></td><td><select data-k="period" class="${r.period ? '' : 'inherit'}">${per.map(p => `<option ${(r.period || '') === p ? 'selected' : ''} value="${p}">${p ? p : (S.header.period ? S.header.period + ' (العام)' : '—')}</option>`).join('')}</select></td><td><input data-k="count" type="number" min="0" value="${esc(r.count || '')}" style="width:5.5em"></td><td><button class="link danger" data-del="${i}" type="button" title="حذف">✕</button></td></tr>`).join('');
+  $('#envRows').innerHTML = e.rows.map((r, i) => `<tr data-i="${i}"><td><input data-k="name" value="${esc(r.name || '')}" placeholder="مثل: 52881 أو 3/أ"></td><td><input data-k="room" value="${esc(r.room || '')}"></td><td><input data-k="date" type="date" class="${r.date ? '' : 'inherit'}" value="${esc(r.date || S.header.examDate || '')}" title="${esc(convertDigits(envDayOf(r)))}"></td><td><select data-k="period" class="${r.period ? '' : 'inherit'}">${per.map(p => `<option ${(r.period || '') === p ? 'selected' : ''} value="${p}">${p ? p : (S.header.period ? S.header.period + ' (العام)' : '—')}</option>`).join('')}</select></td><td><input data-k="count" type="number" min="0" value="${esc(r.count || '')}" style="width:5.5em"></td><td><input data-k="sheets" type="number" min="0" value="${esc(r.sheets || '')}" placeholder="${esc(r.count || '')}" title="يساوي عدد الطلاب ما لم تكتب غيره" style="width:5.5em"></td><td><input data-k="extra" type="number" min="0" value="${esc(r.extra || '')}" style="width:5.5em"></td><td>${trainersList().length > 1 ? `<select data-k="trainer"><option value="">الكل</option>${trainersList().map(t => `<option ${r.trainer === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>` : `<span class="muted">${esc(trainersList()[0] || '—')}</span>`}</td><td><button class="link danger" data-del="${i}" type="button" title="حذف">✕</button></td></tr>`).join('');
 }
 function secArr() { const s = S.header.sections || ''; const a = s.split(/\n/); return (S.header._secN != null ? a.slice(0, S.header._secN) : a.filter(x => x.trim())).map(x => x.trim()); }
 function renderSecInputs(keepCount) {
@@ -346,7 +357,7 @@ function renderHdrPreview() { applyFmt($('#hdrPreview')); $('#hdrPreview').inner
 function bindStep4() {
   $('#headerMode').onclick = e => {
     const k = e.target.dataset.k; if (!k) return;
-    const keep = { logo: S.header.logo, image: S.header.image, trainer: S.header.trainer, sections: S.header.sections, sectionsPos: S.header.sectionsPos, sectionsLabel: S.header.sectionsLabel, rightAlign: S.header.rightAlign, building: S.header.building, room: S.header.room, ref: S.header.ref, period: S.header.period, env: S.header.env };
+    const keep = { sheets: S.header.sheets, extra: S.header.extra, logo: S.header.logo, image: S.header.image, trainer: S.header.trainer, trainers2: S.header.trainers2, sections: S.header.sections, sectionsPos: S.header.sectionsPos, sectionsLabel: S.header.sectionsLabel, rightAlign: S.header.rightAlign, building: S.header.building, room: S.header.room, ref: S.header.ref, period: S.header.period, env: S.header.env };
     const oldMeta = S.header.meta || [];
     if (k === 'image' || k === 'none') { S.header.mode = k; }
     else {
@@ -368,21 +379,29 @@ function bindStep4() {
     if (e.target.hasAttribute('data-mdel')) { S.header.meta.splice(+e.target.closest('.kv').dataset.i, 1); save(); renderHeaderForm(); }
   });
   $('#h_secCount').oninput = e => {
-    const n = clamp(parseInt(e.target.value) || 0, 0, 12);
+    const n = clamp(parseInt(latinDigits(e.target.value)) || 0, 0, 30);
     const cur = secArr(); while (cur.length < n) cur.push(''); cur.length = n;
-    S.header.sections = cur.join('\n'); S.header._secN = n; save(); renderSecInputs(true); renderHdrPreview();
+    setSections(cur); save(); renderSecInputs(true); renderHdrPreview(); renderEnv();
   };
   $('#h_secList').addEventListener('input', e => {
     const arr = $$('#h_secList input').map(i => i.value.trim());
-    S.header.sections = arr.join('\n'); save(); renderHdrPreview();
+    setSections(arr); envAlign(); save(); renderHdrPreview();
+    // رقم الشعبة يتكرر في جدول الأظرف مباشرة
+    const k = $$('#h_secList input').indexOf(e.target), ins = $$('#envRows input[data-k=name]');
+    if (k >= 0 && ins[k]) ins[k].value = arr[k]; else renderEnv();
+    envLinkedInfo();
   });
   $('#h_sectionsPos').onchange = e => { S.header.sectionsPos = e.target.value; save(); renderHdrPreview(); };
   $('#h_sectionsLabel').oninput = e => { S.header.sectionsLabel = e.target.value; save(); renderHdrPreview(); };
   $('#h_instruction').oninput = e => { S.header.instruction = e.target.value; save(); renderHdrPreview(); };
-  ['building', 'room', 'ref', 'period'].forEach(k => $('#h_' + k).addEventListener('input', e => { S.header[k] = e.target.value; save(); envLinkedInfo(); }));
+  ['building', 'room', 'ref', 'period', 'sheets', 'extra'].forEach(k => $('#h_' + k).addEventListener('input', e => { S.header[k] = e.target.value; save(); envLinkedInfo(); }));
   $$('input[name=envMode]').forEach(r => r.onchange = () => { envObj().mode = r.value; if (r.value !== 'one' && !envObj().rows.length) envSyncRows(); save(); renderEnv(); });
-  $('#headerFields').addEventListener('input', () => setTimeout(envLinkedInfo, 0));
-  $('#envAdd').onclick = () => { envObj().rows.push({ name: '', room: '', date: '', period: '', count: '' }); save(); renderEnv(); setTimeout(() => { const ins = $$('#envRows input[data-k=name]'); ins[ins.length - 1]?.focus(); }, 30); };
+  $('#headerFields').addEventListener('input', e => { const t = e.target; if (t.dataset.t2 !== undefined) { (S.header.trainers2 = S.header.trainers2 || [])[+t.dataset.t2] = t.value; save(); renderHdrPreview(); } setTimeout(envLinkedInfo, 0); });
+  $('#headerFields').addEventListener('click', e => {
+    if (e.target.id === 't2Add') { (S.header.trainers2 = S.header.trainers2 || []).push(''); save(); renderHeaderForm(); setTimeout(() => { const l = $$('[data-t2]'); l[l.length - 1]?.focus(); }, 30); }
+    const d = e.target.closest('[data-t2del]'); if (d) { S.header.trainers2.splice(+d.dataset.t2del, 1); save(); renderHeaderForm(); renderHdrPreview(); }
+  });
+  $('#envAdd').onclick = () => { envAlign(); envObj().rows.push({ name: '', room: '', date: '', period: '', count: '' }); setSections(envObj().rows.map(r => (r.name || '').trim())); save(); renderSecInputs(); renderHdrPreview(); renderEnv(); setTimeout(() => { const ins = $$('#envRows input[data-k=name]'); ins[ins.length - 1]?.focus(); }, 30); };
   ['#envDate', '#envDateFmt', '#envPeriod'].forEach(id => $(id).addEventListener('change', () => examWhenSet($('#envDate').value, $('#envDateFmt').value, $('#envPeriod').value)));
   ['#hDate', '#hDateFmt', '#hPeriod'].forEach(id => $(id).addEventListener('change', () => examWhenSet($('#hDate').value, $('#hDateFmt').value, $('#hPeriod').value)));
   $('#h_period').addEventListener('change', () => examWhenRender());
@@ -390,10 +409,14 @@ function bindStep4() {
   const envRowEdit = e => { const t = e.target, i = +t.closest('tr').dataset.i; if (!t.dataset.k) return; let v = t.value;
     if (t.dataset.k === 'date') { delete envObj().rows[i].day; if (v === (S.header.examDate || '')) v = ''; t.classList.toggle('inherit', !v); }
     if (t.dataset.k === 'period') t.classList.toggle('inherit', !v);
-    envObj().rows[i][t.dataset.k] = v; save(); if (e.type === 'change') envLinkedInfo(); };
+    if (t.dataset.k === 'name') envAlign();
+    envObj().rows[i][t.dataset.k] = v;
+    if (t.dataset.k === 'name') { const a = envObj().rows.map(r => (r.name || '').trim()); setSections(a); const hi = $$('#h_secList input'); if (hi[i]) hi[i].value = v.trim(); else renderSecInputs(); renderHdrPreview(); }
+    save(); if (e.type === 'change') envLinkedInfo(); };
   $('#envRows').addEventListener('input', envRowEdit); $('#envRows').addEventListener('change', envRowEdit);
-  $('#envRows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; envObj().rows.splice(+b.dataset.del, 1); save(); renderEnv(); });
-  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).onchange = e => { S.cfg.out[k] = e.target.checked; save(); renderHdrPreview(); if (k === 'envelope') renderEnv(); });
+  $('#envRows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; const i = +b.dataset.del; envAlign(); envObj().rows.splice(i, 1); const a = secArr(); a.splice(i, 1); setSections(a); save(); renderSecInputs(); renderHdrPreview(); renderEnv(); });
+  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).onchange = e => { S.cfg.out[k] = e.target.checked; save(); renderHdrPreview(); if (k === 'envelope') renderEnv(); if (k === 'key') $('#o_keyMode').closest('label').hidden = !e.target.checked; });
+  $('#o_keyMode').onchange = e => { S.cfg.out.keyMode = e.target.value; save(); };
   const img = async (file, key, maxW) => {
     if (!file) return;
     let url = await fileToDataURL(file);
@@ -437,6 +460,10 @@ function renderReview() {
   const fu = $('#fUnit').value, ft = $('#fType').value, fb = $('#fBloom').value, fd = $('#fDetail').value;
   const dOk = q => fd === '' || (fd === 'none' && !q.detail) || (fd === 'todo' && q.detail && !q.detailOk) || (fd === 'ok' && q.detail && q.detailOk);
   const list = qs.map((q, i) => [q, i]).filter(([q]) => (!fu || q.unit === fu) && (!ft || q.type === ft) && (!fb || q.bloom === fb) && dOk(q));
+  // في الاختبارات (غير بنك المراجعة) تُخفى أدوات الطلاب حتى لا تُرسل الإجابات قبل الاختبار
+  const isExam = S.cfg.assess !== 'review', showSt = !isExam || S.cfg.showStudyTools;
+  $('#studyBtn').hidden = !showSt; $('#detailsBtn').hidden = !showSt;
+  $('#studyToggle').hidden = !isExam; $('#studyToggle').textContent = showSt ? 'إخفاء الحلول ورابط الطلاب' : 'إظهار الحلول ورابط الطلاب (بعد انعقاد الاختبار)';
   $('#qList').innerHTML = list.map(([q, i]) => qCard(q, i)).join('') || '<div class="card muted">لا توجد أسئلة. ولّدها من خطوة «المواصفات» أو أضف سؤالًا يدويًا.</div>';
   const target = examTarget(), miss = target - qs.length, fillEl = $('#fillBar');
   fillEl.hidden = !(qs.length && miss > 0);
@@ -524,6 +551,10 @@ function bindStep5() {
   ['#fUnit', '#fType', '#fBloom', '#fDetail'].forEach(id => $(id).onchange = renderReview);
   $('#detailsBtn').onclick = runDetails;
   $('#studyBtn').onclick = () => openStudy('exam');
+  $('#studyToggle').onclick = () => {
+    if (!S.cfg.showStudyTools && !confirm('هذا اختبار، والحلول ورابط الطلاب يكشفان الإجابات.\nأظهرهما فقط بعد انعقاد الاختبار، لتنشر أسئلته للمراجعة. متابعة؟')) return;
+    S.cfg.showStudyTools = !S.cfg.showStudyTools; save(); renderReview();
+  };
   $('#reviewStats').addEventListener('click', e => { if (e.target.id === 'fixMarks') { assignMarks(S.questions); syncSpecFromQuestions(); save(); renderReview(); toast(`وُزّعت ${S.cfg.totalMarks} درجة على ${S.questions.length} سؤالًا بحسب نوع كل سؤال.`); } });
   $('#balanceBtn').onclick = () => { const c = balanceAnswers(); save(); renderReview(); toast(tfCountsAsLetters() && S.questions.some(q => q.type === 'tf') ? 'وُزّعت مواضع الإجابات بالتساوي، مع حساب الصح والخطأ (صح = الحرف الأول، خطأ = الثاني).' : 'وُزّعت مواضع الإجابات الصحيحة بالتساوي', 5000); };
   $('#addManual').onclick = () => {

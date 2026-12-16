@@ -437,3 +437,16 @@ select{max-width:100%}
 .kv-res{grid-column:1/-1;font-size:.85rem;color:#0b5346;margin:.1rem .2rem .3rem}
 .env-edit .inherit{color:#6b7785;background:#f6f8f9}
 .env-linked{background:#fff;border:1px dashed var(--brand);border-radius:8px;padding:.4rem .6rem;line-height:1.9}
+/* مربع الشعبة ملاصق لرقمها، وبين الشعب مسافة */
+.secgrid{display:grid;gap:1.6mm 6mm;justify-content:start;padding:.6mm 0}
+.secitem2{display:flex;align-items:center;gap:1.4mm;white-space:nowrap;line-height:1.3}
+.secitem2 .box{display:inline-block;flex:0 0 auto;width:3.6mm;height:3.6mm;border:1px solid #000;margin:0!important}
+.hdr .sections .secitem2{margin:0 0 1.4mm}
+/* أسطر الجهة في غلاف الظرف: متوسطة تحت بعضها، كل سطر في سطر */
+.orglines{display:inline-flex;flex-direction:column;align-items:center;text-align:center;line-height:1.65;font-size:10.5pt}
+.orglines div{white-space:nowrap}
+.ctop-t td:has(.orglines){text-align:center}
+.sub-opt{display:block;margin:.1rem 1.8rem .5rem 0;font-size:.92rem}
+.sub-opt select{margin-inline-start:.4rem}
+.trainers-x .kv{grid-template-columns:auto 1fr auto}
+.key-text td{padding:1.5mm 2mm!important}

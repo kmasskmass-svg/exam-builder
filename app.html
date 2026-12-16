@@ -226,6 +226,7 @@
       <label class="check"><input type="checkbox" id="o_envelope"> غلاف الظرف: بيانات لجنة الاختبار</label>
       <label class="check"><input type="checkbox" id="o_bubble" checked> نموذج تظليل الإجابة (للاختيار من متعدد وصح وخطأ)</label>
       <label class="check"><input type="checkbox" id="o_key" checked> نموذج الإجابة للمعلم</label>
+      <label class="sub-opt">شكل نموذج الإجابة<select id="o_keyMode"><option value="full">مع الأسئلة كاملة والإجابة مميزة</option><option value="table">جدول الإجابات فقط (بلا أسئلة)</option></select></label>
       <label class="check"><input type="checkbox" id="o_grades"> جدول توزيع الدرجات أسفل الترويسة</label>
       <div class="env-opts" id="envOpts">
         <b>أظرف الاختبار</b>
@@ -243,9 +244,9 @@
             </div>
             <p class="hint" id="envDatePreview" style="margin:.2rem 0 0"></p>
           </div>
-          <p class="hint" style="margin:.3rem 0">ثم اكتب لكل شعبة أو فصل رقمه وقاعته وعدد طلابه، فيخرج ظرف لكل سطر. واترك التاريخ والفترة في السطر فارغين ليأخذا الموعد العام، أو غيّرهما لشعبة يختلف موعدها. والمبنى والرقم المرجعي تكتبهما مرة واحدة أسفل الجدول.</p>
-          <div class="env-table-wrap"><table class="env-edit"><thead><tr><th>الشعبة / الفصل</th><th>القاعة</th><th>التاريخ (إن اختلف)</th><th>الفترة (إن اختلفت)</th><th>عدد الطلاب</th><th></th></tr></thead><tbody id="envRows"></tbody></table></div>
-          <div class="row-actions" style="margin-top:.4rem"><button class="ghost" id="envAdd" type="button">＋ شعبة أو فصل</button><button class="link" id="envSync" type="button">خذ الشعب من الترويسة</button></div>
+          <p class="hint" style="margin:.3rem 0">ثم اكتب لكل شعبة أو فصل رقمه وقاعته وعدد طلابه وأوراقه، فيخرج ظرف لكل سطر. وأوراق الاختبار تساوي عدد الطلاب ما لم تكتب غيرها، والمجموع يُحسب تلقائيًا. واترك التاريخ والفترة في السطر فارغين ليأخذا الموعد العام، أو غيّرهما لشعبة يختلف موعدها. والمبنى تكتبه مرة واحدة أسفل الجدول، والرقم المرجعي هو رقم الشعبة نفسه.</p>
+          <div class="env-table-wrap"><table class="env-edit"><thead><tr><th>الشعبة / الفصل</th><th>القاعة</th><th>التاريخ (إن اختلف)</th><th>الفترة (إن اختلفت)</th><th>عدد الطلاب</th><th>أوراق الاختبار</th><th>أوراق إضافية</th><th>المعلم</th><th></th></tr></thead><tbody id="envRows"></tbody></table></div>
+          <div class="row-actions" style="margin-top:.4rem"><button class="ghost" id="envAdd" type="button">＋ شعبة أو فصل</button><span class="muted" style="font-size:.85rem">الشعب هنا هي نفسها شعب الترويسة: ما تكتبه في أحدهما يظهر في الآخر.</span><button class="link" id="envSync" type="button" hidden>خذ الشعب من الترويسة</button></div>
         </div>
       </div>
       <div id="envCommonBox">
@@ -253,7 +254,9 @@
         <div class="form-grid">
           <label>رقم المبنى<input id="h_building"></label>
           <label id="h_roomL">رقم القاعة<input id="h_room"></label>
-          <label>الرقم المرجعي<input id="h_ref"></label>
+          <label id="h_sheetsL">عدد أوراق الاختبار<input id="h_sheets" type="number" min="0"></label>
+          <label id="h_extraL">عدد الأوراق الإضافية<input id="h_extra" type="number" min="0"></label>
+          <label id="h_refL">الرقم المرجعي<input id="h_ref" placeholder="يُؤخذ من رقم الشعبة"></label>
           <label hidden>الفترة<select id="h_period"><option value="">—</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option></select></label>
         </div>
       </div>
@@ -277,6 +280,7 @@
       <button id="pickExamBtn">اختيار عشوائي</button>
       <button id="detailsBtn">توليد الحل التفصيلي</button>
       <button class="primary" id="studyBtn">رابط للطلاب</button>
+      <button class="link" id="studyToggle" type="button" hidden>إظهار الحلول ورابط الطلاب (بعد انعقاد الاختبار)</button>
     </div>
   </div>
   <div id="aiReviewOut" class="card" hidden></div>

@@ -16,6 +16,9 @@ function fmtVars() {
   return `--pf:'${f.font.replace(/'/g, '')}','Noto Naskh Arabic','Traditional Arabic',serif;--qs:${+f.qSize || 12.5}pt;--os:${+f.oSize || 12}pt;--hs:${+f.hSize || 10.5}pt;--lh:${+f.lineH || 1.75}`;
 }
 function applyFmt(el) { if (el) el.setAttribute('style', (el.dataset.baseStyle || '') + ';' + fmtVars()); }
+/* المعلمون: الأول من «اسم المعلم»، والبقية من «+ معلم آخر» */
+function trainersList() { const h = S.header; return [h.trainer, ...(h.trainers2 || [])].map(x => String(x || '').trim()).filter(Boolean); }
+function trainersText(sep = '، ', empty = '') { const l = trainersList(); return l.length ? l.map(esc).join(sep) : empty; }
 function logoHTML(cls = '') { return S.header.logo ? `<img class="${cls}" src="${S.header.logo}" alt="الشعار">` : ''; }
 
 function headerHTML(vLabel = '') {
@@ -34,9 +37,9 @@ function headerHTML(vLabel = '') {
     <table class="hdr"><tr><td class="student">${studentCells}${secLine}${vLabel ? `<div>النموذج: <b>${esc(vLabel)}</b></div>` : ''}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
   }
   const perLine = secList.length > 4 ? 2 : 1;
-  let secCells = '';
-  for (let i = 0; i < secList.length; i += perLine) secCells += '<tr>' + secList.slice(i, i + perLine).map(s => `<td class="sname">${esc(s)}</td><td class="sbox"></td>`).join('') + (secList.slice(i, i + perLine).length < perLine ? '<td class="sname"></td><td class="sbox nob"></td>' : '') + '</tr>';
-  const secRow = (secList.length && secPos === 'meta') ? `<tr><td class="k">${esc(h.sectionsLabel || 'الشعبة')}</td><td class="secs"><table class="sectbl">${secCells}</table></td></tr>` : '';
+  // كل شعبة: مربعها ملاصق لرقمها، وبين الشعب مسافة
+  const secCells = `<div class="secgrid" style="grid-template-columns:repeat(${perLine},max-content)">${secList.map(x => `<div class="secitem2"><span class="box"></span><span>${esc(x)}</span></div>`).join('')}</div>`;
+  const secRow = (secList.length && secPos === 'meta') ? `<tr><td class="k">${esc(h.sectionsLabel || 'الشعبة')}</td><td class="secs">${secCells}</td></tr>` : '';
   const meta = (h.meta || []).filter(m => m[0]).map(m => `<tr><td class="k">${esc(m[0])}</td><td>${esc(fillVars(m[1]))}</td></tr>`).join('') + secRow + verRow;
   if (h.layout === 'minimal') {
     return `<div class="minimal-hdr">${logoHTML()}<h1>${esc(ASSESS[c.assess].title)}${courseName() ? ' — ' + esc(courseName()) : ''}</h1>
@@ -45,8 +48,8 @@ function headerHTML(vLabel = '') {
   }
   const sections = secPos === 'below' ? secList : [];
   const leftCell = sections.length
-    ? `<div class="sections">${sections.map(s => `<div><span class="box"></span>${esc(s)}</div>`).join('')}</div>`
-    : (h.trainerLabel && h.showTrainer !== false ? `<div style="font-size:10.5pt"><b>${esc(h.trainerLabel)}</b><br>${esc(h.trainer || '........................')}</div>` : '');
+    ? `<div class="sections">${sections.map(s => `<div class="secitem2"><span class="box"></span><span>${esc(s)}</span></div>`).join('')}</div>`
+    : (h.trainerLabel && h.showTrainer !== false ? `<div style="font-size:10.5pt"><b>${esc(h.trainerLabel)}</b><br>${trainersText('<br>', '........................')}</div>` : '');
   const al = h.rightAlign === 'right' ? 'right' : 'center';
   let html = `<table class="hdr"><colgroup><col style="width:41%"><col style="width:17%"><col style="width:42%"></colgroup>
     <tr>${h.logo
@@ -215,7 +218,7 @@ function examPage(v) {
   const firstHdr = fh === 'none' ? '' : fh === 'mini' ? runHeaderHTML(1, total, vLabel, true) : headerHTML(vLabel);
   return `<div class="page flow">${firstHdr}${reviewTitle}${gradesTableHTML(groups)}${body}
     <div class="endnote">${esc(S.header.endnote || '')}</div>
-    ${S.header.trainerLabel && S.header.showTrainer !== false && S.cfg.assess !== 'review' ? `<table class="sign-line"><tr><td></td><td style="text-align:left">${esc(S.header.trainerLabel)}: ${esc(S.header.trainer || '........................')}</td></tr></table>` : ''}
+    ${S.header.trainerLabel && S.header.showTrainer !== false && S.cfg.assess !== 'review' ? `<table class="sign-line"><tr><td></td><td style="text-align:left">${esc(S.header.trainerLabel)}: ${trainersText('، ', '........................')}</td></tr></table>` : ''}
     ${f.pageNo && total > 1 ? `<div class="pnum">صفحة ${total} من ${total}</div>` : ''}
   </div>`;
 }
@@ -258,13 +261,19 @@ function keyPage(v) {
     grid = `<table class="key-tbl">${rows}</table>`;
   }
   const groups = groupItems(items); let n = 0, full = '';
+  const tableOnly = (S.cfg.out.keyMode || 'full') === 'table', other = [];
   groups.forEach(g => {
-    if (g.type) full += `<div class="sec-title"><span>${g.label}: ${esc(QTYPES[g.type].name)}</span><small>${marksWord(g.marks)}</small></div>`;
-    g.items.forEach(it => full += questionHTML(it, ++n, true));
+    if (g.type && !tableOnly) full += `<div class="sec-title"><span>${g.label}: ${esc(QTYPES[g.type].name)}</span><small>${marksWord(g.marks)}</small></div>`;
+    g.items.forEach(it => { ++n; if (!tableOnly) full += questionHTML(it, n, true); else if (!(it.q.type === 'mcq' || (it.q.type === 'tf' && S.cfg.tfStyle === 'ab'))) other.push([n, it.q]); });
   });
+  if (tableOnly && other.length) {
+    // جدول فقط: إجابات الأسئلة غير الموضوعية في جدول (رقم السؤال والإجابة)
+    const ansOf = q => q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'fill' ? (q.answers || []).join('، ') : q.type === 'match' ? (q.pairs || []).map((p, i) => `${i + 1} ← ${p.b}`).join('، ') : q.type === 'order' ? (q.items || []).join(' ← ') : (q.answerText || '');
+    full = `<table class="key-tbl key-text"><tr><th style="width:14mm">السؤال</th><th>الإجابة</th></tr>${other.map(([k, q]) => `<tr><th>${k}</th><td style="text-align:right">${esc(ansOf(q))}</td></tr>`).join('')}</table>`;
+  }
   return `<div class="page flow"><div class="minimal-hdr"><h1>نموذج الإجابة${vLabel}</h1><div>${esc(courseName())}${courseCode() ? ' — ' + esc(courseCode()) : ''} | ${esc(ASSESS[S.cfg.assess].title)} | الدرجة الكلية: ${S.cfg.totalMarks}</div></div>
     ${grid}<div class="key-full">${full}</div>
-    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المعلم')}: ${esc(S.header.trainer || '....................')}</td><td style="text-align:left">التوقيع: ....................</td></tr></table></div>`;
+    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المعلم')}: ${trainersText('، ', '....................')}</td><td style="text-align:left">التوقيع: ....................</td></tr></table></div>`;
 }
 
 function coverPage(v) {
@@ -286,7 +295,7 @@ function coverPage(v) {
       <tr><td class="k">التاريخ</td><td style="text-align:center">${esc(metaVal(/التاريخ/)) || ' /  / ' + year + 'هـ'}</td></tr>
       <tr><td class="k">زمن الاختبار</td><td>${esc(c.time || '')}</td></tr>
       <tr><td class="k">الرقم المرجعي</td><td>${esc(h.ref || '')}</td></tr>
-      <tr><td class="k">${esc(h.trainerLabel || 'المعلم')}</td><td>${esc(h.trainer || '')}</td></tr>
+      <tr><td class="k">${esc(h.trainerLabel || 'المعلم')}</td><td>${trainersText('، ')}</td></tr>
     </table>
     <div class="gcircle"><span>${esc(h.gradeLabel || 'الدرجة')}</span><hr><span>${toArDigits(c.totalMarks || '')}</span></div>
     <div class="wish">مع أصدق الدعاء للجميع بالتوفيق والنجاح</div>
@@ -316,6 +325,23 @@ function envDayOf(row) {
   return [metaVal(/اليوم|يوم/), metaVal(/التاريخ/)].filter(Boolean).join(' — ');
 }
 function envPeriodOf(row) { return (row && row.period) || S.header.period || ''; }
+/* الرقم المرجعي هو رقم الشعبة: في ظرف الشعبة رقمها، وفي الظرف العام أرقام الشعب كلها */
+function envRefOf(row, all) {
+  if (row) return row.name || S.header.ref || '';
+  const names = (all && all.length ? all.map(x => x.name) : (S.header.sections || '').split('\n')).map(x => String(x || '').trim()).filter(Boolean);
+  return names.length ? names.join('، ') : (S.header.ref || '');
+}
+/* أوراق الظرف: أوراق الاختبار (افتراضًا بعدد الطلاب) والإضافية والمجموع */
+function envPapers(row, all) {
+  const n = v => { const x = parseInt(latinDigits(String(v == null ? '' : v))); return isNaN(x) ? null : x; };
+  const one = r => { const sh = n(r.sheets) != null ? n(r.sheets) : n(r.count), ex = n(r.extra); return { sh, ex }; };
+  let sh = null, ex = null;
+  if (row) ({ sh, ex } = one(row));
+  else if (all && all.length) all.forEach(r => { const o = one(r); if (o.sh != null) sh = (sh || 0) + o.sh; if (o.ex != null) ex = (ex || 0) + o.ex; });
+  else { const h = S.header; sh = n(h.sheets); ex = n(h.extra); }
+  const total = sh == null && ex == null ? '' : (sh || 0) + (ex || 0);
+  return { sheets: sh == null ? '' : sh, extra: ex == null ? '' : ex, total };
+}
 function envRowsOf() { return ((S.header.env || {}).rows || []).filter(r => Object.values(r).some(v => String(v || '').trim())); }
 function envelopePages() {
   const mode = (S.header.env || {}).mode || 'one', rows = envRowsOf();
@@ -339,7 +365,7 @@ function envelopePage(row = null, all = []) {
       ${all.map(x => `<tr><td><b>${esc(x.name || '')}</b></td><td>${esc(x.room || h.room || '')}</td><td>${esc(envDayOf(x))}</td><td>${esc(envPeriodOf(x))}</td><td>${esc(x.count || '')}</td></tr>`).join('')}
       <tr><th colspan="4">المجموع</th><td><b>${total || ''}</b></td></tr></table>` : '';
   return `<div class="page env">
-    <table class="ctop-t etop-t"><tr><td style="text-align:right;width:40%">${r.slice(0, 4).map(esc).join('<br>')}</td><td style="text-align:center">${logoHTML()}</td><td style="width:40%"></td></tr></table>
+    <table class="ctop-t etop-t"><tr><td style="width:44%"><div class="orglines">${r.slice(0, 5).map(x => `<div>${esc(x)}</div>`).join('')}</div></td><td style="text-align:center;vertical-align:middle">${logoHTML()}</td><td style="width:30%"></td></tr></table>
     <h1>بيانات لجنة ${esc(ASSESS[S.cfg.assess].title)}${row ? '' : all.length ? ' — الظرف العام' : ''}</h1>
     <table><tr><th>القسم</th><th>التخصص</th><th>اليوم</th><th>التاريخ</th></tr>
       <tr><td>${esc(dept.replace(/^قسم\s*/, ''))}</td><td>${esc(spec.replace(/^تخصص\s*/, ''))}</td><td colspan="2">${esc(day)}</td></tr>
@@ -350,14 +376,14 @@ function envelopePage(row = null, all = []) {
       ${secRow}
       <tr><th style="width:38%">رقم المبنى</th><td colspan="3">${esc(h.building || '')}</td></tr>
       ${row || !all.length ? `<tr><th>رقم القاعة</th><td colspan="3">${esc(room)}</td></tr>` : ''}
-      <tr><th>الرقم المرجعي</th><td colspan="3">${esc(h.ref || '')}</td></tr>
+      <tr><th>الرقم المرجعي</th><td colspan="3">${esc(envRefOf(row, all))}</td></tr>
       ${row || !all.length ? `<tr><th rowspan="2">الفترة</th><th>الأولى</th><th>الثانية</th><th>الثالثة</th></tr>
       <tr><td>${P === 'الأولى' ? '✓' : ''}</td><td>${P === 'الثانية' ? '✓' : ''}</td><td>${P === 'الثالثة' ? '✓' : ''}</td></tr>` : ''}
       ${row ? `<tr><th>عدد الطلاب</th><td colspan="3">${esc(row.count || '')}</td></tr>` : ''}
-      <tr><th>عدد أوراق الاختبار</th><td colspan="3"></td></tr>
-      <tr><th>عدد الأوراق الإضافية</th><td colspan="3"></td></tr>
-      <tr><th>المجموع</th><td colspan="3"></td></tr></table>
-    <table><tr><th style="width:38%">${esc(h.trainerLabel || 'المعلم')}</th><td>${esc(h.trainer || '')}</td></tr></table>
+      ${(() => { const p = envPapers(row, all); return `<tr><th>عدد أوراق الاختبار</th><td colspan="3">${p.sheets}</td></tr>
+      <tr><th>عدد الأوراق الإضافية</th><td colspan="3">${p.extra}</td></tr>
+      <tr><th>المجموع</th><td colspan="3"><b>${p.total}</b></td></tr>`; })()}</table>
+    <table>${(() => { const l = row && row.trainer ? [row.trainer] : trainersList(); const lab = esc(h.trainerLabel || 'المعلم'); return (l.length ? l : ['']).map((t, i) => `<tr><th style="width:38%">${lab}${l.length > 1 ? ' ' + (i + 1) : ''}</th><td>${esc(t)}</td></tr>`).join(''); })()}</table>
   </div>`;
 }
 
@@ -375,7 +401,7 @@ function specPage() {
     <table class="key-tbl">${head}${rows}${tot}</table>
     <div style="display:flex;gap:6mm"><table class="key-tbl"><tr><th>نوع السؤال</th><th>العدد</th><th>الدرجة</th></tr>${types}</table>
     <table class="key-tbl"><tr><th>الصعوبة</th><th>العدد</th><th>النسبة</th></tr>${diffs}</table></div>
-    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المعلم')}: ${esc(S.header.trainer || '....................')}</td><td style="text-align:left">رئيس القسم: ....................</td></tr></table></div>`;
+    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المعلم')}: ${trainersText('، ', '....................')}</td><td style="text-align:left">رئيس القسم: ....................</td></tr></table></div>`;
 }
 
 function convertDigits(html) {
