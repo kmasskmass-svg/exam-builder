@@ -54,7 +54,8 @@ function enLines() { return String(S.header.enLines || '').split('\n').map(x => 
 function headerHTML(vLabel = '') {
   const h = S.header, c = S.cfg;
   if (h.mode === 'none') return '';
-  const studentCells = (h.student || []).map(l => `<div style="white-space:nowrap">${esc(lbl(l))}: ${h.showTrainer !== false && h.trainerLabel ? '.......................................' : '..........................................................'}</div>`).join('');
+  // نقط الكتابة تمتد لتملأ المساحة المتاحة (تطول تلقائيًا إذا أُخفي المعلم)، وفي Word عددها بحسب المساحة
+  const stCells = wide => (h.student || []).map(l => `<div class="stl"><span>${esc(lbl(l))}:</span><span class="lead">${'.'.repeat(wide ? 80 : 40)}</span></div>`).join('');
   const verRow = vLabel ? `<tr><td class="k">النموذج</td><td><b>${esc(vLabel)}</b></td></tr>` : '';
   const gradeBox = (c.assess !== 'review' && h.gradeLabel) ? `<table class="meta" style="width:24mm;margin-inline-start:auto"><tr><td class="k" style="text-align:center">${esc(lbl(h.gradeLabel))}</td></tr><tr><td style="height:12mm;text-align:center;vertical-align:bottom;font-size:9pt">${c.totalMarks ? '/ ' + c.totalMarks : ''}</td></tr></table>` : '';
   // الشعب: مربعات يعلّم عليها الطالب
@@ -64,7 +65,7 @@ function headerHTML(vLabel = '') {
   const secLine = secList.length ? `<div class="secline"><b>${esc(lbl(h.sectionsLabel || 'الشعبة'))}:</b> ${secBoxes}</div>` : '';
   if (h.mode === 'image') {
     return `${h.image ? `<img class="hdr-img" src="${h.image}" alt="الترويسة">` : ''}
-    <table class="hdr"><tr><td class="student">${studentCells}${secLine}${vLabel ? `<div>النموذج: <b>${esc(vLabel)}</b></div>` : ''}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
+    <table class="hdr"><tr><td class="student">${stCells(true)}${secLine}${vLabel ? `<div>النموذج: <b>${esc(vLabel)}</b></div>` : ''}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
   }
   const perLine = secList.length > 4 ? 2 : 1;
   // كل شعبة: مربعها ملاصق لرقمها، وبين الشعب مسافة
@@ -74,12 +75,13 @@ function headerHTML(vLabel = '') {
   if (h.layout === 'minimal') {
     return `<div class="minimal-hdr">${logoHTML()}<h1>${esc(ASSESS[c.assess].title)}${courseName() ? ' — ' + esc(courseName()) : ''}</h1>
       <div>${(h.meta || []).filter(m => m[0] && !/المقرر|المادة/.test(m[0])).map(m => `${esc(lbl(m[0]))}: ${esc(fillVars(m[1]))}`).join(' &nbsp;|&nbsp; ')}${vLabel ? ' &nbsp;|&nbsp; النموذج: ' + esc(vLabel) : ''}</div></div>
-      <table class="hdr"><tr><td class="student">${studentCells}${secLine}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
+      <table class="hdr"><tr><td class="student">${stCells(true)}${secLine}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
   }
   const sections = secPos === 'below' ? secList : [];
-  const leftCell = sections.length
-    ? `<div class="sections">${sections.map(s => `<div class="secitem2"><span class="box"></span><span>${esc(s)}</span></div>`).join('')}</div>`
-    : (h.trainerLabel && h.showTrainer !== false ? `<div style="font-size:10.5pt"><b>${esc(lbl(h.trainerLabel))}</b><br>${trainersText('<br>', '........................')}</div>` : '');
+  const trainerShown = !!(h.trainerLabel && h.showTrainer !== false);
+  const trainerBlock = trainerShown ? `<div style="font-size:10.5pt"><b>${esc(lbl(h.trainerLabel))}</b><br>${trainersText('<br>', '........................')}</div>` : '';
+  const secBlock = sections.length ? `<div class="sections">${sections.map(s => `<div class="secitem2"><span class="box"></span><span>${esc(s)}</span></div>`).join('')}</div>` : '';
+  const leftCell = trainerBlock + (trainerBlock && secBlock ? '<div style="height:2mm"></div>' : '') + secBlock;
   const al = h.rightAlign === 'right' ? 'right' : 'center';
   let html = `<table class="hdr"><colgroup><col style="width:41%"><col style="width:17%"><col style="width:42%"></colgroup>
     <tr>${h.logo
@@ -87,10 +89,11 @@ function headerHTML(vLabel = '') {
       : `<td class="h-right" colspan="2" style="text-align:${al}"><div class="hr-in">${nl2br(h.right)}</div></td>`}<td class="h-meta"><table class="meta">${meta}</table></td></tr>`;
   if (h.layout === 'school') {
     html += `<tr class="row2"><td colspan="3" style="text-align:center;font-weight:700">${esc(fillVars(h.titleLine || ''))}</td></tr>
-      <tr class="row2"><td colspan="3" style="padding:0"><table style="width:100%"><tr><td class="student">${studentCells}</td><td style="width:27mm;vertical-align:top">${gradeBox}</td></tr></table></td></tr></table>`;
+      <tr class="row2"><td colspan="3" style="padding:0"><table style="width:100%"><tr><td class="student">${stCells(true)}</td><td style="width:27mm;vertical-align:top">${gradeBox}</td></tr></table></td></tr></table>`;
   } else {
-    html += leftCell ? `<tr class="row2"><td>${leftCell}</td><td colspan="2" style="padding:0">` : `<tr class="row2"><td colspan="3" style="padding:0">`;
-    html += `<table style="width:100%"><tr><td class="student">${studentCells}</td><td style="width:27mm;vertical-align:top">${gradeBox}</td></tr></table></td></tr></table>`;
+    // خانة المعلم تأخذ عرضها المعتاد، والشعب وحدها تأخذ عرضها فقط، فتمتد بيانات الطالب في الباقي
+    const lcW = trainerShown ? 'width:41%' : 'width:1%;white-space:nowrap;padding-inline-end:5mm';
+    html += `<tr class="row2"><td colspan="3" style="padding:0"><table style="width:100%"><tr>${leftCell ? `<td class="h-left" style="${lcW};vertical-align:top">${leftCell}</td>` : ''}<td class="student">${stCells(!trainerShown)}</td><td style="width:27mm;vertical-align:top">${gradeBox}</td></tr></table></td></tr></table>`;
   }
   return html;
 }
