@@ -434,3 +434,6 @@ select{max-width:100%}
 .env-common-row label{flex:1 1 140px;min-width:0}
 .env-common-row input,.env-common-row select{width:100%}
 .env-edit input[type=date]{min-width:8.5em}
+.kv-res{grid-column:1/-1;font-size:.85rem;color:#0b5346;margin:.1rem .2rem .3rem}
+.env-edit .inherit{color:#6b7785;background:#f6f8f9}
+.env-linked{background:#fff;border:1px dashed var(--brand);border-radius:8px;padding:.4rem .6rem;line-height:1.9}
