@@ -197,6 +197,11 @@
         <label class="btn ghost">رفع الشعار<input type="file" id="logoInput" accept="image/*" hidden></label>
         <button class="link" id="logoClear">إزالة</button>
       </div>
+      <div class="logo-line">
+        <img id="logo2Preview" alt="">
+        <label class="btn ghost">شعار ثانٍ (مثل رؤية 2030)<input type="file" id="logo2Input" accept="image/*" hidden></label>
+        <button class="link" id="logo2Clear">إزالة</button>
+      </div>
       <div id="headerImgLine" class="logo-line" hidden>
         <img id="headerImgPreview" class="wide" alt="">
         <label class="btn ghost">رفع صورة الترويسة كاملة<input type="file" id="headerImgInput" accept="image/*" hidden></label>
@@ -303,18 +308,19 @@
   <div class="out-bar card">
     <div class="row-actions">
       <label>النموذج <select id="outVersion"></select></label>
-      <label>المعاينة <select id="outDoc">
+      <label>المعاينة والطباعة <select id="outDoc">
         <option value="all">الحزمة كاملة</option>
         <option value="exam">ورقة الأسئلة</option>
         <option value="key">نموذج الإجابة</option>
         <option value="bubble">نموذج التظليل</option>
         <option value="cover">غلاف ورقة الأسئلة</option>
-        <option value="envelope">غلاف الظرف</option>
+        <option value="envelope">أوراق الأظرف فقط</option>
         <option value="spec">جدول المواصفات</option>
       </select></label>
     </div>
     <div class="row-actions">
       <button class="primary" id="printBtn">طباعة / حفظ PDF</button>
+      <button id="printEnvBtn" title="يطبع أظرف الشعب والظرف العام وحدها">طباعة الأظرف فقط</button>
       <button id="wordBtn">تنزيل Word</button>
       <div class="dropdown">
         <button class="ghost">تصدير للمنصات ▾</button>

@@ -1,9 +1,9 @@
 /* خدمة العمل دون اتصال: تحفظ ملفات التطبيق ومكتباته بعد أول فتح */
-const VERSION = 'qgen-v41';
+const VERSION = 'qgen-v44';
 const CORE = [
   './', './index.html', './app.html', './guide.html', './study.html', './study-guide.html', './lms-guide.html', './manifest.webmanifest', './config.js',
   './css/style.css',
-  './js/util.js', './js/state.js', './js/extract.js', './js/ai.js', './js/blueprint.js', './js/render.js', './js/exporters.js', './js/import.js', './js/app.js',
+  './js/util.js', './js/state.js', './js/extract.js', './js/ai.js', './js/blueprint.js', './js/render.js', './js/exporters.js', './js/import.js', './js/app.js', './assets/logo-tvtc.jpg', './assets/logo-2030.jpg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-32.png', './icons/apple-touch-icon.png'
 ];
 const CDN = /(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;

@@ -48,7 +48,8 @@ const HEADER_PRESETS = {
     n: 'كلية تقنية', layout: 'standard',
     right: 'المؤسسة العامة للتدريب التقني والمهني\nالإدارة العامة للتدريب التقني والمهني بمنطقة عسير\nالكلية التقنية بأبها\nقسم تقنية الأعمال\nتخصص تقنيات محاسبية',
     meta: [['اسم المقرر', ''], ['رمز المقرر', ''], ['الفصل التدريبي', 'الأول'], ['الاختبار', '{title}'], ['يوم الاختبار', ''], ['التاريخ', '{date}'], ['زمن الاختبار', '{time}']],
-    student: ['اسم المتدرب', 'الرقم التدريبي'], gradeLabel: 'الدرجة', trainerLabel: 'مدرب المقرر', personWord: 'المتدرب',
+    student: ['اسم المتدرب', 'الرقم التدريبي'], gradeLabel: 'الدرجة', trainerLabel: 'مدرب / منسق المقرر', personWord: 'المتدرب',
+    enLines: 'KINGDOM OF SAUDI ARABIA\nTechnical and Vocational Training Corporation\nAbha College of Technology\nBusiness Technology',
     instruction: 'اختر الإجابة الملائمة لكل سؤال من الأسئلة التالية، مع تظليل إجابتك في النموذج المرفق:',
     endnote: 'انتهت الأسئلة — مع أصدق الدعاء للجميع بالتوفيق والنجاح'
   },

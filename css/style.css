@@ -450,3 +450,30 @@ select{max-width:100%}
 .sub-opt select{margin-inline-start:.4rem}
 .trainers-x .kv{grid-template-columns:auto 1fr auto}
 .key-text td{padding:1.5mm 2mm!important}
+/* شعاران (مثل شعار الجهة ورؤية 2030) */
+.logos{display:inline-flex;align-items:center;justify-content:center;gap:3mm;flex-wrap:wrap}
+.ctop-t .logos{flex-direction:column;gap:1.5mm}
+.ctop-t .logos img{max-height:20mm}
+.orglines.en{font-family:Arial,"Segoe UI",sans-serif;font-weight:700;font-size:9.5pt;line-height:1.5}
+.cover .orglines{font-size:11pt}
+/* غلاف الظرف كنموذج الكلية */
+.env .env-t1 td.dept{font-weight:800;font-size:13pt;width:24%}
+.env table th{font-weight:800}
+.env table:not(.env-t1):not(.ctop-t) th{font-weight:500;width:45%!important}
+/* غلاف ورقة الأسئلة كنموذج الكلية: صندوقان بإطار مزدوج */
+.cover table:not(.ctop-t){border:3px double #000}
+.cover table td.k{width:24%;font-weight:500;text-align:center}
+.cover h1{border-bottom:1.5px solid #000;padding-bottom:1.5mm;display:table;margin-inline:auto}
+.cover .gwrap{display:flex;align-items:center;margin:8mm 0 0}
+.cover .gwrap .gline{flex:1;border-top:1.5px solid #000}
+.cover .gwrap .gpad{flex:0 0 18mm}
+.cover .gwrap .gcircle{margin:0}
+.env .env-t2{table-layout:fixed}
+.env .env-t2 th[rowspan] ~ th,.env .env-t2 tr:has(th[rowspan]) th:not([rowspan]){font-weight:800;width:auto!important}
+.cover{border-width:3px}
+.cover .wish{text-align:left;margin-top:4mm!important}
+.env .orglines:not(.en){font-weight:600;font-size:10pt}
+.env .env-t2 tr:first-child td{font-weight:800}
+.lbl-picks{background:var(--brand-soft);border-radius:10px;padding:.5rem .7rem}
+.lbl-pick{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;margin:.35rem 0}
+.lbl-pick select{flex:1 1 200px;min-width:0}

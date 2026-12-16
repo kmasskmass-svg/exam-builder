@@ -270,7 +270,8 @@ function renderHeaderForm() {
   $('#headerMode').innerHTML = modes.map(([k, n]) => `<button data-k="${k}" class="${cur === k ? 'on' : ''}">${n}</button>`).join('');
   $('#headerFields').style.display = h.mode === 'none' ? 'none' : '';
   $('#headerImgLine').hidden = h.mode !== 'image';
-  $('#logoPreview').src = h.logo || ''; $('#headerImgPreview').src = h.image || '';
+  if (h.enLines == null && /المؤسسة العامة للتدريب/.test(h.right || '')) h.enLines = 'KINGDOM OF SAUDI ARABIA\nTechnical and Vocational Training Corporation' + (/أبها|بأبها/.test(h.right) ? '\nAbha College of Technology' : '') + (/تقنية الأعمال|تقنية الاعمال/.test(h.right) ? '\nBusiness Technology' : '');
+  $('#logoPreview').src = h.logo || ''; $('#headerImgPreview').src = h.image || ''; $('#logo2Preview').src = h.logo2 || '';
   const metaRows = (h.meta || []).map((m, i) => { const linked = /\{(day|date|title|time|marks|year)\}/.test(m[1] || ''), shown = linked ? convertDigits(fillVars(m[1])) : '';
     return `<div class="kv${linked ? ' linked' : ''}" data-i="${i}"><input data-m="0" value="${esc(m[0])}" placeholder="الحقل"><input data-m="1" value="${esc(m[1])}" placeholder="القيمة"><button class="link danger" data-mdel>×</button>${linked ? `<div class="kv-res">🔗 ${shown ? 'يظهر: <b>' + esc(shown) + '</b>' : 'يظهر بعد اختيار التاريخ في «موعد الاختبار»'} <span class="muted">(${/\{(day|date)\}/.test(m[1]) ? 'من موعد الاختبار' : 'تلقائي'})</span></div>` : ''}</div>`; }).join('');
   $('#hdrForm').innerHTML = `
@@ -284,7 +285,12 @@ function renderHeaderForm() {
     <label>صفة المعلم<input data-h="trainerLabel" value="${esc(h.trainerLabel || '')}"></label>
     <label>اسم ${esc(h.trainerLabel || 'المعلم')}<input data-h="trainer" value="${esc(h.trainer || '')}"></label>
     <div class="span2 trainers-x">${(h.trainers2 || []).map((t, i) => `<div class="kv"><span class="muted" style="align-self:center">${esc(h.trainerLabel || 'المعلم')} ${i + 2}</span><input data-t2="${i}" value="${esc(t)}" placeholder="الاسم"><button class="link danger" data-t2del="${i}" type="button">×</button></div>`).join('')}<button class="link" id="t2Add" type="button">+ ${esc(h.trainerLabel || 'معلم')} آخر للمادة</button></div>
-    <label class="span2">عبارة الختام<input data-h="endnote" value="${esc(h.endnote || '')}"></label>`;
+    <label class="span2">عبارة الختام<input data-h="endnote" value="${esc(h.endnote || '')}"></label>
+    ${(() => { const labs = [...new Set([h.trainerLabel, h.gradeLabel, h.sectionsLabel, ...(h.student || []), ...(h.meta || []).map(m => m[0])].filter(t => t && /[\/\\]/.test(t)))];
+      if (!labs.length) return '';
+      return `<div class="span2 lbl-picks"><b>العناوين ذات الخيارين</b> <span class="muted">(اختر ما يظهر في الورقة والأغلفة)</span>${labs.map(t => { const v = labelVariants(t), cur = (h.labelPick || {})[t] ?? 'both';
+        return `<label class="lbl-pick">${esc(t)}<select data-lp="${esc(t)}"><option value="both" ${cur === 'both' ? 'selected' : ''}>الاثنان معًا: ${esc(String(t).replace(/\s*[\/\\]\s*/g, ' / '))}</option>${v.map((x, i) => `<option value="${i}" ${String(cur) === String(i) ? 'selected' : ''}>${esc(x)} فقط</option>`).join('')}</select></label>`; }).join('')}</div>`; })()}
+    <label class="span2">أسطر الجهة بالإنجليزية (تظهر في غلاف الظرف مقابل الأسطر العربية، كل سطر في سطر)<textarea data-h="enLines" dir="ltr" rows="4" placeholder="KINGDOM OF SAUDI ARABIA">${esc(h.enLines || '')}</textarea></label>`;
   renderSecInputs(); $('#h_instruction').value = h.instruction || '';
   $('#h_sectionsPos').value = h.sectionsPos || 'meta'; $('#h_sectionsLabel').value = h.sectionsLabel || 'الشعبة';
   ['building', 'room', 'ref', 'period', 'sheets', 'extra'].forEach(k => $('#h_' + k).value = h[k] || '');
@@ -335,7 +341,7 @@ function examWhenSet(date, fmt, period) {
 }
 /* ما يُطبع في كل ظرف من بيانات الترويسة: يتغير تلقائيًا إن غيّرتها هناك */
 function envLinkedInfo() {
-  const h = S.header, items = [['المقرر', courseName()], ['الرمز', courseCode()], ['الفصل التدريبي', metaVal(/الفصل/)], ['الموعد', h.examDate ? envDateText(h.examDate, h.dateFmt) : ''], ['الفترة', h.period], ['المبنى', h.building], ...(h.showTrainerEnv === false ? [] : [[h.trainerLabel || 'المعلم', trainersList().join('، ')]]), ['الرقم المرجعي', secArr().filter(Boolean).length ? 'رقم الشعبة نفسه' : h.ref]];
+  const h = S.header, items = [['المقرر', courseName()], ['الرمز', courseCode()], ['الفصل التدريبي', metaVal(/الفصل/)], ['الموعد', h.examDate ? envDateText(h.examDate, h.dateFmt) : ''], ['الفترة', h.period], ['المبنى', h.building], ...(h.showTrainerEnv === false ? [] : [[lbl(h.trainerLabel || 'المعلم'), trainersList().join('، ')]]), ['الرقم المرجعي', secArr().filter(Boolean).length ? 'رقم الشعبة نفسه' : h.ref]];
   const el = $('#envLinked'); if (!el) return;
   el.innerHTML = '🔗 يُطبع في كل ظرف من بيانات الترويسة (يتغير تلقائيًا إذا غيّرتها): ' + items.map(([k, v]) => `${esc(k)}: <b>${v ? esc(convertDigits(v)) : '<span class="muted">—</span>'}</b>`).join(' · ');
 }
@@ -363,7 +369,7 @@ function renderHdrPreview() { applyFmt($('#hdrPreview')); $('#hdrPreview').inner
 function bindStep4() {
   $('#headerMode').onclick = e => {
     const k = e.target.dataset.k; if (!k) return;
-    const keep = { sheets: S.header.sheets, extra: S.header.extra, logo: S.header.logo, image: S.header.image, trainer: S.header.trainer, trainers2: S.header.trainers2, sections: S.header.sections, sectionsPos: S.header.sectionsPos, sectionsLabel: S.header.sectionsLabel, rightAlign: S.header.rightAlign, building: S.header.building, room: S.header.room, ref: S.header.ref, period: S.header.period, env: S.header.env };
+    const keep = { labelPick: S.header.labelPick, logo2: S.header.logo2, enLines: S.header.enLines, sheets: S.header.sheets, extra: S.header.extra, logo: S.header.logo, image: S.header.image, trainer: S.header.trainer, trainers2: S.header.trainers2, sections: S.header.sections, sectionsPos: S.header.sectionsPos, sectionsLabel: S.header.sectionsLabel, rightAlign: S.header.rightAlign, building: S.header.building, room: S.header.room, ref: S.header.ref, period: S.header.period, env: S.header.env };
     const oldMeta = S.header.meta || [];
     if (k === 'image' || k === 'none') { S.header.mode = k; }
     else {
@@ -371,7 +377,7 @@ function bindStep4() {
       // احتفظ بقيم الحقول المشتركة كاسم المقرر
       S.header.meta.forEach(m => { const o = oldMeta.find(x => x[0] === m[0] && x[1]); if (o && !m[1]) m[1] = o[1]; });
     }
-    save(); renderHeaderForm();
+    save(); renderHeaderForm(); applyCollegeDefaults().then(c => { if (c) { renderHeaderForm(); renderHdrPreview(); } });
   };
   $('#hdrForm').addEventListener('input', e => {
     const h = S.header, t = e.target;
@@ -404,6 +410,7 @@ function bindStep4() {
   $$('input[name=envMode]').forEach(r => r.onchange = () => { envObj().mode = r.value; if (r.value !== 'one' && !envObj().rows.length) envSyncRows(); save(); renderEnv(); });
   $('#h_showTrainerEnv').onchange = e => { S.header.showTrainerEnv = e.target.checked; save(); envLinkedInfo(); };
   $('#headerFields').addEventListener('input', e => { const t = e.target; if (t.dataset.t2 !== undefined) { (S.header.trainers2 = S.header.trainers2 || [])[+t.dataset.t2] = t.value; save(); renderHdrPreview(); } setTimeout(envLinkedInfo, 0); });
+  $('#headerFields').addEventListener('change', e => { const t = e.target; if (t.dataset.lp === undefined) return; S.header.labelPick = Object.assign({}, S.header.labelPick || {}, { [t.dataset.lp]: t.value }); save(); renderHdrPreview(); envLinkedInfo(); });
   $('#headerFields').addEventListener('click', e => {
     if (e.target.id === 't2Add') { (S.header.trainers2 = S.header.trainers2 || []).push(''); save(); renderHeaderForm(); setTimeout(() => { const l = $$('[data-t2]'); l[l.length - 1]?.focus(); }, 30); }
     const d = e.target.closest('[data-t2del]'); if (d) { S.header.trainers2.splice(+d.dataset.t2del, 1); save(); renderHeaderForm(); renderHdrPreview(); }
@@ -434,6 +441,8 @@ function bindStep4() {
   $('#logoInput').onchange = e => img(e.target.files[0], 'logo', 360);
   $('#headerImgInput').onchange = e => img(e.target.files[0], 'image', 1600);
   $('#logoClear').onclick = () => { S.header.logo = ''; save(); renderHeaderForm(); };
+  $('#logo2Input').onchange = e => img(e.target.files[0], 'logo2', 360);
+  $('#logo2Clear').onclick = () => { S.header.logo2 = ''; save(); renderHeaderForm(); };
   $('#hdrSaveTpl').onclick = () => {
     const name = prompt('اسم القالب:', courseKey()); if (!name) return;
     const t = store.get('qgen.hdrTpls', {}); t[name] = JSON.parse(JSON.stringify(S.header)); store.set('qgen.hdrTpls', t); renderHeaderForm(); toast('حُفظ القالب');
@@ -706,6 +715,7 @@ function bindStep6() {
   $('#ansStyle').onchange = e => { S.cfg.ans.style = e.target.value; save(); renderOutput(); };
   $('#ansExplain').onchange = e => { S.cfg.ans.explain = e.target.checked; save(); renderOutput(); };
   $('#f_reset').onclick = () => { S.cfg.fmt = defaultFmt(); save(); renderOutput(); };
+  $('#printEnvBtn').onclick = () => { applyFmt($('#printArea')); $('#printArea').innerHTML = renderDocs('envelope', outV()); setTimeout(() => window.print(), 150); };
   $('#printBtn').onclick = () => { applyFmt($('#printArea')); $('#printArea').innerHTML = renderDocs($('#outDoc').value, outV()); setTimeout(() => window.print(), 150); };
   window.addEventListener('afterprint', () => $('#printArea').innerHTML = '');
   $('#wordBtn').onclick = () => exportWord($('#outDoc').value, outV());
@@ -1571,7 +1581,7 @@ async function loadDocBytes() {
 async function switchProject(id) {
   if (id === PID) return;
   saveState(); PID = id; store.set('qgen.active', id);
-  loadState(); await loadDocBytes();
+  loadState(); await loadDocBytes(); await applyCollegeDefaults();
   renderAll(); renderProjTabs(); goStep(S.questions.length ? 5 : 1);
 }
 async function newProject() {
@@ -1622,8 +1632,19 @@ function bindProjects() {
   $('#resetAll').onclick = () => deleteProject(PID);
 }
 
+/* افتراضيات قالب الكلية التقنية: الشعاران وصفة «مدرب / منسق المقرر» مرة واحدة لكل ترويسة، ويغيّرها من شاء */
+async function urlToDataURL(u) { const b = await (await fetch(u)).blob(); return await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); }
+async function applyCollegeDefaults() {
+  const h = S.header; if (h.collegeDefaults || h.mode !== 'preset' || h.preset !== 'tvtc') return false;
+  try {
+    if (!h.logo) h.logo = await urlToDataURL('assets/logo-tvtc.jpg');
+    if (!h.logo2) h.logo2 = await urlToDataURL('assets/logo-2030.jpg');
+  } catch (e) { return false; }
+  if (!h.trainerLabel || h.trainerLabel === 'مدرب المقرر') h.trainerLabel = 'مدرب / منسق المقرر';
+  h.collegeDefaults = true; saveState(); return true;
+}
 async function init() {
-  initProjects(); loadState(); await loadDocBytes();
+  initProjects(); loadState(); await loadDocBytes(); await applyCollegeDefaults();
   initInstall(); initVideo(); bindStudy(); bindProjects(); renderProjTabs();
   bindStep1(); bindStep2(); bindStep3(); bindStep4(); bindStep5(); bindStep6(); bindBank(); bindSettings();
   $$('[data-step]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.step)));

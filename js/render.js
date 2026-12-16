@@ -19,19 +19,49 @@ function applyFmt(el) { if (el) el.setAttribute('style', (el.dataset.baseStyle |
 /* المعلمون: الأول من «اسم المعلم»، والبقية من «+ معلم آخر» */
 function trainersList() { const h = S.header; return [h.trainer, ...(h.trainers2 || [])].map(x => String(x || '').trim()).filter(Boolean); }
 function trainersText(sep = '، ', empty = '') { const l = trainersList(); return l.length ? l.map(esc).join(sep) : empty; }
-function logoHTML(cls = '') { return S.header.logo ? `<img class="${cls}" src="${S.header.logo}" alt="الشعار">` : ''; }
+/* العناوين ذات الخيارين مثل «مدرب / منسق المقرر»: يظهران معًا أو أحدهما بحسب اختيار المعلم */
+function labelVariants(t) {
+  const parts = String(t).split(/\s*[\/\\]\s*/).map(x => x.trim()).filter(Boolean);
+  if (parts.length < 2) return [String(t)];
+  const lastW = parts[parts.length - 1].split(/\s+/), suffix = lastW.slice(1).join(' ');
+  return parts.map((p, i) => i < parts.length - 1 && suffix && p.split(/\s+/).length === 1 ? p + ' ' + suffix : p);
+}
+function lbl(t) {
+  if (!t || !/[\/\\]/.test(t)) return t;
+  const pick = ((S.header.labelPick || {})[t]);
+  if (pick == null || pick === 'both') return String(t).replace(/\s*[\/\\]\s*/g, ' / ');
+  return labelVariants(t)[+pick] || t;
+}
+function logoHTML(cls = '', firstOnly = false) {
+  const h = S.header, a = (firstOnly ? [h.logo || h.logo2] : [h.logo, h.logo2]).filter(Boolean);
+  if (!a.length) return '';
+  if (a.length === 1) return `<img class="${cls}" src="${a[0]}" alt="الشعار">`;
+  return `<span class="logos">${a.map((u, i) => `<img class="${cls}" src="${u}" alt="${i ? 'الشعار الثاني' : 'الشعار'}">`).join('')}</span>`;
+}
+/* أسطر الجهة لأغلفة الكلية: المملكة والمؤسسة يمينًا، والكلية والقسم يسارًا (كما في نماذج الكلية) */
+function orgLines() {
+  const r = (S.header.right || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const out = r.filter(x => !/الإدارة العامة|الادارة العامة|^تخصص/.test(x));
+  if (!out.some(x => /المملكة/.test(x)) && out.some(x => /المؤسسة العامة للتدريب|وزارة/.test(x))) out.unshift('المملكة العربية السعودية');
+  return out;
+}
+function orgSplit() {
+  const l = orgLines(), right = l.filter(x => /المملكة|المؤسسة|وزارة|الهيئة/.test(x)), left = l.filter(x => !right.includes(x));
+  return { right: right.length ? right : l.slice(0, 2), left: right.length ? left : l.slice(2) };
+}
+function enLines() { return String(S.header.enLines || '').split('\n').map(x => x.trim()).filter(Boolean); }
 
 function headerHTML(vLabel = '') {
   const h = S.header, c = S.cfg;
   if (h.mode === 'none') return '';
-  const studentCells = (h.student || []).map(l => `<div style="white-space:nowrap">${esc(l)}: ${h.showTrainer !== false && h.trainerLabel ? '.......................................' : '..........................................................'}</div>`).join('');
+  const studentCells = (h.student || []).map(l => `<div style="white-space:nowrap">${esc(lbl(l))}: ${h.showTrainer !== false && h.trainerLabel ? '.......................................' : '..........................................................'}</div>`).join('');
   const verRow = vLabel ? `<tr><td class="k">النموذج</td><td><b>${esc(vLabel)}</b></td></tr>` : '';
-  const gradeBox = (c.assess !== 'review' && h.gradeLabel) ? `<table class="meta" style="width:24mm;margin-inline-start:auto"><tr><td class="k" style="text-align:center">${esc(h.gradeLabel)}</td></tr><tr><td style="height:12mm;text-align:center;vertical-align:bottom;font-size:9pt">${c.totalMarks ? '/ ' + c.totalMarks : ''}</td></tr></table>` : '';
+  const gradeBox = (c.assess !== 'review' && h.gradeLabel) ? `<table class="meta" style="width:24mm;margin-inline-start:auto"><tr><td class="k" style="text-align:center">${esc(lbl(h.gradeLabel))}</td></tr><tr><td style="height:12mm;text-align:center;vertical-align:bottom;font-size:9pt">${c.totalMarks ? '/ ' + c.totalMarks : ''}</td></tr></table>` : '';
   // الشعب: مربعات يعلّم عليها الطالب
   const secList = h._secN != null ? (h.sections || '').split('\n').slice(0, h._secN).map(s => s.trim() || '..........') : (h.sections || '').split(/[\n،,]+/).map(s => s.trim()).filter(Boolean);
   const secPos = h.sectionsPos || 'meta';
   const secBoxes = secList.map(s => `<span class="secitem">&#x200F;<span class="box"></span> ${esc(s)}&#x200F;</span>`).join(' &#x200F; ');
-  const secLine = secList.length ? `<div class="secline"><b>${esc(h.sectionsLabel || 'الشعبة')}:</b> ${secBoxes}</div>` : '';
+  const secLine = secList.length ? `<div class="secline"><b>${esc(lbl(h.sectionsLabel || 'الشعبة'))}:</b> ${secBoxes}</div>` : '';
   if (h.mode === 'image') {
     return `${h.image ? `<img class="hdr-img" src="${h.image}" alt="الترويسة">` : ''}
     <table class="hdr"><tr><td class="student">${studentCells}${secLine}${vLabel ? `<div>النموذج: <b>${esc(vLabel)}</b></div>` : ''}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
@@ -39,17 +69,17 @@ function headerHTML(vLabel = '') {
   const perLine = secList.length > 4 ? 2 : 1;
   // كل شعبة: مربعها ملاصق لرقمها، وبين الشعب مسافة
   const secCells = `<div class="secgrid" style="grid-template-columns:repeat(${perLine},max-content)">${secList.map(x => `<div class="secitem2"><span class="box"></span><span>${esc(x)}</span></div>`).join('')}</div>`;
-  const secRow = (secList.length && secPos === 'meta') ? `<tr><td class="k">${esc(h.sectionsLabel || 'الشعبة')}</td><td class="secs">${secCells}</td></tr>` : '';
-  const meta = (h.meta || []).filter(m => m[0]).map(m => `<tr><td class="k">${esc(m[0])}</td><td>${esc(fillVars(m[1]))}</td></tr>`).join('') + secRow + verRow;
+  const secRow = (secList.length && secPos === 'meta') ? `<tr><td class="k">${esc(lbl(h.sectionsLabel || 'الشعبة'))}</td><td class="secs">${secCells}</td></tr>` : '';
+  const meta = (h.meta || []).filter(m => m[0]).map(m => `<tr><td class="k">${esc(lbl(m[0]))}</td><td>${esc(fillVars(m[1]))}</td></tr>`).join('') + secRow + verRow;
   if (h.layout === 'minimal') {
     return `<div class="minimal-hdr">${logoHTML()}<h1>${esc(ASSESS[c.assess].title)}${courseName() ? ' — ' + esc(courseName()) : ''}</h1>
-      <div>${(h.meta || []).filter(m => m[0] && !/المقرر|المادة/.test(m[0])).map(m => `${esc(m[0])}: ${esc(fillVars(m[1]))}`).join(' &nbsp;|&nbsp; ')}${vLabel ? ' &nbsp;|&nbsp; النموذج: ' + esc(vLabel) : ''}</div></div>
+      <div>${(h.meta || []).filter(m => m[0] && !/المقرر|المادة/.test(m[0])).map(m => `${esc(lbl(m[0]))}: ${esc(fillVars(m[1]))}`).join(' &nbsp;|&nbsp; ')}${vLabel ? ' &nbsp;|&nbsp; النموذج: ' + esc(vLabel) : ''}</div></div>
       <table class="hdr"><tr><td class="student">${studentCells}${secLine}</td><td style="width:28mm">${gradeBox}</td></tr></table>`;
   }
   const sections = secPos === 'below' ? secList : [];
   const leftCell = sections.length
     ? `<div class="sections">${sections.map(s => `<div class="secitem2"><span class="box"></span><span>${esc(s)}</span></div>`).join('')}</div>`
-    : (h.trainerLabel && h.showTrainer !== false ? `<div style="font-size:10.5pt"><b>${esc(h.trainerLabel)}</b><br>${trainersText('<br>', '........................')}</div>` : '');
+    : (h.trainerLabel && h.showTrainer !== false ? `<div style="font-size:10.5pt"><b>${esc(lbl(h.trainerLabel))}</b><br>${trainersText('<br>', '........................')}</div>` : '');
   const al = h.rightAlign === 'right' ? 'right' : 'center';
   let html = `<table class="hdr"><colgroup><col style="width:41%"><col style="width:17%"><col style="width:42%"></colgroup>
     <tr>${h.logo
@@ -223,7 +253,7 @@ function examPage(v) {
   const firstHdr = fh === 'none' ? '' : fh === 'mini' ? runHeaderHTML(1, total, vLabel, true) : headerHTML(vLabel);
   return `<div class="page flow">${firstHdr}${reviewTitle}${gradesTableHTML(groups)}${body}
     <div class="endnote">${esc(S.header.endnote || '')}</div>
-    ${S.header.trainerLabel && S.header.showTrainer !== false && S.cfg.assess !== 'review' ? `<table class="sign-line"><tr><td></td><td style="text-align:left">${esc(S.header.trainerLabel)}: ${trainersText('، ', '........................')}</td></tr></table>` : ''}
+    ${S.header.trainerLabel && S.header.showTrainer !== false && S.cfg.assess !== 'review' ? `<table class="sign-line"><tr><td></td><td style="text-align:left">${esc(lbl(S.header.trainerLabel))}: ${trainersText('، ', '........................')}</td></tr></table>` : ''}
     ${f.pageNo && total > 1 ? `<div class="pnum">صفحة ${total} من ${total}</div>` : ''}
   </div>`;
 }
@@ -247,7 +277,7 @@ function bubblePage(v, filled = false) {
     ${col.map(x => `<tr><td><b>${x.n}</b></td>${Array.from({ length: maxK }, (_, i) => `<td>${i < x.k ? `<span class="c${filled && i === x.c ? ' fill' : ''}">${letter(i)}</span>` : ''}</td>`).join('')}</tr>`).join('')}</table>`).join('');
   return `<div class="page">
     <div class="minimal-hdr"><h1>${filled ? 'مفتاح التصحيح (نموذج التظليل)' : 'نموذج تظليل الإجابة'}${vLabel}</h1><div>${esc(courseName())}${courseCode() ? ' — ' + esc(courseCode()) : ''} | ${esc(ASSESS[S.cfg.assess].title)}</div></div>
-    <table class="student-strip"><tr>${(S.header.student || []).map(l => `<td><b>${esc(l)}:</b></td><td style="width:35%"></td>`).join('')}</tr></table>
+    <table class="student-strip"><tr>${(S.header.student || []).map(l => `<td><b>${esc(lbl(l))}:</b></td><td style="width:35%"></td>`).join('')}</tr></table>
     ${filled ? '' : '<p style="margin:0 0 3mm">ظلّل دائرة الإجابة الصحيحة تظليلًا كاملًا، ولا تظلّل أكثر من دائرة للسؤال الواحد.</p>'}
     <div class="bubble-wrap">${tables}</div></div>`;
 }
@@ -278,7 +308,7 @@ function keyPage(v) {
   }
   return `<div class="page flow"><div class="minimal-hdr"><h1>نموذج الإجابة${vLabel}</h1><div>${esc(courseName())}${courseCode() ? ' — ' + esc(courseCode()) : ''} | ${esc(ASSESS[S.cfg.assess].title)} | الدرجة الكلية: ${S.cfg.totalMarks}</div></div>
     ${grid}<div class="key-full">${full}</div>
-    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المعلم')}: ${trainersText('، ', '....................')}</td><td style="text-align:left">التوقيع: ....................</td></tr></table></div>`;
+    <table class="sign-line"><tr><td>${esc(lbl(S.header.trainerLabel || 'المعلم'))}: ${trainersText('، ', '....................')}</td><td style="text-align:left">التوقيع: ....................</td></tr></table></div>`;
 }
 
 function coverPage(v) {
@@ -289,7 +319,7 @@ function coverPage(v) {
   const vLabel = c.versions > 1 ? ` — النموذج (${VERSION_NAMES[v]})` : '';
   const pw = h.personWord || 'الطالب';
   return `<div class="page"><div class="cover">
-    <table class="ctop-t"><tr><td style="text-align:right;width:38%">${rightTop.slice(0, 2).map(esc).join('<br>')}</td><td style="text-align:center">${logoHTML()}</td><td style="text-align:left;width:38%">${rightTop.slice(2, 4).map(esc).join('<br>')}</td></tr></table>
+    ${(() => { const o = orgSplit(); return `<table class="ctop-t"><tr><td style="width:38%"><div class="orglines">${o.right.map(x => `<div>${esc(x)}</div>`).join('')}</div></td><td style="text-align:center;vertical-align:middle">${logoHTML()}</td><td style="width:38%;text-align:left"><div class="orglines">${o.left.map(x => `<div>${esc(x)}</div>`).join('')}</div></td></tr></table>`; })()}
     <h1>${esc(ASSESS[c.assess].title)} للفصل ${/التدريبي|الدراسي/.test(sem) ? '' : (h.personWord === 'الطالب' ? 'الدراسي ' : 'التدريبي ')}${esc(sem)} لعام ${toArDigits(year)}هـ${vLabel}</h1>
     <table><tr><td class="k">اسم المقرر</td><td>${esc(courseName())}</td><td class="k" style="width:16%">رمز المقرر</td><td style="width:16%">${esc(courseCode())}</td></tr></table>
     <div style="height:5mm"></div>
@@ -299,10 +329,10 @@ function coverPage(v) {
       <tr><td class="k">اليوم</td><td>${esc(metaVal(/اليوم|يوم/))}</td></tr>
       <tr><td class="k">التاريخ</td><td style="text-align:center">${esc(metaVal(/التاريخ/)) || ' /  / ' + year + 'هـ'}</td></tr>
       <tr><td class="k">زمن الاختبار</td><td>${esc(c.time || '')}</td></tr>
-      <tr><td class="k">الرقم المرجعي</td><td>${esc(h.ref || '')}</td></tr>
-      <tr><td class="k">${esc(h.trainerLabel || 'المعلم')}</td><td>${trainersText('، ')}</td></tr>
+      <tr><td class="k">الرقم المرجعي</td><td>${esc((() => { const sc = (h.sections || '').split('\n').map(x => x.trim()).filter(Boolean); return sc.length === 1 ? sc[0] : (h.ref || ''); })())}</td></tr>
+      <tr><td class="k">${esc(lbl(h.trainerLabel || 'المعلم'))}</td><td>${trainersText('، ')}</td></tr>
     </table>
-    <div class="gcircle"><span>${esc(h.gradeLabel || 'الدرجة')}</span><hr><span>${toArDigits(c.totalMarks || '')}</span></div>
+    <div class="gwrap"><span class="gline"></span><div class="gcircle"><span>${esc(lbl(h.gradeLabel || 'الدرجة'))}</span><hr><span>${toArDigits(c.totalMarks || '')}</span></div><span class="gpad"></span></div>
     <div class="wish">مع أصدق الدعاء للجميع بالتوفيق والنجاح</div>
   </div></div>`;
 }
@@ -350,7 +380,7 @@ function envPapers(row, all) {
 function envRowsOf() { return ((S.header.env || {}).rows || []).filter(r => Object.values(r).some(v => String(v || '').trim())); }
 function envelopePages() {
   const mode = (S.header.env || {}).mode || 'one', rows = envRowsOf();
-  if (mode === 'one' || !rows.length) return envelopePage(null, rows);
+  if (mode === 'one' || !rows.length) return envelopePage(null, []);
   const pages = rows.map(r => envelopePage(r));
   if (mode === 'both') pages.push(envelopePage(null, rows));
   return pages.join('');
@@ -363,21 +393,21 @@ function envelopePage(row = null, all = []) {
   const P = envPeriodOf(row);
   const day = envDayOf(row);
   const room = (row && row.room) || h.room || '';
-  const label = esc(h.sectionsLabel || 'الشعبة');
+  const label = esc(lbl(h.sectionsLabel || 'الشعبة'));
   const total = all.reduce((a, x) => a + (parseInt(x.count) || 0), 0);
   const secRow = row ? `<tr><th style="width:38%">${label} / الفصل</th><td colspan="3" style="font-size:16pt;font-weight:800">${esc(row.name || '')}</td></tr>` : '';
   const listTbl = !row && all.length ? `<table><tr><th>${label} / الفصل</th><th>القاعة</th><th>اليوم والتاريخ</th><th>الفترة</th><th>عدد الطلاب</th></tr>
       ${all.map(x => `<tr><td><b>${esc(x.name || '')}</b></td><td>${esc(x.room || h.room || '')}</td><td>${esc(envDayOf(x))}</td><td>${esc(envPeriodOf(x))}</td><td>${esc(x.count || '')}</td></tr>`).join('')}
       <tr><th colspan="4">المجموع</th><td><b>${total || ''}</b></td></tr></table>` : '';
   return `<div class="page env">
-    <table class="ctop-t etop-t"><tr><td style="width:44%"><div class="orglines">${r.slice(0, 5).map(x => `<div>${esc(x)}</div>`).join('')}</div></td><td style="text-align:center;vertical-align:middle">${logoHTML()}</td><td style="width:30%"></td></tr></table>
+    <table class="ctop-t etop-t"><tr><td style="width:40%"><div class="orglines">${orgLines().slice(0, 5).map(x => `<div>${esc(x)}</div>`).join('')}</div></td><td style="text-align:center;vertical-align:middle">${logoHTML('', true)}</td><td style="width:40%;text-align:left">${enLines().length ? `<div class="orglines en" dir="ltr">${enLines().map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}</td></tr></table>
     <h1>بيانات لجنة ${esc(ASSESS[S.cfg.assess].title)}${row ? '' : all.length ? ' — الظرف العام' : ''}</h1>
-    <table><tr><th>القسم</th><th>التخصص</th><th>اليوم</th><th>التاريخ</th></tr>
-      <tr><td>${esc(dept.replace(/^قسم\s*/, ''))}</td><td>${esc(spec.replace(/^تخصص\s*/, ''))}</td><td colspan="2">${esc(day)}</td></tr>
-      <tr><th>الفصل التدريبي</th><th colspan="2">اسم المقرر</th><th>رمز المقرر</th></tr>
-      <tr><td>${esc(metaVal(/الفصل/))}</td><td colspan="2">${esc(courseName())}</td><td>${esc(courseCode())}</td></tr></table>
+    <table class="env-t1"><tr><th>القسم</th><th>التخصص</th><th>اليوم</th><th>التاريخ</th></tr>
+      <tr><td rowspan="3" class="dept">${esc(dept.replace(/^قسم\s*/, ''))}</td><td>${esc(spec.replace(/^تخصص\s*/, ''))}</td>${(() => { const i = day.indexOf(' '), dn = i > 0 && /^[\u0621-\u064A]+$/.test(day.slice(0, i)) ? day.slice(0, i) : '', dd = dn ? day.slice(i + 1) : day; return `<td>${esc(dn)}</td><td>${esc(dd)}</td>`; })()}</tr>
+      <tr><th>الفصل التدريبي</th><th>اسم المقرر</th><th>رمز المقرر</th></tr>
+      <tr><td>${esc(metaVal(/الفصل/))}</td><td>${esc(courseName())}</td><td>${esc(courseCode())}</td></tr></table>
     ${listTbl}
-    <table>
+    <table class="env-t2"><colgroup><col style="width:45%"><col style="width:18.33%"><col style="width:18.33%"><col style="width:18.34%"></colgroup>
       ${secRow}
       <tr><th style="width:38%">رقم المبنى</th><td colspan="3">${esc(h.building || '')}</td></tr>
       ${row || !all.length ? `<tr><th>رقم القاعة</th><td colspan="3">${esc(room)}</td></tr>` : ''}
@@ -388,7 +418,7 @@ function envelopePage(row = null, all = []) {
       ${(() => { const p = envPapers(row, all); return `<tr><th>عدد أوراق الاختبار</th><td colspan="3">${p.sheets}</td></tr>
       <tr><th>عدد الأوراق الإضافية</th><td colspan="3">${p.extra}</td></tr>
       <tr><th>المجموع</th><td colspan="3"><b>${p.total}</b></td></tr>`; })()}</table>
-    ${S.header.showTrainerEnv === false ? '' : `<table>${(() => { const l = row && row.trainer ? [row.trainer] : trainersList(); const lab = esc(h.trainerLabel || 'المعلم'); return (l.length ? l : ['']).map((t, i) => `<tr><th style="width:38%">${lab}${l.length > 1 ? ' ' + (i + 1) : ''}</th><td>${esc(t)}</td></tr>`).join(''); })()}</table>`}
+    ${S.header.showTrainerEnv === false ? '' : `<table>${(() => { const l = row && row.trainer ? [row.trainer] : trainersList(); const lab = esc(lbl(h.trainerLabel || 'المعلم')); return (l.length ? l : ['']).map((t, i) => `<tr><th style="width:38%">${lab}${l.length > 1 ? ' ' + (i + 1) : ''}</th><td>${esc(t)}</td></tr>`).join(''); })()}</table>`}
   </div>`;
 }
 
@@ -406,7 +436,7 @@ function specPage() {
     <table class="key-tbl">${head}${rows}${tot}</table>
     <div style="display:flex;gap:6mm"><table class="key-tbl"><tr><th>نوع السؤال</th><th>العدد</th><th>الدرجة</th></tr>${types}</table>
     <table class="key-tbl"><tr><th>الصعوبة</th><th>العدد</th><th>النسبة</th></tr>${diffs}</table></div>
-    <table class="sign-line"><tr><td>${esc(S.header.trainerLabel || 'المعلم')}: ${trainersText('، ', '....................')}</td><td style="text-align:left">رئيس القسم: ....................</td></tr></table></div>`;
+    <table class="sign-line"><tr><td>${esc(lbl(S.header.trainerLabel || 'المعلم'))}: ${trainersText('، ', '....................')}</td><td style="text-align:left">رئيس القسم: ....................</td></tr></table></div>`;
 }
 
 function convertDigits(html) {
