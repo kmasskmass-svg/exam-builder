@@ -420,3 +420,11 @@ select{max-width:100%}
 .imp-dest>b{display:block;margin-bottom:.3rem}
 .imp-dest .check{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.25rem 0}
 .imp-dest select,.imp-dest input[type=text],.imp-dest input:not([type]){flex:1 1 200px;min-width:0;max-width:100%}
+/* أظرف الشعب */
+.env-opts{background:var(--brand-soft);border-radius:12px;padding:.6rem .8rem;margin:.5rem 0}
+.env-opts>b{display:block;margin-bottom:.25rem}
+.env-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.env-edit{width:100%;border-collapse:collapse;min-width:520px;background:#fff}
+.env-edit th,.env-edit td{border:1px solid var(--line);padding:.25rem;font-size:.9rem;text-align:center}
+.env-edit input,.env-edit select{width:100%;min-width:0;padding:.3rem .35rem}
+.env-edit select{min-width:5.5em}

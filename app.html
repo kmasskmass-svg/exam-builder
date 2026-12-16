@@ -218,6 +218,17 @@
       <label class="check"><input type="checkbox" id="o_bubble" checked> نموذج تظليل الإجابة (للاختيار من متعدد وصح وخطأ)</label>
       <label class="check"><input type="checkbox" id="o_key" checked> نموذج الإجابة للمعلم</label>
       <label class="check"><input type="checkbox" id="o_grades"> جدول توزيع الدرجات أسفل الترويسة</label>
+      <div class="env-opts" id="envOpts">
+        <b>أظرف الاختبار</b>
+        <label class="check"><input type="radio" name="envMode" value="one"> ظرف عام واحد لجميع الشعب والفصول</label>
+        <label class="check"><input type="radio" name="envMode" value="each"> ظرف لكل شعبة أو فصل</label>
+        <label class="check"><input type="radio" name="envMode" value="both"> ظرف لكل شعبة، وظرف عام يجمعها</label>
+        <div id="envRowsBox" hidden>
+          <p class="hint" style="margin:.3rem 0">اكتب بيانات كل شعبة أو فصل قبل الطباعة، فيخرج ظرف لكل سطر. والقاعة والفترة الفارغتان تُؤخذان من الحقول العامة أسفل هذا الجدول.</p>
+          <div class="env-table-wrap"><table class="env-edit"><thead><tr><th>الشعبة / الفصل</th><th>القاعة</th><th>اليوم والتاريخ</th><th>الفترة</th><th>عدد الطلاب</th><th></th></tr></thead><tbody id="envRows"></tbody></table></div>
+          <div class="row-actions" style="margin-top:.4rem"><button class="ghost" id="envAdd" type="button">＋ شعبة أو فصل</button><button class="link" id="envSync" type="button">خذ الشعب من الترويسة</button></div>
+        </div>
+      </div>
       <div class="form-grid">
         <label>رقم المبنى<input id="h_building"></label>
         <label>رقم القاعة<input id="h_room"></label>

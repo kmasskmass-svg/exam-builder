@@ -286,10 +286,23 @@ function renderHeaderForm() {
   renderSecInputs(); $('#h_instruction').value = h.instruction || '';
   $('#h_sectionsPos').value = h.sectionsPos || 'meta'; $('#h_sectionsLabel').value = h.sectionsLabel || 'الشعبة';
   ['building', 'room', 'ref', 'period'].forEach(k => $('#h_' + k).value = h[k] || '');
+  renderEnv();
   ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).checked = !!S.cfg.out[k]);
   const tpls = store.get('qgen.hdrTpls', {});
   $('#hdrTplList').innerHTML = '<option value="">— القوالب المحفوظة —</option>' + Object.keys(tpls).map(n => `<option>${esc(n)}</option>`).join('');
   renderHdrPreview();
+}
+function envObj() { const h = S.header; if (!h.env) h.env = { mode: 'one', rows: [] }; if (!h.env.rows) h.env.rows = []; return h.env; }
+function envSyncRows(keep) {   // الشعب المكتوبة في الترويسة تصير أسطر الأظرف
+  const e = envObj(), old = e.rows, names = secArr().filter(Boolean);
+  if (!names.length) { if (!old.length) e.rows = [{ name: '', room: '', day: '', period: '', count: '' }]; if (keep) toast('لا شعب في الترويسة. اكتبها في «عدد الشعب» أعلاه، أو أضف الأسطر هنا.'); return; }
+  e.rows = names.map(n => Object.assign({ name: n, room: '', day: '', period: '', count: '' }, old.find(r => r.name === n) || {}));
+}
+function renderEnv() {
+  const e = envObj(); $$('input[name=envMode]').forEach(r => r.checked = r.value === (e.mode || 'one'));
+  $('#envOpts').hidden = !S.cfg.out.envelope; $('#envRowsBox').hidden = (e.mode || 'one') === 'one';
+  const per = ['', 'الأولى', 'الثانية', 'الثالثة'];
+  $('#envRows').innerHTML = e.rows.map((r, i) => `<tr data-i="${i}"><td><input data-k="name" value="${esc(r.name || '')}" placeholder="مثل: 52881 أو 3/أ"></td><td><input data-k="room" value="${esc(r.room || '')}"></td><td><input data-k="day" value="${esc(r.day || '')}" placeholder="الأحد ١٤٤٨/٠٧/١٦"></td><td><select data-k="period">${per.map(p => `<option ${r.period === p ? 'selected' : ''} value="${p}">${p || '—'}</option>`).join('')}</select></td><td><input data-k="count" type="number" min="0" value="${esc(r.count || '')}" style="width:5.5em"></td><td><button class="link danger" data-del="${i}" type="button" title="حذف">✕</button></td></tr>`).join('');
 }
 function secArr() { const s = S.header.sections || ''; const a = s.split(/\n/); return (S.header._secN != null ? a.slice(0, S.header._secN) : a.filter(x => x.trim())).map(x => x.trim()); }
 function renderSecInputs(keepCount) {
@@ -301,7 +314,7 @@ function renderHdrPreview() { applyFmt($('#hdrPreview')); $('#hdrPreview').inner
 function bindStep4() {
   $('#headerMode').onclick = e => {
     const k = e.target.dataset.k; if (!k) return;
-    const keep = { logo: S.header.logo, image: S.header.image, trainer: S.header.trainer, sections: S.header.sections, sectionsPos: S.header.sectionsPos, sectionsLabel: S.header.sectionsLabel, rightAlign: S.header.rightAlign, building: S.header.building, room: S.header.room, ref: S.header.ref, period: S.header.period };
+    const keep = { logo: S.header.logo, image: S.header.image, trainer: S.header.trainer, sections: S.header.sections, sectionsPos: S.header.sectionsPos, sectionsLabel: S.header.sectionsLabel, rightAlign: S.header.rightAlign, building: S.header.building, room: S.header.room, ref: S.header.ref, period: S.header.period, env: S.header.env };
     const oldMeta = S.header.meta || [];
     if (k === 'image' || k === 'none') { S.header.mode = k; }
     else {
@@ -335,7 +348,12 @@ function bindStep4() {
   $('#h_sectionsLabel').oninput = e => { S.header.sectionsLabel = e.target.value; save(); renderHdrPreview(); };
   $('#h_instruction').oninput = e => { S.header.instruction = e.target.value; save(); renderHdrPreview(); };
   ['building', 'room', 'ref', 'period'].forEach(k => $('#h_' + k).addEventListener('input', e => { S.header[k] = e.target.value; save(); }));
-  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).onchange = e => { S.cfg.out[k] = e.target.checked; save(); renderHdrPreview(); });
+  $$('input[name=envMode]').forEach(r => r.onchange = () => { envObj().mode = r.value; if (r.value !== 'one' && !envObj().rows.length) envSyncRows(); save(); renderEnv(); });
+  $('#envAdd').onclick = () => { envObj().rows.push({ name: '', room: '', day: '', period: '', count: '' }); save(); renderEnv(); setTimeout(() => { const ins = $$('#envRows input[data-k=name]'); ins[ins.length - 1]?.focus(); }, 30); };
+  $('#envSync').onclick = () => { envSyncRows(true); save(); renderEnv(); };
+  $('#envRows').addEventListener('input', e => { const t = e.target, i = +t.closest('tr').dataset.i; if (t.dataset.k) { envObj().rows[i][t.dataset.k] = t.value; save(); } });
+  $('#envRows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; envObj().rows.splice(+b.dataset.del, 1); save(); renderEnv(); });
+  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).onchange = e => { S.cfg.out[k] = e.target.checked; save(); renderHdrPreview(); if (k === 'envelope') renderEnv(); });
   const img = async (file, key, maxW) => {
     if (!file) return;
     let url = await fileToDataURL(file);
@@ -1455,7 +1473,7 @@ async function newProject() {
   saveState();
   const header = JSON.parse(JSON.stringify(S.header)), cfg = JSON.parse(JSON.stringify(S.cfg));
   (header.meta || []).forEach(m => { if (/المقرر|رمز|المادة|الشعبة|الصف/.test(m[0]) && !/\{/.test(m[1])) m[1] = ''; });
-  header.sections = '';
+  header.sections = ''; if (header.env) header.env = { mode: header.env.mode || 'one', rows: [] };
   const id = newPid(), list = projList();
   list.push({ id, name: 'مادة جديدة', n: 0, created: Date.now(), updated: Date.now() }); store.set('qgen.projects', list);
   store.set(projKey(id), { doc: null, units: [], spec: [], questions: [], cfg, header });

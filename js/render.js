@@ -292,25 +292,45 @@ function coverPage(v) {
   </div></div>`;
 }
 
-function envelopePage() {
+/* غلاف الظرف: عام لجميع الشعب، أو ظرف لكل شعبة أو فصل */
+function envRowsOf() { return ((S.header.env || {}).rows || []).filter(r => Object.values(r).some(v => String(v || '').trim())); }
+function envelopePages() {
+  const mode = (S.header.env || {}).mode || 'one', rows = envRowsOf();
+  if (mode === 'one' || !rows.length) return envelopePage(null, rows);
+  const pages = rows.map(r => envelopePage(r));
+  if (mode === 'both') pages.push(envelopePage(null, rows));
+  return pages.join('');
+}
+function envelopePage(row = null, all = []) {
   const h = S.header;
   const r = (h.right || '').split('\n').filter(Boolean);
   const dept = r.find(x => /قسم/.test(x)) || '';
   const spec = r.find(x => /تخصص/.test(x)) || '';
-  const P = h.period;
+  const P = (row && row.period) || h.period;
+  const day = (row && row.day) || [metaVal(/اليوم|يوم/), metaVal(/التاريخ/)].filter(Boolean).join(' — ');
+  const room = (row && row.room) || h.room || '';
+  const label = esc(h.sectionsLabel || 'الشعبة');
+  const total = all.reduce((a, x) => a + (parseInt(x.count) || 0), 0);
+  const secRow = row ? `<tr><th style="width:38%">${label} / الفصل</th><td colspan="3" style="font-size:16pt;font-weight:800">${esc(row.name || '')}</td></tr>` : '';
+  const listTbl = !row && all.length ? `<table><tr><th>${label} / الفصل</th><th>القاعة</th><th>اليوم والتاريخ</th><th>الفترة</th><th>عدد الطلاب</th></tr>
+      ${all.map(x => `<tr><td><b>${esc(x.name || '')}</b></td><td>${esc(x.room || h.room || '')}</td><td>${esc(x.day || [metaVal(/اليوم|يوم/), metaVal(/التاريخ/)].filter(Boolean).join(' — '))}</td><td>${esc(x.period || h.period || '')}</td><td>${esc(x.count || '')}</td></tr>`).join('')}
+      <tr><th colspan="4">المجموع</th><td><b>${total || ''}</b></td></tr></table>` : '';
   return `<div class="page env">
     <table class="ctop-t etop-t"><tr><td style="text-align:right;width:40%">${r.slice(0, 4).map(esc).join('<br>')}</td><td style="text-align:center">${logoHTML()}</td><td style="width:40%"></td></tr></table>
-    <h1>بيانات لجنة ${esc(ASSESS[S.cfg.assess].title)}</h1>
+    <h1>بيانات لجنة ${esc(ASSESS[S.cfg.assess].title)}${row ? '' : all.length ? ' — الظرف العام' : ''}</h1>
     <table><tr><th>القسم</th><th>التخصص</th><th>اليوم</th><th>التاريخ</th></tr>
-      <tr><td>${esc(dept.replace(/^قسم\s*/, ''))}</td><td>${esc(spec.replace(/^تخصص\s*/, ''))}</td><td>${esc(metaVal(/اليوم|يوم/))}</td><td>${esc(metaVal(/التاريخ/))}</td></tr>
-      <tr><th>الفصل</th><th colspan="2">اسم المقرر</th><th>رمز المقرر</th></tr>
+      <tr><td>${esc(dept.replace(/^قسم\s*/, ''))}</td><td>${esc(spec.replace(/^تخصص\s*/, ''))}</td><td colspan="2">${esc(day)}</td></tr>
+      <tr><th>الفصل التدريبي</th><th colspan="2">اسم المقرر</th><th>رمز المقرر</th></tr>
       <tr><td>${esc(metaVal(/الفصل/))}</td><td colspan="2">${esc(courseName())}</td><td>${esc(courseCode())}</td></tr></table>
+    ${listTbl}
     <table>
+      ${secRow}
       <tr><th style="width:38%">رقم المبنى</th><td colspan="3">${esc(h.building || '')}</td></tr>
-      <tr><th>رقم القاعة</th><td colspan="3">${esc(h.room || '')}</td></tr>
+      ${row || !all.length ? `<tr><th>رقم القاعة</th><td colspan="3">${esc(room)}</td></tr>` : ''}
       <tr><th>الرقم المرجعي</th><td colspan="3">${esc(h.ref || '')}</td></tr>
-      <tr><th rowspan="2">الفترة</th><th>الأولى</th><th>الثانية</th><th>الثالثة</th></tr>
-      <tr><td>${P === 'الأولى' ? '✓' : ''}</td><td>${P === 'الثانية' ? '✓' : ''}</td><td>${P === 'الثالثة' ? '✓' : ''}</td></tr>
+      ${row || !all.length ? `<tr><th rowspan="2">الفترة</th><th>الأولى</th><th>الثانية</th><th>الثالثة</th></tr>
+      <tr><td>${P === 'الأولى' ? '✓' : ''}</td><td>${P === 'الثانية' ? '✓' : ''}</td><td>${P === 'الثالثة' ? '✓' : ''}</td></tr>` : ''}
+      ${row ? `<tr><th>عدد الطلاب</th><td colspan="3">${esc(row.count || '')}</td></tr>` : ''}
       <tr><th>عدد أوراق الاختبار</th><td colspan="3"></td></tr>
       <tr><th>عدد الأوراق الإضافية</th><td colspan="3"></td></tr>
       <tr><th>المجموع</th><td colspan="3"></td></tr></table>
@@ -350,7 +370,7 @@ function renderDocsRaw(which, v) {
   const vs = v === 'all' ? Array.from({ length: S.cfg.versions }, (_, i) => i) : [v];
   const parts = [];
   if (which === 'all') {
-    if (o.envelope && !isReview) parts.push(envelopePage());
+    if (o.envelope && !isReview) parts.push(envelopePages());
     vs.forEach(x => {
       if (o.cover && !isReview) parts.push(coverPage(x));
       parts.push(examPage(x));
@@ -361,7 +381,7 @@ function renderDocsRaw(which, v) {
   else if (which === 'key') vs.forEach(x => { parts.push(keyPage(x)); parts.push(bubblePage(x, true)); });
   else if (which === 'bubble') vs.forEach(x => parts.push(bubblePage(x)));
   else if (which === 'cover') vs.forEach(x => parts.push(coverPage(x)));
-  else if (which === 'envelope') parts.push(envelopePage());
+  else if (which === 'envelope') parts.push(envelopePages());
   else if (which === 'spec') parts.push(specPage());
   return parts.filter(Boolean).join('');
 }
