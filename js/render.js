@@ -13,7 +13,7 @@ const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b><u>$1</u></b>').replace(/\n
 
 function fmtVars() {
   const f = Object.assign(defaultFmt(), S.cfg.fmt || {});
-  return `--pf:'${f.font.replace(/'/g, '')}','Noto Naskh Arabic','Traditional Arabic',serif;--qs:${+f.qSize || 12.5}pt;--os:${+f.oSize || 12}pt;--hs:${+f.hSize || 10.5}pt;--lh:${+f.lineH || 1.75}`;
+  return `--pf:'${f.font.replace(/'/g, '')}','Noto Naskh Arabic','Traditional Arabic',serif;--qs:${+f.qSize || 12.5}pt;--os:${+f.oSize || 12}pt;--hs:${+f.hSize || 10.5}pt;--lh:${(+f.lineH >= 1 && +f.lineH <= 3) ? +f.lineH : 1.75}`;
 }
 function applyFmt(el) { if (el) el.setAttribute('style', (el.dataset.baseStyle || '') + ';' + fmtVars()); }
 /* المعلمون: الأول من «اسم المعلم»، والبقية من «+ معلم آخر» */

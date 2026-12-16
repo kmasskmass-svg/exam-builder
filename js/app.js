@@ -693,7 +693,7 @@ function renderFmt() {
   if (!fs.options.length) fs.innerHTML = FONTS.map(([k, n]) => `<option value="${esc(k)}" style="font-family:'${esc(k)}'">${esc(n)}</option>`).join('');
   fs.value = f.font;
   ['qSize', 'oSize', 'hSize', 'firstPage', 'perPage'].forEach(k => $('#f_' + k).value = f[k] || (k.endsWith('Page') ? '' : f[k]));
-  $('#f_lineH').value = String(f.lineH); $('#f_perRow').value = String(f.perRow);
+  if (!(+f.lineH >= 1 && +f.lineH <= 3)) f.lineH = 1.75; $('#f_lineH').value = String(f.lineH); $('#f_perRow').value = String(f.perRow);
   $('#fmtLetters').value = S.cfg.letters || 'en'; $('#f_firstHeader').value = f.firstHeader || 'full'; $('#f_digits').value = f.digits || 'latin';
   $('#f_runHeader').checked = !!f.runHeader; $('#f_pageNo').checked = !!f.pageNo;
 }
@@ -706,7 +706,8 @@ function bindStep6() {
     const id = e.target.id; if (!id || !id.startsWith('f_')) return;
     const k = id.slice(2), f = S.cfg.fmt;
     if (e.target.type === 'checkbox') f[k] = e.target.checked;
-    else if (['qSize', 'oSize', 'hSize', 'lineH'].includes(k)) f[k] = clamp(+e.target.value || defaultFmt()[k], 6, 30);
+    else if (k === 'lineH') f[k] = clamp(+e.target.value || 1.75, 1, 3);
+    else if (['qSize', 'oSize', 'hSize'].includes(k)) f[k] = clamp(+e.target.value || defaultFmt()[k], 6, 30);
     else if (['firstPage', 'perPage'].includes(k)) f[k] = Math.max(0, parseInt(e.target.value) || 0);
     else f[k] = e.target.value;
     save(); clearTimeout(fmtT); fmtT = setTimeout(() => { applyFmt($('#paper')); $('#paper').innerHTML = renderDocs($('#outDoc').value, outV()); setTimeout(checkOverflow, 80); }, 250);
