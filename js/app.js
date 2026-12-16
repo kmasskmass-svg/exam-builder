@@ -280,7 +280,7 @@ function renderHeaderForm() {
     ${h.layout === 'school' && h.mode !== 'image' ? `<label class="span2">سطر عنوان الاختبار<input data-h="titleLine" value="${esc(h.titleLine || '')}"></label>` : ''}
     <label>حقول بيانات ${esc(h.personWord || 'المتدرب')} (افصل بفاصلة)<input data-h="student" value="${esc((h.student || []).join('، '))}"></label>
     <label>عنوان خانة الدرجة<input data-h="gradeLabel" value="${esc(h.gradeLabel || '')}"></label>
-    <label class="check span2"><input type="checkbox" data-h="showTrainer" ${h.showTrainer !== false ? 'checked' : ''}> إظهار المعلم في الترويسة (إن أخفيته امتدت بيانات الطالب إلى بداية السطر)</label>
+    <label class="check span2"><input type="checkbox" data-h="showTrainer" ${h.showTrainer !== false ? 'checked' : ''}> إظهار المعلم في الترويسة وتوقيع آخر الورقة (إن أخفيته امتدت بيانات الطالب إلى بداية السطر). ولإظهاره في الأظرف خيار مستقل تحت «غلاف الظرف».</label>
     <label>صفة المعلم<input data-h="trainerLabel" value="${esc(h.trainerLabel || '')}"></label>
     <label>اسم ${esc(h.trainerLabel || 'المعلم')}<input data-h="trainer" value="${esc(h.trainer || '')}"></label>
     <div class="span2 trainers-x">${(h.trainers2 || []).map((t, i) => `<div class="kv"><span class="muted" style="align-self:center">${esc(h.trainerLabel || 'المعلم')} ${i + 2}</span><input data-t2="${i}" value="${esc(t)}" placeholder="الاسم"><button class="link danger" data-t2del="${i}" type="button">×</button></div>`).join('')}<button class="link" id="t2Add" type="button">+ ${esc(h.trainerLabel || 'معلم')} آخر للمادة</button></div>
@@ -288,8 +288,9 @@ function renderHeaderForm() {
   renderSecInputs(); $('#h_instruction').value = h.instruction || '';
   $('#h_sectionsPos').value = h.sectionsPos || 'meta'; $('#h_sectionsLabel').value = h.sectionsLabel || 'الشعبة';
   ['building', 'room', 'ref', 'period', 'sheets', 'extra'].forEach(k => $('#h_' + k).value = h[k] || '');
+  $('#h_showTrainerEnv').checked = h.showTrainerEnv !== false;
   renderEnv();
-  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).checked = !!S.cfg.out[k]); $('#o_keyMode').value = S.cfg.out.keyMode || 'full'; $('#o_keyMode').closest('label').hidden = !S.cfg.out.key;
+  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).checked = !!S.cfg.out[k]); $('#o_keyMode').value = S.cfg.out.keyMode || 'full'; $('#o_keyMode').closest('label').hidden = !S.cfg.out.key; renderGradeCols();
   const tpls = store.get('qgen.hdrTpls', {});
   $('#hdrTplList').innerHTML = '<option value="">— القوالب المحفوظة —</option>' + Object.keys(tpls).map(n => `<option>${esc(n)}</option>`).join('');
   renderHdrPreview();
@@ -334,7 +335,7 @@ function examWhenSet(date, fmt, period) {
 }
 /* ما يُطبع في كل ظرف من بيانات الترويسة: يتغير تلقائيًا إن غيّرتها هناك */
 function envLinkedInfo() {
-  const h = S.header, items = [['المقرر', courseName()], ['الرمز', courseCode()], ['الفصل التدريبي', metaVal(/الفصل/)], ['الموعد', h.examDate ? envDateText(h.examDate, h.dateFmt) : ''], ['الفترة', h.period], ['المبنى', h.building], [h.trainerLabel || 'المعلم', trainersList().join('، ')], ['الرقم المرجعي', secArr().filter(Boolean).length ? 'رقم الشعبة نفسه' : h.ref]];
+  const h = S.header, items = [['المقرر', courseName()], ['الرمز', courseCode()], ['الفصل التدريبي', metaVal(/الفصل/)], ['الموعد', h.examDate ? envDateText(h.examDate, h.dateFmt) : ''], ['الفترة', h.period], ['المبنى', h.building], ...(h.showTrainerEnv === false ? [] : [[h.trainerLabel || 'المعلم', trainersList().join('، ')]]), ['الرقم المرجعي', secArr().filter(Boolean).length ? 'رقم الشعبة نفسه' : h.ref]];
   const el = $('#envLinked'); if (!el) return;
   el.innerHTML = '🔗 يُطبع في كل ظرف من بيانات الترويسة (يتغير تلقائيًا إذا غيّرتها): ' + items.map(([k, v]) => `${esc(k)}: <b>${v ? esc(convertDigits(v)) : '<span class="muted">—</span>'}</b>`).join(' · ');
 }
@@ -346,6 +347,11 @@ function renderEnv() {
   $('#envCommonBox').hidden = !S.cfg.out.envelope; $('#h_roomL').hidden = (e.mode || 'one') !== 'one'; $('#h_sheetsL').hidden = $('#h_extraL').hidden = (e.mode || 'one') !== 'one'; $('#h_refL').hidden = secArr().some(Boolean);
   const per = ['', 'الأولى', 'الثانية', 'الثالثة'];
   $('#envRows').innerHTML = e.rows.map((r, i) => `<tr data-i="${i}"><td><input data-k="name" value="${esc(r.name || '')}" placeholder="مثل: 52881 أو 3/أ"></td><td><input data-k="room" value="${esc(r.room || '')}"></td><td><input data-k="date" type="date" class="${r.date ? '' : 'inherit'}" value="${esc(r.date || S.header.examDate || '')}" title="${esc(convertDigits(envDayOf(r)))}"></td><td><select data-k="period" class="${r.period ? '' : 'inherit'}">${per.map(p => `<option ${(r.period || '') === p ? 'selected' : ''} value="${p}">${p ? p : (S.header.period ? S.header.period + ' (العام)' : '—')}</option>`).join('')}</select></td><td><input data-k="count" type="number" min="0" value="${esc(r.count || '')}" style="width:5.5em"></td><td><input data-k="sheets" type="number" min="0" value="${esc(r.sheets || '')}" placeholder="${esc(r.count || '')}" title="يساوي عدد الطلاب ما لم تكتب غيره" style="width:5.5em"></td><td><input data-k="extra" type="number" min="0" value="${esc(r.extra || '')}" style="width:5.5em"></td><td>${trainersList().length > 1 ? `<select data-k="trainer"><option value="">الكل</option>${trainersList().map(t => `<option ${r.trainer === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>` : `<span class="muted">${esc(trainersList()[0] || '—')}</span>`}</td><td><button class="link danger" data-del="${i}" type="button" title="حذف">✕</button></td></tr>`).join('');
+}
+function renderGradeCols() {
+  const C = Object.assign({}, GRADE_COLS_DEFAULT, S.cfg.gradeCols || {});
+  $('#gradeColsBox').hidden = !S.cfg.out.grades;
+  $('#gradeCols').innerHTML = GRADE_COLS.map(([k, n]) => `<label class="check" style="display:inline-flex;margin-inline-end:.8rem"><input type="checkbox" data-gc="${k}" ${C[k] ? 'checked' : ''}> ${n}</label>`).join('');
 }
 function secArr() { const s = S.header.sections || ''; const a = s.split(/\n/); return (S.header._secN != null ? a.slice(0, S.header._secN) : a.filter(x => x.trim())).map(x => x.trim()); }
 function renderSecInputs(keepCount) {
@@ -396,6 +402,7 @@ function bindStep4() {
   $('#h_instruction').oninput = e => { S.header.instruction = e.target.value; save(); renderHdrPreview(); };
   ['building', 'room', 'ref', 'period', 'sheets', 'extra'].forEach(k => $('#h_' + k).addEventListener('input', e => { S.header[k] = e.target.value; save(); envLinkedInfo(); }));
   $$('input[name=envMode]').forEach(r => r.onchange = () => { envObj().mode = r.value; if (r.value !== 'one' && !envObj().rows.length) envSyncRows(); save(); renderEnv(); });
+  $('#h_showTrainerEnv').onchange = e => { S.header.showTrainerEnv = e.target.checked; save(); envLinkedInfo(); };
   $('#headerFields').addEventListener('input', e => { const t = e.target; if (t.dataset.t2 !== undefined) { (S.header.trainers2 = S.header.trainers2 || [])[+t.dataset.t2] = t.value; save(); renderHdrPreview(); } setTimeout(envLinkedInfo, 0); });
   $('#headerFields').addEventListener('click', e => {
     if (e.target.id === 't2Add') { (S.header.trainers2 = S.header.trainers2 || []).push(''); save(); renderHeaderForm(); setTimeout(() => { const l = $$('[data-t2]'); l[l.length - 1]?.focus(); }, 30); }
@@ -415,7 +422,8 @@ function bindStep4() {
     save(); if (e.type === 'change') envLinkedInfo(); };
   $('#envRows').addEventListener('input', envRowEdit); $('#envRows').addEventListener('change', envRowEdit);
   $('#envRows').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; const i = +b.dataset.del; envAlign(); envObj().rows.splice(i, 1); const a = secArr(); a.splice(i, 1); setSections(a); save(); renderSecInputs(); renderHdrPreview(); renderEnv(); });
-  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).onchange = e => { S.cfg.out[k] = e.target.checked; save(); renderHdrPreview(); if (k === 'envelope') renderEnv(); if (k === 'key') $('#o_keyMode').closest('label').hidden = !e.target.checked; });
+  ['cover', 'envelope', 'bubble', 'key', 'grades'].forEach(k => $('#o_' + k).onchange = e => { S.cfg.out[k] = e.target.checked; save(); renderHdrPreview(); if (k === 'envelope') renderEnv(); if (k === 'key') $('#o_keyMode').closest('label').hidden = !e.target.checked; if (k === 'grades') renderGradeCols(); });
+  $('#gradeCols').onchange = e => { const k = e.target.dataset.gc; if (!k) return; S.cfg.gradeCols = Object.assign({}, GRADE_COLS_DEFAULT, S.cfg.gradeCols || {}, { [k]: e.target.checked }); save(); renderHdrPreview(); };
   $('#o_keyMode').onchange = e => { S.cfg.out.keyMode = e.target.value; save(); };
   const img = async (file, key, maxW) => {
     if (!file) return;
@@ -580,7 +588,16 @@ function bindStep5() {
   $('#pickN').oninput = () => { $$('#pickTypes [data-pt]').forEach(i => i.value = ''); doPick(); };
   $('#pickDlg').addEventListener('input', e => { if (e.target.dataset.pt !== undefined || ['pickMode', 'pickLocked', 'pickFresh', 'pickReplace'].includes(e.target.id)) doPick(); });
   $('#pickAgain').onclick = doPick; $('#pickCancel').onclick = closePick; $('#pickOk').onclick = applyPick;
-  $('#saveBankBtn').onclick = () => { const r = saveQuestionsToBank(); toast(`بنك «${r.key}»: أُضيف ${nQ(r.n)}${r.updated ? `، وحُدّث ${nQ(r.updated)} محفوظة من قبل (دون تكرار)` : ''}.`, 5000); };
+  $('#saveBankBtn').onclick = openSaveBank;
+  $('#sbCancel').onclick = () => { $('#sbDlg').hidden = true; document.body.style.overflow = ''; };
+  ['#sbCourse', '#sbOld', '#sbNew', '#sbOldSel'].forEach(id => $(id).addEventListener('change', sbHint));
+  $('#sbNewName').addEventListener('input', () => { $('#sbNew').checked = true; sbHint(); });
+  $('#sbOk').onclick = () => {
+    const key = sbDest(); if (!key) return toast('اكتب اسم البنك الجديد.');
+    const r = bankUpsert(key, S.questions, ASSESS[S.cfg.assess].title + ' ' + hijriToday());
+    $('#sbDlg').hidden = true; document.body.style.overflow = '';
+    toast(`بنك «${r.key}»: أُضيف ${nQ(r.n)}${r.updated ? `، وحُدّث ${nQ(r.updated)} محفوظة من قبل (دون تكرار)` : ''}.`, 5000);
+  };
 }
 async function regenOne(q) {
   const slot = { id: q.slot || uid(), unit: q.unit, type: q.type, bloom: q.bloom, diff: q.diff, marks: q.marks };
@@ -1267,6 +1284,23 @@ function impDest() { return $('#impDestOld').checked ? $('#impCourseSel').value 
 function impDestHint() {
   const k = impDest(), b = store.get('qgen.bank', {}), n = (b[k] || []).length;
   $('#impDestHint').textContent = !k ? 'اكتب اسم البنك الجديد.' : n ? `تُضاف إلى بنك «${k}» الذي فيه ${nQ(n)}، والأسئلة الموجودة فيه من قبل تُحدَّث ولا تتكرر.` : `يُنشأ بنك جديد مستقل باسم «${k}».`;
+}
+/* حفظ الاختبار في البنك: بنك المقرر، أو بنك آخر، أو بنك جديد مستقل */
+function sbDest() { return $('#sbCourse').checked ? courseKey() : $('#sbOld').checked ? $('#sbOldSel').value : ($('#sbNewName').value || '').trim(); }
+function sbHint() {
+  const k = sbDest(), n = (store.get('qgen.bank', {})[k] || []).length;
+  $('#sbHint').textContent = !k ? 'اكتب اسم البنك الجديد.' : n ? `تُضاف إلى «${k}» الذي فيه ${nQ(n)}، والأسئلة الموجودة فيه من قبل تُحدَّث ولا تتكرر.` : `يُنشأ بنك جديد مستقل باسم «${k}» فيه أسئلة هذا الاختبار وحدها.`;
+}
+function openSaveBank() {
+  if (!S.questions.length) return toast('لا أسئلة لحفظها.');
+  const bank = store.get('qgen.bank', {}), ck = courseKey(), others = bankKeys().filter(k => k !== ck);
+  $('#sbInfo').textContent = `${nQ(S.questions.length)} من «${ASSESS[S.cfg.assess].title}». يُكتب على كل سؤال اسم الاختبار وتاريخ اليوم، فتعرفه في البنك وتصفّيه به.`;
+  $('#sbCourseLbl').textContent = `بنك المقرر «${ck}» (${nQ((bank[ck] || []).length)}) — تُجمع مع أسئلته السابقة`;
+  $('#sbOldSel').innerHTML = others.map(k => `<option value="${esc(k)}">${esc(k)} (${nQ(bank[k].length)})</option>`).join('');
+  $('#sbOld').disabled = $('#sbOldSel').disabled = !others.length;
+  $('#sbNewName').value = `${courseName() || ck} — ${ASSESS[S.cfg.assess].n} ${hijriToday()}`.replace(/[\u200e\u200f]/g, '');
+  $('#sbCourse').checked = true; sbHint();
+  $('#sbDlg').hidden = false; document.body.style.overflow = 'hidden';
 }
 function openImport() {
   imp = null; $('#impFile').value = ''; $('#impBody').hidden = true; $('#impName').textContent = ''; $('#impOk').disabled = true; $('#impOk').textContent = 'إضافة إلى البنك';

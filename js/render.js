@@ -65,13 +65,18 @@ function headerHTML(vLabel = '') {
   return html;
 }
 
+/* أعمدة جدول توزيع الدرجات: يختار المعلم ما يظهر منها */
+const GRADE_COLS = [['due', 'الدرجة المستحقة'], ['num', 'الدرجة رقمًا'], ['word', 'الدرجة كتابة'], ['corrector', 'المصحح'], ['reviewer', 'المراجع'], ['auditor', 'المدقق']];
+const GRADE_COLS_DEFAULT = { due: true, num: true, word: true, corrector: true, reviewer: true, auditor: true };
 function gradesTableHTML(groups) {
   const h = S.header;
   if (S.cfg.assess === 'review') return '';
   if (!(S.cfg.out.grades || h.gradeTable)) return '';
-  const rows = groups.map((g, i) => `<tr><td>${esc(g.label)}</td><td>${g.marks}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
-  return `<table class="grades-tbl"><tr><th>السؤال</th><th>الدرجة المستحقة</th><th>الدرجة رقمًا</th><th>الدرجة كتابة</th><th>المصحح</th><th>المراجع</th><th>المدقق</th></tr>${rows}
-    <tr><th>المجموع</th><th>${S.cfg.totalMarks}</th><td></td><td></td><td></td><td></td><td></td></tr></table>`;
+  const C = Object.assign({}, GRADE_COLS_DEFAULT, S.cfg.gradeCols || {}), cols = GRADE_COLS.filter(([k]) => C[k]);
+  const cell = (k, g) => k === 'due' ? `<td>${g.marks}</td>` : '<td></td>';
+  const rows = groups.map(g => `<tr><td>${esc(g.label)}</td>${cols.map(([k]) => cell(k, g)).join('')}</tr>`).join('');
+  return `<table class="grades-tbl"><tr><th>السؤال</th>${cols.map(([, n]) => `<th>${n}</th>`).join('')}</tr>${rows}
+    <tr><th>المجموع</th>${cols.map(([k]) => k === 'due' ? `<th>${S.cfg.totalMarks}</th>` : '<td></td>').join('')}</tr></table>`;
 }
 
 function optsTable(texts) {
@@ -383,7 +388,7 @@ function envelopePage(row = null, all = []) {
       ${(() => { const p = envPapers(row, all); return `<tr><th>عدد أوراق الاختبار</th><td colspan="3">${p.sheets}</td></tr>
       <tr><th>عدد الأوراق الإضافية</th><td colspan="3">${p.extra}</td></tr>
       <tr><th>المجموع</th><td colspan="3"><b>${p.total}</b></td></tr>`; })()}</table>
-    <table>${(() => { const l = row && row.trainer ? [row.trainer] : trainersList(); const lab = esc(h.trainerLabel || 'المعلم'); return (l.length ? l : ['']).map((t, i) => `<tr><th style="width:38%">${lab}${l.length > 1 ? ' ' + (i + 1) : ''}</th><td>${esc(t)}</td></tr>`).join(''); })()}</table>
+    ${S.header.showTrainerEnv === false ? '' : `<table>${(() => { const l = row && row.trainer ? [row.trainer] : trainersList(); const lab = esc(h.trainerLabel || 'المعلم'); return (l.length ? l : ['']).map((t, i) => `<tr><th style="width:38%">${lab}${l.length > 1 ? ' ' + (i + 1) : ''}</th><td>${esc(t)}</td></tr>`).join(''); })()}</table>`}
   </div>`;
 }
 
